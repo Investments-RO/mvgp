@@ -1,0 +1,22 @@
+\section{Paired observations and outcomes}
+\label{sec:measurement}
+
+\subsection{Proposal-pair comparisons}
+
+We selected completed journal rounds by receipt time in UTC. Interval I ran from just after 01:04:12 on 28 November 2026 through 09:47:34 on 29 November. Interval II ran from 10:32:37 through 16:20:00 on 29 November. For the local-pass comparison we used rows with the same journal format across both intervals. The earlier evaluator-admission series comprises 114 original rounds and 36 rounds emitted in the older format during interval I. Each round contains 256 pairs. Within each format we removed repeated reports of the same comparison from the same search process using the generation, evaluation context, search scale and challenger version. We retained promotions, retentions and rejections, then pooled the counts across the rack. The gap between the intervals contributes no observations \cite{mvgpjournals,mvgpnewjournals,mvgpafternoon}.
+
+The unit counted in a completed round is a registered proposal opportunity. The challenger and unscored control select from the same native choice set. Each receives its exact outcome, with a single observation credited to both if they choose the same executable. For a target \(Y\) and \(n\) resolved pairs, the estimated within-opportunity difference is
+\[
+ \widehat{\Delta}_Y=\frac{1}{n}\sum_{i=1}^{n}(Y_{i,G}-Y_{i,C}).
+\]
+This expression estimates passage among resolved pairs when both outcomes are known throughout. If the journal gives only counts of known passes, the difference per enrolled pair instead measures the yield of recorded passes. The contrast is conditional on the choice sets, search scales and evolving populations represented in the records. A result deferred by an unresolved comparison retains its incomplete status. The journal supplies per-round arm totals. We compare recorded yields and summarize the sign of each round difference. The scope is the observed choice opportunities in an adapting population \cite{mvgpsource,mvgpcurrent,mvgpjournals,mvgpnewjournals}.
+
+For the two-interval comparison, a local pass is credited to a selector when both local outcomes are known and its chosen candidate passes the development checks. The denominator is all registered pairs in completed rounds. The equal budget is one choice per selector per opportunity. A shared candidate needs a single evaluation, and the journals do not measure equal wall-clock time or processor use.
+
+mvHH addresses a different opportunity. The worker retains one eligible local offspring as the control and places the peer-guided candidate in another available slot in the same scheduled group. Both sides are assessed for development eligibility, with compatible cached observations permitted. The recorded joint counts describe the selected hint opportunities within each observed process epoch. Each local control belongs to that specific transfer opportunity.
+
+\subsection{First admission to paper trading}
+
+For Paper Trading Live (PTL), the central ledger identifies a strategy by its executable and risk configuration within a symbol and timeframe. We counted each mvGP strategy once at its first admission on NAS100-PERP, using the origin recorded at that time. The four mutually exclusive categories are guided only, control only, both and outside the comparison. Unknown origins were excluded. The ledger also records whether the submitted strategy participated in a formal paired comparison. An ordinary production choice can carry a guided or control origin without this flag. The extraction ends at the interval II cutoff \cite{ptlfirst}.
+
+

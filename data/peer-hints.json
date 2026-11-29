@@ -1,0 +1,9 @@
+{
+  "schema": "mvgp-peer-hints/1",
+  "observed_at_utc": "2026-11-28T01:04:12Z",
+  "both": 0,
+  "guided_only": 7,
+  "local_only": 0,
+  "neither": 8,
+  "completed_pairs": 15
+}

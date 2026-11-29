@@ -1,0 +1,19 @@
+\section{Discussion}
+
+Guidance increased local yield by \MvGPFinalLocalRelative\% relative to the control yield in interval I and by \MvGPLaterLocalRelative\% in interval II. Relative gains are sensitive to the control yield. In broad search in interval I, moving from 3.87 to 6.48 passes per 100 is a large proportional improvement but produces fewer additional passes per choice than medium search. Medium search supplied the largest absolute gain in each interval, \MvGPFinalMediumGain{} and \MvGPLaterMediumGain{} additional local passes per 100 pairs.
+
+\paragraph{How search composition affects the pooled gain.}
+Let \(n_{ts}\) be the number of pairs at scale \(s\) in interval \(t\). Write \(w_{ts}=n_{ts}/\sum_j n_{tj}\) and \(d_{ts}=100(G_{ts}-C_{ts})/n_{ts}\), where \(G_{ts}\) and \(C_{ts}\) count recorded local passes. The pooled gain is \(D_t=\sum_s w_{ts}d_{ts}\). Its change between intervals has the exact symmetric decomposition of Kitagawa \cite{kitagawa}
+\[
+ D_2-D_1 =
+ \underbrace{\sum_s \tfrac{w_{1s}+w_{2s}}{2}(d_{2s}-d_{1s})}_{\text{change in gain within scales}}
+ +
+ \underbrace{\sum_s \tfrac{d_{1s}+d_{2s}}{2}(w_{2s}-w_{1s})}_{\text{change in the mix of scales}}.
+\]
+Using the unrounded counts in Table~\ref{tab:cohort-final}, the within-scale term is \(\MvGPWithin\) passes per 100 and the mix term is \(\MvGPMix\), giving an overall change of \(\MvGPChange\). Both intervals still favor guidance at every scale. These terms describe the recorded populations, which continued evolving between intervals.
+
+\paragraph{Unit of interpretation.}
+Each comparison follows one choice set during an adaptive search. Related parents recur, identical choices receive a shared outcome, and promotion can change the population encountered in the next round. The scale and round summaries describe this observed workload. We use marginal counts for the difference in recorded yields, and count wins, ties and losses at the round level. Each credited event has the same weight in the pooled result \cite{benchvariance}.
+
+\section{Conclusion}
+Given one mutation choice per arm, the tree-guided selector produced \MvGPFinalLocalDifference{} and \MvGPLaterLocalDifference{} additional local development passes per 100 opportunities in two observation intervals. Each search scale favored guidance in both intervals. The separate PTL ledger traces \PtlGuided{} unique first admissions to guided proposals alone and \PtlControl{} to controls alone under the production allocation.

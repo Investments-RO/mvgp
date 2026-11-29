@@ -1,0 +1,102 @@
+{
+  "schema": "mvgp-ptl-first-admissions/1",
+  "symbol": "NAS100-PERP",
+  "timeframe": "H1",
+  "since_inclusive_utc": "2026-11-29T10:32:37Z",
+  "cutoff_inclusive_utc": "2026-11-29T16:20:00Z",
+  "first_admitted_utc": "2026-11-29T10:32:37.440687Z",
+  "last_admitted_utc": "2026-11-29T16:19:58.759363Z",
+  "first_admissions": 49609,
+  "origin_counts": {
+    "guided": 11273,
+    "control": 3321,
+    "both": 0,
+    "outside": 35015
+  },
+  "groups": [
+    {
+      "operator": null,
+      "origin": "control",
+      "paired": false,
+      "admissions": 20
+    },
+    {
+      "operator": null,
+      "origin": "guided",
+      "paired": false,
+      "admissions": 156
+    },
+    {
+      "operator": null,
+      "origin": "outside",
+      "paired": false,
+      "admissions": 1154
+    },
+    {
+      "operator": "approved_entry_neighbor",
+      "origin": "control",
+      "paired": false,
+      "admissions": 944
+    },
+    {
+      "operator": "approved_entry_neighbor",
+      "origin": "guided",
+      "paired": false,
+      "admissions": 4263
+    },
+    {
+      "operator": "approved_entry_neighbor",
+      "origin": "outside",
+      "paired": false,
+      "admissions": 46
+    },
+    {
+      "operator": "approved_entry_period_pair",
+      "origin": "control",
+      "paired": false,
+      "admissions": 2356
+    },
+    {
+      "operator": "approved_entry_period_pair",
+      "origin": "guided",
+      "paired": false,
+      "admissions": 6852
+    },
+    {
+      "operator": "approved_entry_period_pair",
+      "origin": "outside",
+      "paired": false,
+      "admissions": 2694
+    },
+    {
+      "operator": "approved_entry_transition",
+      "origin": "outside",
+      "paired": false,
+      "admissions": 243
+    },
+    {
+      "operator": "broad_neighbor",
+      "origin": "control",
+      "paired": false,
+      "admissions": 1
+    },
+    {
+      "operator": "broad_neighbor",
+      "origin": "guided",
+      "paired": false,
+      "admissions": 2
+    },
+    {
+      "operator": "profit_crossover",
+      "origin": "outside",
+      "paired": false,
+      "admissions": 11104
+    },
+    {
+      "operator": "profit_mutation",
+      "origin": "outside",
+      "paired": false,
+      "admissions": 19774
+    }
+  ]
+}

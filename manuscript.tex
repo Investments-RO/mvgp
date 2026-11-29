@@ -1,0 +1,44 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,array,booktabs,graphicx,xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\definecolor{accent}{HTML}{19576B}
+\hypersetup{pdftitle={Model-Guided Variation in Genetic Programming},pdfsubject={Selecting Trading-Rule Mutations with Gradient-Boosted Trees},pdfauthor={Marian Vasile},colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent}
+\graphicspath{{build/}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{1.15em}
+\input{build/mvgp-summary.tex}
+
+\title{\bfseries Model-Guided Variation in Genetic Programming\\[0.45em]
+\large\normalfont Selecting Trading-Rule Mutations with Gradient-Boosted Trees}
+\author{Marian Vasile}
+\date{\small Research working paper \textbar{} 29 November 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+A genetic program often has several legal ways to mutate a trading rule. We compared a gradient-boosted tree selector with an unscored control at an equal proposal budget. At each opportunity, each selector chose one candidate from the same set. In the first observation interval, guidance yielded \MvGPFinalLocalGuidedRate{} local development passes per 100 opportunities versus \MvGPFinalLocalControlRate{} for the control (\MvGPFinalPairs{} pairs). In the second, the yields were \MvGPLaterLocalGuidedRate{} versus \MvGPLaterLocalControlRate{} (\MvGPLaterPairs{} pairs). The gain was \MvGPFinalLocalDifference{} and \MvGPLaterLocalDifference{} passes per 100, respectively. Broad, medium and fine search all favored guidance in both intervals. Separately, the paper-trading ledger recorded \PtlTotal{} unique first admissions with known proposal origin. Of these, \PtlGuided{} came from guided proposals alone and \PtlControl{} from control proposals alone. The paired comparison measures the yield of mutation selection at equal opportunity. The ledger describes the origins of strategies admitted under the production search policy.
+\end{abstract}
+\noindent\textbf{Keywords} \quad genetic programming, model-guided variation, gradient-boosted trees, trading-rule discovery, paired comparisons
+
+\input{sections/01-introduction.tex}
+\input{sections/02-systems.tex}
+\input{sections/03-evidence.tex}
+\input{sections/04d-mvgp-mvhh.tex}
+\input{sections/05-discussion.tex}
+\input{sections/06-declarations.tex}
+\input{references.tex}
+
+\clearpage
+\appendix
+\input{sections/04-results.tex}
+\input{sections/04b-project-snapshot.tex}
+\input{sections/04c-validation-margins.tex}
+\end{document}
+

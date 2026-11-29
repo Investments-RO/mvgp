@@ -1,0 +1,87 @@
+\section{How mvGP selects a mutation}
+\label{sec:systems}
+
+\subsection{Learned variation in mvGP}
+
+A candidate genome encodes executable entry and exit rules, trade direction, optional filters, and exposure and protection parameters. The mvGP worker extends the native mGen2 genetic-programming engine with a surrogate that ranks proposed genome edits before exact simulation \cite{mvgpsource,mvgpcurrent,surrogategp}. The search still builds populations of executable rules. Nondominated selection uses development profit, drawdown and rule complexity, alongside annual feasibility and behavior-based diversity. The tree learner changes which alternatives receive evaluation.
+
+Broad search allocates proposals across entry and exit branches and parameter scales. Its model-guided neighborhoods use promising parents from several branches. After a branch covers the required scales and has two qualifying distinct witnesses, medium search varies a retained parent's eligible numerical fields in steps of roughly one thirty-second of the field's range. A third witness from medium search unlocks fine search, which uses one-unit steps. Focused tickets consume at most half the branch budget. Inactive branches can return to broad exploration. This structure gives a model ranking a different choice set at each scale \cite{mvgpcurrent}.
+
+For an eligible choice, let \(p\) be the parent and \(\mathcal{C}(p)\) the fresh executable alternatives after eliminating known duplicates. The worker can propose up to four distinct edits to a parent. Broad comparison can consider alternatives from a group of four eligible slots. The guided selector chooses a candidate with maximal model score over the eligible set. The control uses the native pseudo-random selector without model scores, with the same alternatives and feasibility filters. For broad groups this control draws within eligible slots and then selects among the slots. A scheduled fraction of eligible opportunities remains unscored after promotion. Separate repair paths can combine structural and risk changes and use the active broad model to rank alternatives. Their outputs are outside the regular proposal-pair accounting \cite{mvgpsource,mvgpcurrent}.
+
+\subsection{Features and boosting objective}
+
+The historical learner receives a 37-component vector. Features include the parent's measured trade-activity coverage, profit margin, drawdown and complexity, the rules' types and parameters, the proposed field and its old and new values, the search scale, and the edited node's location and neighboring operators. The later condition model extends the vector to 119 components with 41 possible signed parent margins and 41 active-condition flags. The schema includes annual profit and activity, drawdown, acceptance-period checks, rolling-window checks and conditional resampling. For measured value \(v_j\) and threshold \(c_j\), a signed margin is
+\[
+ m_j =
+ \begin{cases}
+ (v_j-c_j)/\max(1,|c_j|), & \text{lower-bound requirement},\\
+ (c_j-v_j)/\max(1,|c_j|), & \text{upper-bound requirement}.
+ \end{cases}
+\]
+A positive margin favors passage. The condition learner keeps separate masks for known outcomes and exact numerical measurements. Unreached or unobserved conditions supply neither a failure label nor an invented margin. Future-stage margin inputs are masked during head fitting \cite{mvgpcurrent}.
+
+The worker uses a project-native C implementation of regularized histogram tree boosting, with the squared-error objective and split criterion described for XGBoost \cite{xgboost,mvgpcurrent}. For a target \(y_i\), the prediction residual at boosting step \(t\) is \(g_i=f_{t-1}(x_i)-y_i\). The Hessian is one. A leaf with \(n\) training examples and residual sum \(G=\sum_i g_i\) contributes
+\[
+ w=-\eta\,\frac{G}{n+\lambda},
+ \qquad
+ \operatorname{gain}=
+ \frac{G_L^2}{n_L+\lambda}+
+ \frac{G_R^2}{n_R+\lambda}-
+ \frac{G^2}{n+\lambda}.
+\]
+Here \(G_L,G_R\) are the residual sums in the proposed children, \(n_L,n_R\) their sizes, \(\eta\) the shrinkage factor and \(\lambda=1\) the leaf-weight penalty. Before shrinkage the fitted leaf value minimizes \(G u+(n+\lambda)u^2/2\) over the constant leaf increment \(u\). The implementation compares the displayed gain directly and accepts a split only for a strictly positive improvement. It evaluates both directions for missing values, subject to the minimum child size \cite{mvgpafternoon}.
+
+\subsection{Training data, model capacity and validation}
+
+At revision \texttt{47ac175}, each worker keeps a rolling buffer of 131,072 recent observations, plus separate stores for up to 1,024 displaced final positives and 16,384 block-bootstrap observations. The first fit can be requested after 1,024 observations. Subsequent requests require at least 2,048 new observations and at least five minutes since the preceding request. These are worker-level limits. The 256 pairs in a completed comparison window count proposal choices during search \cite{mvgpafternoon}.
+
+The worker hashes the parent family, or the parent genome identifier when a family identifier is unavailable, into eight buckets. Six supply training data, one supplies model selection or probability calibration, and one supplies held-out measurement. Cross-fold genome conflicts are excluded and each eligible genome contributes at most one example per target. Additional measurements for the same genome can complete its condition record. Retained final positives supplement the training fold only. These folds separate related proposal examples within the same historical market path \cite{mvgpafternoon}.
+
+For binary local eligibility or eligibility for Paper Trading Live (PTL), the learner fits squared error to \(y_i\in\{0,1\}\) using 64 rounds, depth four, 64 histogram bins, a minimum of 16 examples per child and shrinkage 0.05. It requires at least 4,096 training, 512 selection and 512 measurement examples, with both outcome classes represented in training and selection. A local rejection supplies a known negative eligibility label because it precludes admission under the evaluation policy. After a local pass, the final verdict supplies the admission label. A candidate fit qualifies when precision among its highest-scoring fifth exceeds the selection fold's overall pass rate, with fractional credit for ties at the cutoff. The worker reports top-quintile precision on the separate measurement fold \cite{mvgpafternoon}.
+
+For individual conditions, one predictor estimates the probability of passing and another estimates the signed margin clipped to \([-4,4]\). Each fits up to 8,192 eligible training examples using 32 rounds, depth three, 32 histogram bins, a minimum of eight examples per child and shrinkage 0.10. Calibration and validation examples are counted separately. When more training examples are available, sampling is stratified by direction and entry-rule category. A probability fit requires at least 128 known training outcomes and 64 each for calibration and validation, including at least eight passes and eight failures in each fold. Calibration groups the raw scores, smooths the empirical pass frequencies and merges adjacent groups where the estimated probability decreases. On the validation fold, the calibrated predictor must reduce the Brier score by more than 1\% relative to the constant pass frequency from the calibration fold. Its ten-bin calibration error must be at most 0.15 \cite{mvgpafternoon}.
+
+For a final calibration group with \(k\) passes among \(n\) known outcomes, the assigned probability is \((k+1)/(n+2)\). Let \(V\) contain the \(N\) known validation outcomes for the criterion, \(y_i\) their binary labels, \(\hat p_i\) the calibrated probabilities and \(b(i)\) their assigned reliability bins. The two validation statistics are
+\[
+ B(\hat p)=\frac{1}{N}\sum_{i\in V}(\hat p_i-y_i)^2,\qquad
+ E(\hat p)=\frac{1}{N}\sum_{b=1}^{10}\left|\sum_{i\in V:\,b(i)=b}(\hat p_i-y_i)\right|.
+\]
+With \(q\) the calibration fold's pass fraction, the implemented inequalities are \(B(\hat p)<0.99 B(q)\) and \(E(\hat p)\le 0.15\). The margin predictor instead requires at least 128 exact training measurements and 64 exact validation measurements. It must reduce validation mean squared error by more than 1\% and also reduce mean absolute error relative to the mean margin of the eligible training examples \cite{mvgpafternoon}.
+
+For the condition model, let \(J\) denote the active criteria with a usable prediction for the proposed edit. For \(j\in J\), let \(\hat m_j\) be the clipped predicted margin when available and \(\hat p_j\) the calibrated pass probability when available. Define \(x_+=\max(x,0)\). The rule-specific deficit \(d_j\) and surplus \(s_j\) depend on which predictors passed validation:
+\[
+ (d_j,s_j)=
+ \begin{cases}
+ ((-\hat m_j)_++(1-\hat p_j)/4,\;\min(1,(\hat m_j)_+)), & \text{both predictors},\\
+ ((-\hat m_j)_+,\;\min(1,(\hat m_j)_+)), & \text{margin only},\\
+ (1-\hat p_j,\;0), & \text{probability only}.
+ \end{cases}
+\]
+Set \(a_j=1\) when the parent's recorded margin for \(j\) is finite and nonnegative, and \(a_j=0\) otherwise. For \(J\ne\varnothing\) the selector ranks an edit by
+\[
+ S=-\max_{j\in J}d_j
+   -\frac{1}{4|J|}\sum_{j\in J}(1+a_j)d_j
+   +\frac{1}{20|J|}\sum_{j\in J}s_j.
+\]
+A predicted deficit on a condition the parent satisfied thus carries double weight in the mean-deficit term. The held-out metrics evaluate individual predictors. The paired windows measure the yield when the resulting ranking influences a search choice \cite{mvgpafternoon}.
+
+\subsection{Versioned learning targets}
+
+The implementation documented at revision \texttt{5aa3cf1} trained on exact development eligibility. A lane closed after 256 resolved pairs and promoted a challenger if it strictly increased both local passes and fresh admissions to the native C evaluator. Admission is the recorded start of further evaluation. The journal-based results preserve this definition \cite{mvgpsource,mvgpjournals}.
+
+The subsequent source revision \texttt{9bec249}, dated 29 November 2026, supports three targets \cite{mvgpcurrent}. A viable binary model of PTL eligibility takes priority. When that fit is unavailable and no PTL model is retained, the routine can use a qualified condition model. It considers binary local eligibility when the PTL cohort is untrainable and no condition fit is ready. The condition heads remain diagnostic when PTL ranking takes precedence.
+
+The promotion rule depends on the challenger target. Local eligibility requires more exact local passes. PTL eligibility requires more positive final C verdicts under the versioned admission policy. A condition challenger first compares positive final counts. At equal counts it uses paired progress on common measured criteria. Passing an additional criterion without losing another gives a progress win. When the binary outcomes agree, the selector compares each arm's largest measured deficit plus one quarter of its mean deficit, clipping each deficit to \([0,4]\). A reduction exceeding 0.005 gives a progress win. Opposing changes in recorded pass status, or differences inside the margin tolerance, are ties \cite{mvgpafternoon}.
+
+Let \(n_d\) count decisive progress pairs, \(g\) the guided wins among them and \(p=g/n_d\). With \(z=1.64485\), the one-sided Wilson lower bound \cite{wilson} used by the selector is
+\[
+ L(p,n_d)=\frac{p+z^2/(2n_d)-z\sqrt{p(1-p)/n_d+z^2/(4n_d^2)}}{1+z^2/n_d}.
+\]
+For tied final counts, the condition challenger qualifies only if \(n_d\ge16\), \(L(p,n_d)>0.5\), and its local-pass count equals or exceeds the control's. This is an operational decision on a completed comparison window. The aggregate effects reported below use every eligible completed window, including those with retained or rejected challengers \cite{mvgpcurrent,mvgpnewjournals,mvgpafternoon}.
+
+\subsection{Market and evaluation policy}
+
+At \texttt{9bec249} the repository specifies the NAS100-PERP contract with hourly signals and minute execution. Net-profit thresholds are USD 10,000 per year for 2020--2024, USD 50,000 in 2025, and USD 44,794.52 from 1 January through 23 November 2026. The documented policy uses zero stress slippage and 50\% higher stress spread. Stressed and aggregate walk-forward drawdown and block-bootstrap drawdown are enabled, while shuffle drawdown is observed. The block decision uses the midpoint of its confidence interval for the percentile estimate. The versioned source specifies the design. The operational records document the observations at their respective capture times \cite{mvgpcurrent}.
+
+

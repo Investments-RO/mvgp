@@ -1,0 +1,76 @@
+\section{Results of paired proposal selection}
+\label{sec:mvgp}
+
+\subsection{Fresh admissions to the final evaluator}
+
+The initial cohort comprises \MvGPAdmissionRows{} completed rounds, with \MvGPAdmissionPairs{} choices per arm. The guided selector passed the development checks \MvGPAdmissionLocalGuided{} times and the control \MvGPAdmissionLocalControl{} times. Fresh admissions to the final evaluator numbered \MvGPAdmissionGuided{} and \MvGPAdmissionControl{}, respectively: \MvGPAdmissionGuidedRate{} versus \MvGPAdmissionControlRate{} admissions per 100 choices, a difference of \MvGPAdmissionDifference{} percentage points. The guided selector produced more admissions in \MvGPAdmissionWins{} rounds, the same number in \MvGPAdmissionTies{}, and fewer in \MvGPAdmissionLosses{} (Table~\ref{tab:cohort-admission}).
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\input{build/mvgp-admission-cohort.tex}
+\caption{Early evaluator-admission series by search scale. G denotes guided choices and C denotes unscored controls. Local counts are development passes. Admit counts are fresh admissions to final evaluation. P/R/J counts challengers promoted, incumbents retained, and challengers rejected without an incumbent.}
+\label{tab:cohort-admission}
+\end{table}
+
+This earlier endpoint counts fresh admissions to the final evaluator. It measures how often a selected proposal advances far enough to warrant that evaluation. The generation process can also retrieve a cached result, so a development pass and a fresh evaluator admission are distinct events.
+
+\subsection{Development passes at equal proposal budgets}
+
+In interval I, each selector received \MvGPFinalPairs{} choices. Guidance yielded \MvGPFinalLocalGuided{} local passes against \MvGPFinalLocalControl{} for control. In interval II, each received \MvGPLaterPairs{} choices and the counts were \MvGPLaterLocalGuided{} against \MvGPLaterLocalControl{}. This amounts to \MvGPFinalLocalExtra{} and \MvGPLaterLocalExtra{} additional development passes in the respective intervals. Broad, medium and fine search each favored guidance in both intervals (Table~\ref{tab:cohort-final}).
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\input{build/mvgp-local-scales.tex}
+\caption{Development passes by mutation scale and observation interval. G and C denote guided and control choices. Yields and their difference are per 100 registered pairs. Each round enrolled 256 pairs. Interval I ended at 09:47:34 UTC on 29 November. Interval II covered 10:32:37 to 16:20:00 UTC that day.}
+\label{tab:cohort-final}
+\end{table}
+
+In interval I the guided selector had more local passes in \MvGPFinalLocalWins{} rounds, tied in \MvGPFinalLocalTies{}, and had fewer in \MvGPFinalLocalLosses{}. In interval II the corresponding counts were \MvGPLaterLocalWins{}, \MvGPLaterLocalTies{} and \MvGPLaterLocalLosses{}. Within interval I, medium search contributed 75,734 guided and 53,730 control local passes in 167,936 pairs. Its 22,004 additional passes account for about 70\% of the gain in that interval. Fine search had a higher local yield in both arms but a smaller difference between them (Figure~\ref{fig:scale-yield}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{mvgp-scale-yield.pdf}
+\caption{Yield by search scale, with equal weight per pair. The left panel shows fresh admissions to the final evaluator in the early series. The right shows local development passes in interval I.}
+\label{fig:scale-yield}
+\end{figure}
+
+\subsection{First admissions to Paper Trading Live}
+
+From the first recorded origin at 10:32:37 UTC on 29 November through the 16:20:00 UTC cutoff, \PtlTotal{} distinct strategies entered PTL for the first time with a known origin. Table~\ref{tab:ptl-first} groups first admissions by generating operator and recorded origin. All were recorded as individual production choices. Production also makes individual guided and control choices. For example, the approved-entry selector assigns about three in four eligible choices to guidance under the inspected policy. The ledger counts admissions, while the denominator for a yield comparison would also need the number of opportunities assigned to each arm \cite{ptlfirst}.
+
+\begin{table}[!htbp]
+\centering\small
+\input{build/mvgp-admission-operators.tex}
+\caption{Unique first PTL admissions of mvGP strategies on NAS100-PERP H1 by operator and origin. Both denotes evidence of both origins at first admission. Outside denotes a recorded origin outside the guided and control categories.}
+\label{tab:ptl-first}
+\end{table}
+
+The two-period entry operator produced 6,852 guided-only and 2,356 control-only admissions. Here the term \emph{two periods} describes two parameters of one trading rule. The neighbor operator contributed another 4,263 guided-only and 944 control-only admissions. Outside the comparison, profit mutation and crossover accounted for 19,774 and 11,104 admissions, respectively. The ledger retained an origin for all records in this cohort and lacked the operator name for 1,330 of them.
+
+For strategy key \(k\), let \(\tau_k\) denote its first admission time on the specified symbol and timeframe and \(O_k\) the origin recorded at \(\tau_k\). For a reporting interval \(I\) and origin set \(\mathcal O=\{G,C,GC,X\}\), the partition is
+\[
+ A_o(I)=\sum_{k}\mathbf 1\{\tau_k\in I,\ O_k=o\},\qquad
+ A(I)=\sum_{o\in\mathcal O}A_o(I).
+\]
+Here \(GC\) denotes both origins and \(X\) denotes a known origin outside the comparison. A later replay or resubmission of the same key makes no contribution. The ledger denominator counts distinct strategies, while each paired round counts proposal opportunities.
+
+\paragraph{Earlier fleet snapshot.}
+\input{build/mvgp-register.tex}
+
+\subsection{Peer guidance through mvHH}
+
+mvHH supplies a separate form of guidance. A sending worker groups native candidates by trading direction and the types of their entry and exit rules. Once a family has accumulated 256 local observations, the worker can offer a representative that meets development profit, trading-activity and drawdown requirements. At least 256 further family observations separate successive offers. A receiving worker can use at most one slot per family per generation. It compares a candidate from this transfer with a local offspring available in that group \cite{mvgpsource,mvgptelemetry}.
+
+\begin{table}[!htbp]
+\centering\small
+\input{build/hint-pairs.tex}
+\caption{Joint development eligibility for completed mvHH hint/local pairs in the private rack snapshot of 28 November. The receiving process records both members of each pair.}
+\label{tab:hint-pairs}
+\end{table}
+
+At 01:04:12 UTC on 28 November, 15 transfer opportunities had outcomes for both candidates. Table~\ref{tab:hint-pairs} reports their joint development eligibility. These counters cover the running processes and require a usable peer offer.
+Eight pairs had no eligible member. All seven discordant pairs favored the hint-guided candidate in this snapshot.
+
+

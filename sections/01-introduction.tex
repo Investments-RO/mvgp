@@ -1,0 +1,15 @@
+\section{Introduction}
+
+Suppose a trading rule meets its activity requirement but comes close to a drawdown limit. Changing its exit period and changing its stop distance are both legal mutations. Replaying each child over years of market data is expensive. Can the search learn which edit to evaluate from what it knows about the parent and the outcomes of earlier edits?
+
+We study \emph{model-guided variation in genetic programming} (mvGP). Genetic programming supplies a set of candidate edits. Gradient-boosted trees score the alternatives before the selected child is evaluated. An embedded control makes an unscored choice from the same alternatives. This design isolates a decision that a comparison of complete search engines can obscure: given the proposals actually available at a particular search opportunity, which choice more often produces a candidate that advances?
+
+We measure how often the selected mutation passes the local development checks in two observation intervals in a private multi-machine rack. Earlier journals also recorded which candidates reached the final evaluator. A separate production ledger identifies the source of each unique strategy at its first admission to paper trading. We also examine paired observations from peer-guided variation, where a receiving worker can use an idea discovered elsewhere. The appendices report the earlier mGen1--mGen4 experiments and the distances candidates reached from their validation thresholds.
+
+\subsection{Relation to previous work}
+
+Genetic programming searches over executable programs using variation and selection \cite{koza}. Potvin, Soriano and Vallée applied GP directly to the discovery of individual-stock trading rules \cite{potvin}. In a trading rule, a small syntactic change can alter the entire sequence of entries, exits and transaction costs. Hildebrandt and Branke studied surrogate models for genetic programming, including how the representation of candidate programs affects the quality of a surrogate \cite{surrogategp}. Our implementation uses both the structure of an edit and measurements already available for its parent. The paired comparison concerns the selection of individual mutations within the ongoing evolutionary search.
+
+Chen and Guestrin describe regularized tree boosting with efficient split search and learned directions for missing features \cite{xgboost}. These ideas motivate the implementation examined here. Its prediction targets come from checks in a historical strategy evaluator. Repeated use of historical outcomes during candidate selection gives them a development role, even when the software calls the evaluation interval a holdout \cite{reuseholdout}. Our outcomes are recorded development passes and admissions under those historical checks.
+
+
