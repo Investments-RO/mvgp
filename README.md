@@ -6,6 +6,8 @@
 
 [Download the paper (PDF)](https://github.com/Investments-RO/mvgp/releases/latest/download/Model-Guided-Variation-in-Genetic-Programming.pdf)
 
+[Cite the version 1.2c preprint on Zenodo (DOI 10.5281/zenodo.24658477)](https://doi.org/10.5281/zenodo.24658477)
+
 At each eligible opportunity a genetic program offered the same mutations to a tree-guided selector and an unscored control. Each selector chose one mutation. The study measured how often the chosen rule passed the local development checks.
 
 | Observation interval | Choices per selector | Guided passes | Control passes | Additional passes per 100 choices |
