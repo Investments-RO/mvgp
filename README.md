@@ -1,7 +1,8 @@
 # Model-Guided Variation in Genetic Programming
 
 *Selecting Trading-Rule Mutations with Gradient-Boosted Trees*
-[Marian Vasile](https://marianvasile.com) Â· Working paper Â· 29 November 2026
+
+[Marian Vasile](https://marianvasile.com) &middot; Working paper &middot; 29 November 2026
 
 [Download the paper (PDF)](https://github.com/Investments-RO/mvgp/releases/latest/download/Model-Guided-Variation-in-Genetic-Programming.pdf)
 
