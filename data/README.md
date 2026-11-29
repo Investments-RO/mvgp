@@ -1,29 +1,27 @@
-# Data used in the paper
+# Evidence and units of observation
 
-## Paired proposal selection
+## Selection of mutations
 
-[Paired rounds](paired-rounds.json) contains one row per distinct completed round. Repeated journal emissions were removed before publication using the originating search process, generation, evaluation context, mutation scale, challenger version and outcome format. The public input retains the scale, promotion decision, number of pairs and arm totals. Row order has no temporal meaning.
+[Paired rounds](paired-rounds.json) contains one row per distinct completed comparison round. Each arm received one choice per opportunity from the same set of alternatives. Duplicate announcements were removed before aggregation. Row ordering carries no chronological meaning.
 
-| Collection | Coverage in UTC | Unit and endpoint |
-| --- | --- | --- |
-| admission | First completion 27 Nov 2026 21:54:08, last completion 28 Nov 02:09:11 | 150 rounds of 256 pairs. In addition to local passes, c_guided and c_control count fresh admissions to the final evaluator. |
-| interval_i | After 28 Nov 01:04:12 through 29 Nov 09:47:34 | 1,873 rounds of 256 pairs. The arm totals count credited local passes. The 36 older-format rounds emitted during this interval belong to the admission collection. |
-| interval_ii | 29 Nov 10:32:37 through 16:20:00, inclusive | 740 rounds of 256 pairs using the same local-pass definition. |
+| Collection | Completed rounds | Pairs per round | Recorded endpoints |
+| --- | ---: | ---: | --- |
+| admission | 150 | 256 | Local development passes and fresh admissions to the final evaluator |
+| interval_i | 1,873 | 256 | Credited local development passes |
+| interval_ii | 740 | 256 | Credited local development passes |
 
-Each pair allocates one choice per selector. Both local outcomes must be known for local credit. Identical choices share their measured outcome. A pair is an opportunity and an executable strategy can recur. The yield denominator is all enrolled pairs in completed rounds. Broad, medium and fine are mutation scales. A challenger can be promoted, an incumbent retained, or a challenger rejected in the absence of an incumbent.
+The local-pass comparison uses two nonoverlapping intervals with the same endpoint definition. The admission collection uses its own additional endpoint. A credited local pass requires both arm outcomes to be known. Identical choices share one measured outcome. Broad, medium and fine denote mutation scales. Promotion, retention and rejection are decisions on complete rounds. They are not inclusion criteria.
 
-[Peer hints](peer-hints.json) counts the four joint eligibility outcomes from measured mvHH hint/local comparisons at the 28 November cutoff. It uses its own denominator.
+## Peer transfer
 
-## Paper Trading Live
+[Peer hints](peer-hints.json) records both development-eligibility outcomes from each completed transfer comparison. The four mutually exclusive cells count both eligible, peer-guided only, local only and neither. Their sum is the number of completed comparisons. The table does not distinguish donor variation from exact observation reuse.
 
-[First admissions](ptl-first-admissions.json) records mutually exclusive origins, generating operators and formal-pair status. The central ledger retains the first result for each symbol, timeframe and executable-plus-risk key. The cohort covers NAS100-PERP H1 with a known origin through 29 November 16:20:00 UTC. Unknown origins are excluded. A missing operator is represented by null. Counts reported by operator and by origin are different groupings of the same strategies.
+## Paper trading
 
-[Earlier operational observation](fleet-observation.json) retains separate timestamps for published entries, strategies in the PTL register and archived terminal verdicts. These are different reporting units.
+[First admissions](ptl-first-admissions.json) groups unique first admissions by proposal origin, generating operator and formal-pair status. The strategy identity includes the executable and its risk configuration within the symbol and timeframe. Each admitted strategy is counted once. The cohort corresponds to interval II and comprises records with known origin. An unrecorded operator is null. The operator groups and origin totals describe the same admitted strategies. They can be used to reconstruct the first-admission tables independently of the paired-round calculations.
 
-## Historical generator observations
+## Historical profit after execution costs
 
-[Historical appendix](historical-appendix.json) contains the 26 November archive totals by generator, the configured-generation profit bands and the 27 November capture of the archived validation margins. For each generator the highest-profit attempt assigned a profit rejection supplies the shortfall. After the profit gate, sampled drawdown excesses describe up to the 100 highest-profit attempts for each generator and blocking reason. The appendix specifies the archive watermark and capture times.
+[Historical accounts](historical-net-equity.json) gives the first 100 consecutive distinct admissions in that cohort. Admission order fixed inclusion before terminal balances were retrieved. To preserve anonymity the file lists balances in ascending order. Each value represents one independent USD account on the same market history, with the opening deposit and per-fill commission recorded alongside. Equal balances from distinct strategies remain in the sample. The generator subtracts the deposit from each final liquidated balance and computes the minimum, median and maximum in cents before rounding to the nearest cent for display.
 
-The 25 November [counter snapshots](snapshots.csv), [final verdict counts](final_verdicts.csv), [local rejection counts](local_rejections.csv) and [status rates](status_rates.csv) are transcribed aggregate observations from the author's earlier working paper. These are inputs to the historical exhibits.
-
-The [threshold distributions](threshold-distributions.json) summarize 723 retained observations from ten reason-specific pages at archive revision v1.592005.35743. Within each reason and generator, the archive request selected up to 100 attempts in descending order of holdout profit. The file gives recorded threshold values, cumulative proximity counts, quantiles, profit ties and coverage of the corresponding archive group. Comparisons among these selected attempts keep their ranking rule and measurement units explicit.
+[Acceptance-period maximum](holdout.json) records a separate statistic from the 2026 period on a freshly funded account. The observation is the maximum net dollar profit among occupied parent slots with passed final evaluation, together with the required threshold. The slots can belong to related strategies. Neither exhibit measures trading after PTL admission.

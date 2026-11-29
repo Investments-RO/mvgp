@@ -1,19 +1,5 @@
 {
   "schema": "mvgp-paired-rounds/1",
-  "intervals": {
-    "admission": {
-      "first_completed_utc": "2026-11-27T21:54:08.346573Z",
-      "cutoff_utc": "2026-11-28T02:09:11.110117Z"
-    },
-    "interval_i": {
-      "since_exclusive_utc": "2026-11-28T01:04:12Z",
-      "cutoff_utc": "2026-11-29T09:47:34Z"
-    },
-    "interval_ii": {
-      "since_inclusive_utc": "2026-11-29T10:32:37Z",
-      "cutoff_utc": "2026-11-29T16:20:00Z"
-    }
-  },
   "admission": [
     {
       "lane": "broad",

@@ -1,0 +1,64 @@
+\section{How local gains reach the final evaluator}
+\label{sec:stage-yields}
+
+A mutation that passes the development screen may require a new evaluation or may already have an applicable result. Which of these quantities benefits when the genetic program selects mutations using a learned score? One paired series answers both questions for the same choices. It records local passage and fresh admission to the final evaluator for each selector. This makes it possible to follow the net advantage from one stage to the next while keeping the population and proposal budget fixed. The accounting concerns evaluation work and the disposition of development passes. A verdict on the quality of an admitted strategy comes later \cite{mvgpjournals,mvgpsource}.
+
+\subsection{A nested pair of outcomes}
+
+For opportunity \(i\) and selector \(a\), let \(L_{ia}=1\) denote a credited development pass and \(F_{ia}=1\) denote a fresh evaluator-admission credit. The pair accounting accepts an admission credit only for a locally passing candidate. A usable stored result can therefore give a local pass without a fresh admission. A shared choice receives its measured outcome in both columns. When equivalent executable keys pass on both sides and one receives a fresh evaluation, the comparison reconciles the common admission credit before enrolling the pair. In particular, two credits can correspond to one underlying evaluation. An opportunity whose two sides cannot be reconciled is outside this series.
+
+For every enrolled arm observation, \(0\le F_{ia}\le L_{ia}\le1\). There are three admissible combinations: a fresh admission after local passage, a local pass without fresh admission, and no local pass. Writing \(N\) for the number of enrolled opportunities and \(L_a,F_a\) for the sums of their respective indicators, the three counts are \(F_a,\ L_a-F_a,\ N-L_a\). This partition is recoverable from the two arm totals even though individual candidate identities are unavailable. It preserves the fact that \(L_a-F_a\) counts outcomes of passing choices. It cannot distinguish reuse from every other circumstance that prevented a fresh admission credit.
+
+\begin{table}[!htbp]\centering\small
+\input{build/stage-transitions.tex}
+\caption{Disposition of local passes within the same registered choices. Fresh denotes a credited fresh evaluator admission. Local only denotes a local pass without such a credit. Each arm had 38,400 opportunities across the three scales. The last column uses the local passes in its own row as the denominator.}
+\label{tab:stage-transitions}
+\end{table}
+
+The guided selector produced 2,412 local passes and 2,010 fresh admission credits in this series. For the control the corresponding counts were 1,688 and 1,429. Across the same 38,400 choices per arm, the 724 extra local passes partition into 581 extra fresh admissions and an excess of 143 local passes without fresh admission. Broad search contributed 19 of those 143, medium search 81 and fine search 43. Interpreting all 724 local passes as additional final-evaluation jobs would overlook the distinction illustrated by each search scale.
+
+The fraction \(581/724\) describes the ratio of two \emph{net arm differences}. It does not track a subset of 724 changes in individually identified pairs. Some arm-specific gains can be offset by changes in the opposite direction, and the released rows retain aggregate margins. The two arm-specific ratios have a direct interpretation: 83.33\% of guided local passes and 84.66\% of control local passes earned fresh admission credit. Their denominators count different selections from the original common menus. These figures answer what happened to each selector's own development passes.
+
+\subsection{Why the fresh-admission yield can rise while its conditional share falls}
+
+Let \(p_a=L_a/N\) denote credited local passage per enrolled choice and \(q_a=F_a/L_a\) the fresh-admission share among that arm's credited local passes. For \(L_a>0\),
+\[
+ y_a=\frac{F_a}{N}=p_aq_a.
+\]
+Both \(p_a\) and \(y_a\) use the same opportunity denominator. The conditional share \(q_a\) refers to a population assembled by the selector and filtered by the development checks. It can change when guidance makes additional candidates locally eligible, even with a common evaluator policy. In the pooled data, guidance supplied more fresh admissions per registered choice while recording a slightly smaller fresh share among its own local passes. The two statements use different denominators and are compatible.
+
+The difference \(y_G-y_C\) may be written symmetrically as
+\begin{equation}
+ y_G-y_C=
+ (p_G-p_C)\frac{q_G+q_C}{2}
+ +
+ (q_G-q_C)\frac{p_G+p_C}{2}.
+ \label{eq:stage-product}
+\end{equation}
+The first term weights the additional local passes per opportunity by the average fresh share. The second weights the difference in the two fresh shares by the average local passage rate. To see why the symmetric weights appear, consider two arithmetic paths from \(p_Cq_C\) to \(p_Gq_G\). One changes \(p\) first, the other changes \(q\) first. Averaging the two decompositions gives Equation~\ref{eq:stage-product} exactly. The resulting terms describe how the observed product changes. They do not represent two independently randomized interventions on the search.
+
+\begin{table}[!htbp]\centering\small
+\input{build/stage-decomposition.tex}
+\caption{Net arm differences per 100 registered choices in the evaluator-admission series. The passage and disposition terms add to the difference in fresh-admission yield before rounding. The local gap is shown to locate the starting advantage at the development screen.}
+\label{tab:stage-decomposition}
+\end{table}
+
+Across all scales, the excess local passage contributes about \(+1.58\) fresh admission credits per 100 choices at the mean disposition share. The difference in disposition shares contributes about \(-0.07\), leaving a gain of \(+1.51\) fresh admission credits per 100 choices. Broad search has positive contributions from both terms. In medium and fine search the guided local passes have a smaller fresh share, but the gain in local passage more than offsets this difference. The absolute effects also differ by scale. A pooled conditional fraction weights each scale by its number of local passes, while a pooled per-opportunity gain weights it by its number of registered pairs. This distinction matters when broad search dominates the opportunities but focused search supplies many of the passes.
+
+\subsection{Agreement between the two endpoints across rounds}
+
+The nested outcomes for a single arm do not require that the sign of a guided-control difference be preserved across endpoints. A positive difference at the local screen can disappear if enough additional guided passes have applicable existing results. Conversely, a tied local count can yield unequal fresh admissions when the dispositions of the two arms differ. The observed cross-classification is recoverable because both endpoints were reported within each round.
+
+\begin{table}[!htbp]\centering\small
+\input{build/stage-directions.tex}
+\caption{Round direction at the development screen (rows) and at fresh evaluator admission (columns). Each of the 150 rounds enters one cell. A tie means equal arm counts within that round.}
+\label{tab:stage-directions}
+\end{table}
+
+Of the 79 rounds favoring guidance on local passes, 77 also favored guidance on fresh admissions and two tied at that stage. All 69 rounds with equal local counts also had equal fresh counts. The two rounds with fewer guided local passes also had fewer guided fresh admissions. Thus 148 of the 150 rounds retained their sign, counting ties as a separate category. This is descriptive concordance between two endpoints observed in the same comparisons. Their mathematical nesting and shared workload make it inappropriate to regard the second column of outcomes as an independent replication.
+
+\subsection{What can be transferred across cohorts}
+
+The series isolates how additional local passes translated into fresh-admission credits under the opportunity mix and reuse conditions in that series. A common question is whether its pooled \(q_G\) can be applied to the guided local passes in a different interval to infer evaluator admissions. That calculation would require at least comparable candidate novelty, eligibility after local passage and access to prior results. Even a shift toward a scale with a larger pool of familiar rules can change the fresh share. If fresh admissions are the quantity of interest, recording both endpoints on the same subsequent proposals is preferable to imputing the second stage.
+
+A further transition to first paper-trading admission introduces both a final validation outcome and a previously unseen strategy key. Neither component is part of \(q_a\). A fresh final-evaluator admission can lead to rejection, while an already known strategy can be encountered again. The paired series accordingly measures the supply of locally promising candidates and their credited demand for new evaluation. The first-admission analysis describes the distinct strategy keys that passed the subsequent selection and entered paper trading.

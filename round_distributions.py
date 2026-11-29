@@ -108,9 +108,30 @@ def draw_round_counts(journal, figure, text, line):
     canvas.save()
 
 
+def write_pooled_credit_bands(journal, write_table):
+    rows = []
+    labels = ("Below 12.5", "12.5 to below 37.5", "37.5 to below 62.5", "62.5 and above")
+    for period, key in (("I", "interval_i"), ("II", "interval_ii")):
+        bands = [Counter() for _ in labels]
+        for row in journal[key]:
+            guided, control, pairs = row["local_guided"], row["local_control"], row["pairs"]
+            # With two choices per pair, the cutoffs are 1/8, 3/8 and 5/8 of 2 * pairs.
+            band = sum(4 * (guided + control) >= pairs * t for t in (1, 3, 5))
+            bands[band].update(rounds=1, pairs=pairs, guided=guided, control=control)
+        total_gain = sum(b["guided"] - b["control"] for b in bands)
+        for label, b in zip(labels, bands):
+            diff = b["guided"] - b["control"]
+            rows.append((period, (label, f"{b['rounds']:,}", f"{b['guided']:,}", f"{b['control']:,}",
+                                  f"{100 * diff / b['pairs']:.2f}", f"{100 * diff / total_gain:.2f}")))
+    write_table("pooled-credit-bands.tex", "llrrrrr",
+                ("Interval", "Pooled credits (\\%)", "Rounds", "Guided", "Control", "Gain/100", "Gain share (\\%)"),
+                rows)
+
+
 def write_round_distributions(write_table, figure, text, line):
     source = Path(__file__).resolve().parent / "data" / "paired-rounds.json"
     journal = json.loads(source.read_text(encoding="utf-8"))
+    write_pooled_credit_bands(journal, write_table)
     deltas = {}
     quantiles, burden, thresholds, deletion, scales, states = [], [], [], [], [], []
     for period, key in (("Early", "admission"), ("I", "interval_i"), ("II", "interval_ii")):

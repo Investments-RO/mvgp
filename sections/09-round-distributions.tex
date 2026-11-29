@@ -147,3 +147,28 @@ The completed-round input retains the decision to promote a challenger, keep an 
 The 77 promoted challengers in the early series contributed all 77 strictly positive fresh-admission differences. The earlier promotion rule required gains on two measured endpoints. Reporting the promoted records alone would give an apparent gain of 2.96 fresh admissions per 100 choices, nearly twice the 1.51 obtained across all decisions. In the later records, some rounds had more guided local passes yet retained the incumbent, consistent with a promotion rule that also consults its own learning target. Interval II had 162 retained rounds, including 100 with a positive local difference. The mean gain among retained rounds was 1.34 local passes per 100 choices in that interval. The mean among promoted rounds was 6.83.
 
 Retention therefore supplies information beyond the count of unsuccessful model changes. The observed workload included candidates from rounds whose local margin favored guidance even when the challenger failed to obtain the operational decision to replace the incumbent. The principal estimate gives weight to each enrolled pair in every completed round. The decision-stratified table answers a narrower descriptive question about where the observed gains occurred in relation to those subsequent decisions.
+
+\subsection{Where the two selectors jointly found qualifying edits}
+
+A round with very few eligible edits offers limited scope for either selector to record a pass. At the other extreme, when both nearly always pass, even a highly selective ordering can add few passes on this endpoint. The observed arm totals let us describe both extremes without first declaring one of the arms a measure of search difficulty.
+
+For round \(r\), let \(n_r\) be the number of paired opportunities and \(g_r,c_r\) the two recorded pass counts. Define the pooled fraction of credited choices \(m_r=(g_r+c_r)/(2n_r)\) and the directional gain \(d_r=(g_r-c_r)/n_r\). The two fractions are \(m_r+d_r/2\) and \(m_r-d_r/2\). Since both lie in \([0,1]\), feasible observations satisfy the exact inequality
+\[
+       |d_r|\leq 2\min(m_r,1-m_r).
+\]
+The restriction is a consequence of counting binary outcomes and persists even when the selectors use unrelated scoring functions. At a pooled fraction of one half, the full range from a one-sided control win to a one-sided guided win is arithmetically possible. Near either boundary that range narrows. The pooled fraction is observable even though the two arm totals do not determine which individual pairs received credit on both sides.
+
+\begin{table}[!htbp]\centering\small
+\setlength{\tabcolsep}{4pt}
+\input{build/pooled-credit-bands.tex}
+\caption{Rounds grouped by the percentage of choices credited across the two arms together. Gain per 100 uses paired opportunities in the indicated band. Gain share is the band's percentage of the total excess of guided passes in its interval.}
+\label{tab:pooled-credit}
+\end{table}
+
+We group complete rounds by \(m_r\) before summing their arm totals. The cutoffs in Table~\ref{tab:pooled-credit} are midpoints between 0, 25, 50 and 75 percent. The lowest band captures sparse credits, the next two distinguish intermediate settings and the highest combines rounds with frequent credits. The same numeric boundaries apply to both intervals. A round belongs to one band and contributes its complete set of choices. The stratification is descriptive and uses both measured outcomes, so a scheduler cannot use this label to select a future opportunity in advance.
+
+In interval I, 950 rounds occupied the lowest band. They supplied 5,917 additional passes, about 19\% of the total gain. In contrast, the 514 rounds with pooled yields between 37.5 and 62.5 percent supplied 17,771 additional passes, about 57\% of the total. In interval II the same middle band supplied 4,572 additional passes. The adjoining lower-middle band supplied another 4,329. The distribution of gains across pooled-yield bands changed even though every band favored guidance in both observed intervals. Counting only positive round signs would conceal how strongly these groups contributed.
+
+The gain per opportunity and the share of the total gain describe different features of a band. The absolute excess in a band equals its gain per pair multiplied by its number of pairs. A small group of favorable circumstances can have a high gain rate while contributing little to the aggregate, and a very common group can contribute substantially with a modest gain rate. For a prospective scheduling decision one would need variables observable before evaluation, for example the mutation scale or measured parent state. Pooled credit frequency instead helps explain the distribution that the search actually produced.
+
+Conditioning on the control yield alone would also put its count in both the band assignment and the subtracted term of the gain. Pooling makes the grouping invariant to exchange of the selector labels, although it does not make the grouping independent of the outcomes. The identity above makes that distinction explicit. Table~\ref{tab:pooled-credit} can locate where the empirical advantage occurs, while the equal-choice comparison across all enrolled opportunities remains the estimate for the observed workload.

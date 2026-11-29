@@ -1,0 +1,103 @@
+\section{How mvHH transfers a discovery between populations}
+\label{sec:peer-exchange}
+
+A population has found an executable trading rule that meets its development requirements. Another population has been exploring rules with the same entry and exit structure. What can the second population use from the first? It can try a new mutation of the rule. If the evaluation contracts agree, it may also be able to use a development measurement already made for that exact rule. mvHH implements these two operations. It gives the receiver a candidate and evidence about where that candidate came from. The receiver retains control of its search and of the decision to admit the candidate to further evaluation.
+
+This is a different decision from the one made by mvGP. The tree model in mvGP scores alternative edits within a choice set. mvHH can introduce a starting rule discovered outside the local population and can convey a compatible observation. Its donor-selection rule does not require the tree model to assign a score to the donor. Both mechanisms can therefore be present in one search without their outcomes being interchangeable. Staged exchange between populations also has a precedent in island-model evolutionary algorithms, where the number of migrants and the spacing of migrations are separate design choices \cite{islandmigration}. In mvHH the state of the receiving family and the meaning of the supplied measurement matter in addition to the opportunity to exchange candidates.
+
+\subsection{What is in a hint?}
+
+Three objects must be distinguished. The \emph{donor} is a particular trading rule, including the risk settings that determine its executable identity. An \emph{offer} describes this rule and makes some of its measured development evidence available to a compatible peer. An \emph{attempt} is a receiver's decision to do something with an offer. Several possible attempts can refer to one donor. A new rule obtained through donor variation has its own identity and needs its own outcome.
+
+\begin{table}[!htbp]\centering\small
+\begin{tabular}{@{}L{0.23\linewidth}L{0.32\linewidth}L{0.35\linewidth}@{}}
+\toprule
+Information in the offer & What the receiver can check & Why the distinction matters\\
+\midrule
+Rule description and executable identity & Reconstruct the entry, exit and risk settings and check the resulting identity. & Similar trading signals alone are insufficient for importing the outcome of an executable.\\
+Development evidence & Identify which periods have observed net profit and activity, the drawdown measurement, and the coverage of the evaluation. & A missing period cannot be counted as a zero return or as a passed condition.\\
+Evaluation context & Match the meaning of the labels, the historical inputs, the covered periods and the evaluation key. & The same executable can have different measured outcomes under different evaluation policies.\\
+Donor quality and family & Compare the donor's eligibility and margin with the receiver's family baseline when variation is considered. & A rule that is promising in the sender's population can add little to a stronger local family.\\
+\bottomrule
+\end{tabular}
+\caption{The contents of a peer hint, grouped by the decision each field supports. The receiver treats construction of a candidate and import of an observation as separate operations.}
+\label{tab:hint-object}
+\end{table}
+
+The evidence is specific to development. It gives a receiver a reason to examine a family and, under stricter conditions, a way to avoid repeating an identical calculation. A donor's development pass supplies no final verdict for a mutated child, and a pair of development observations is never itself an admission to paper trading. This boundary matters even when subsequent validation uses some of the same program representation.
+
+\subsection{How a donor earns the opportunity to send}
+
+The sender groups locally measured rules by the kinds of their entry and exit rules and by trade direction. These families are coarser than executable identity. Two members can have the same family but different indicator periods, thresholds or risk parameters. The family count answers whether the population has accumulated enough experience in that part of the grammar. The executable identity answers which precise candidate was measured.
+
+Let \(n_f\) be the number of local observations contributing to family \(f\), and \(s_f\) its count when a representative was last considered for sharing. With spacing parameter \(B\), a measured local candidate can become a representative when \(n_f-s_f\ge B\), its development evaluation is eligible, and the drawdown is finite. The implementation examined here uses \(B=256\). Observations of an imported attempt are excluded from the sender's native representative path. This inhibits immediate circulation of an incoming offer as if it were an independently rediscovered local rule. Native discoveries can still be related through ordinary evolutionary ancestry.
+
+Qualification at this step is only permission to consider the candidate. The family retains a bounded collection of representatives. To see what distinguishes them, let \(P_j,T_j\) denote observed net profit and activity for development period \(j\), let \(c_j,t_j\) be their active thresholds and let \(D,d\) denote observed drawdown and its cap. For a point with observed period set \(J\), the comparisons include the worst monetary margin and the greatest shortfalls:
+\begin{align*}
+ m &= \min_{j\in J:\,c_j\ {\rm active}} (P_j-c_j),\\
+ u_P &= \max_{j\in J:\,c_j\ {\rm active}}\frac{(c_j-P_j)_+}{\max(1,|c_j|)}, \qquad
+ u_T = \max_{j\in J:\,t_j>0}\left(1-\frac{T_j}{t_j}\right)_+,\\
+ u_D &= (D/d-1)_+\quad\text{when the drawdown cap is active},
+ \qquad x_+=\max(x,0).
+\end{align*}
+Profit and its threshold use the same monetary unit. A disabled criterion does not contribute a deficit. These summaries are accompanied by eligibility and the observation mask. Comparing a point against the family collection requires considering whether its evidence covers the periods observed for the comparison point. A rule cannot improve the evidence for an observed period merely by omitting it.
+
+An existing representative can exclude a new point when its coverage includes the new point's observations and it is at least as good on all the compared deficits, eligibility and margin. A better point can displace a covered representative. The bounded family collection retains a leader when space is scarce. In the deployed rule these are family-local comparisons with a small fixed capacity. Interpreted more generally, the spacing condition limits supply and the family comparison limits redundant offers. A rate limit alone would allow the same undistinguished type of candidate to be offered repeatedly. A quality filter alone could allow a rapidly evaluated family to dominate peer opportunities.
+
+\subsection{How the receiver narrows the choice}
+
+The receiver must have enough observations in the donor's family to use the active transfer path. It reconstructs the proposed rule, verifies its executable identity, and determines which operations make sense with its own evidence. If it already has the complete local calendar detail, another import of that same observation supplies no missing detail. The donor may still be considered for variation. If locally relevant information is missing, verified reuse can become an additional option. Whether that option exists depends on compatibility; the donor's summary score alone cannot enable it.
+
+For variation, the receiver compares the donor against its own family baseline. Eligibility has priority. Among candidates with the same eligibility status, the donor must have a strictly better measured margin than the known baseline. When a baseline has not yet been established, the gate can admit the offer after the family has sufficient observations. The result is asymmetric by design. A donor in the same family can be worth using in one population and redundant in another.
+
+There can be several compatible offers and several admissible offer--mode combinations. On the live selection path, verified observation reuse takes priority over donor variation. Among offers in the same mode, an eligible donor takes precedence over a less eligible donor, followed by greater monetary margin. This ordering applies only after the receiver's prerequisites are met. It does not imply that a modestly improved margin makes a measurement obtained under a different contract reusable. Nor is it a claim that a larger margin statistically guarantees a better descendant.
+
+The receiver also needs space in its offspring schedule. It preserves protected opportunities, including those already committed to a formal mvGP comparison. From available unprotected offspring it keeps a local candidate and uses a separate position for the peer operation. With no compatible offer or no usable pair of positions, local evolution continues. This arrangement avoids obtaining a favorable guided result merely by replacing the local comparator whose outcome should have been recorded.
+
+\subsection{Two receiver actions with different scientific meanings}
+
+\paragraph{Vary the donor.}
+The receiver starts from the decoded donor genome, applies a legal mutation, reconstructs the resulting executable and checks the resulting key. A candidate that reconstructs the donor unchanged contributes no new variation. A candidate already present in the pending group can also be rejected as a duplicate. For eligible donors the ordinary variation route can take a legal neighbor of the donor. When a compatible repair direction applies, the construction can target changes such as entry activity, exit behavior or risk. The resulting child's observed development outcome belongs to that child. The donor's positive margin is evidence about a starting point, not an inherited label.
+
+\paragraph{Reuse an observation.}
+Here the candidate remains the same executable with the same risk configuration. Reuse requires an exact matching observation associated with that executable and evaluation context, complete coverage of the required development periods, compatible label definitions, the required ledger evidence and an accepted drawdown. The receiver checks the fields and uses the annual measurements under its own contract. Transferring an incomplete annual record as a complete one, or assigning the measurement to a neighboring genome, would answer a different evaluation question. The cache can supply a known quantity without creating a second independent measurement of that quantity.
+
+\begin{table}[!htbp]\centering\small
+\begin{tabular}{@{}L{0.23\linewidth}L{0.31\linewidth}L{0.35\linewidth}@{}}
+\toprule
+Receiver decision & Candidate whose record is used & Interpretation of a positive development label\\
+\midrule
+Donor variation & A fresh executable child, after construction and duplicate checks. & The receiver obtained an eligible child from a peer's starting point.\\
+Exact reuse & The donor executable under a matching development context. & The receiver recovered an eligible measurement already available for that rule.\\
+Local comparison & A native offspring reserved from the same scheduled group. & Local evolution produced an eligible candidate in that comparison, with compatible evidence allowed.\\
+\bottomrule
+\end{tabular}
+\caption{The identity associated with a measured outcome depends on the receiver action. Variation, reuse and ordinary local construction can all produce a credited pass.}
+\end{table}
+
+As a concrete example of the distinction, suppose the donor's entry and exit rules are compatible with the receiving grammar. If the receiver changes an exit period, the two executions can first diverge on a single exit bar and subsequently enter entirely different positions. Reusing the donor's annual profit for this offspring would be invalid even if most of the rule text remained unchanged. Conversely, when the complete executable, risk settings, development data and evaluation definition match, reevaluating the unchanged rule solely because another population discovered it can repeat work. These two cases explain why construction and reuse need different evidence gates.
+
+\subsection{From a scheduled transfer to an observed pair}
+
+An offer can be generated, routed and found compatible without producing any counted comparison. It may lose to another available offer, have an unhelpful family margin, yield an unchanged child or encounter an existing executable. The paired endpoint is measured after successful candidate construction or verified reuse and after the local comparator has an appropriate observation. The receiver records the two development eligibility indicators together. A compatible local cached observation may supply the local side; this permits equal measurement criteria without requiring two new historical replays.
+
+The distinction can be written as a sequence of conditional events. Let \(S\) denote a scheduled opportunity, \(A\) an admissible and selected offer, \(K\) a usable candidate action with its comparator, and \(O\) complete comparison evidence. By construction \(O\subseteq K\subseteq A\subseteq S\) for such transfers. For a peer-only credit \(H=1,L=0\),
+\[
+ \Pr(O,H=1,L=0\mid S)
+   =\Pr(A\mid S)\Pr(K\mid A)\Pr(O\mid K)
+     \Pr(H=1,L=0\mid O).
+\]
+This identity determines which measurements are necessary to answer two distinct questions. The joint table of completed pairs supplies the last factor. The probability of realizing a peer-only credit per \emph{scheduled} opportunity additionally depends on offer availability, successful construction and complete measurement. Section~\ref{sec:hint-inference} reports the available joint outcomes and explains their denominator.
+
+\subsection{A decision procedure for adopting a hint}
+
+The complete transfer can be expressed as a decision procedure with an explicit owner at each step. This description separates what two populations must agree on from the elements that may remain local to one population.
+
+\begin{enumerate}
+\item The sender evaluates locally generated candidates, assigns their rule families and updates the local family observation counts. On qualifying observations it checks spacing, eligibility and the family collection before offering an executable representative and its development evidence.
+\item At a transfer opportunity the receiver reserves a local comparator and a separate admissible position. It considers compatible offers for sufficiently explored families, reconstructs donor identities and applies the distinct eligibility rules for variation and exact reuse.
+\item The receiver selects an available offer and action. It constructs and identifies the new child for variation, or verifies the complete existing observation for an unchanged executable. An unusable or duplicate candidate leaves the transfer without a completed comparison.
+\item Local and peer-supplied candidates receive development observations under the receiver's evaluation contract. Once both are measurable, the receiver records the joint eligibility cell. Qualification for any later validation stage follows that stage's ordinary rules.
+\end{enumerate}
+
+Independent populations can therefore retain different family baselines, parents, candidate menus and local models. Agreement is essential where a claim about identity or a measured outcome crosses the population boundary. This division lets useful discoveries travel without making all populations evolve the same candidates or treating every imported label as a new observation.

@@ -2,10 +2,6 @@
   "schema": "mvgp-ptl-first-admissions/1",
   "symbol": "NAS100-PERP",
   "timeframe": "H1",
-  "since_inclusive_utc": "2026-11-29T10:32:37Z",
-  "cutoff_inclusive_utc": "2026-11-29T16:20:00Z",
-  "first_admitted_utc": "2026-11-29T10:32:37.440687Z",
-  "last_admitted_utc": "2026-11-29T16:19:58.759363Z",
   "first_admissions": 49609,
   "origin_counts": {
     "guided": 11273,
@@ -98,5 +94,6 @@
       "paired": false,
       "admissions": 19774
     }
-  ]
+  ],
+  "comparison_cohort": "interval_ii"
 }

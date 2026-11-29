@@ -1,0 +1,61 @@
+\section{The scope of evidence carried by a peer hint}
+\label{sec:hint-evidence}
+
+A peer can send an executable trading rule, the measured behavior of that rule, or a component for constructing a child. Each transfer carries a different scientific claim. An executable can have a valid interpretation in a receiving population without bringing a directly reusable measurement. A measured rule can supply a promising component without its offspring inheriting any of its observed profits. This section identifies which quantities mvHH can carry across populations and how mvGP can use the resulting observations \cite{mvgpsource,mvgpcurrent}.
+
+\subsection{The strategy key and the evaluation key}
+
+Let \(B(s)\) denote the compiled executable representation of a proposed strategy \(s\), and let \(R(s)\) denote its risk configuration in the canonical representation. The strategy key \(K_S(s)\) is a digest of the executable and risk settings. A full-rule offer carries a description from which the receiver can rebuild the executable under its contract. The receiver compares the resulting key with the donor's key. This comparison catches, for example, a description that parses successfully but compiles to a different executable. A change confined to position risk can also change the key even if the entry and exit instructions agree.
+
+The context key \(K_C\) identifies the evaluation contract. The corresponding evaluation key is computed from the ordered pair of identifiers,
+\[
+ K_E(s,C)=H\big(K_C\,\Vert\,K_S(s)\big),
+\]
+where the implementation concatenates two fixed-length digest representations and hashes the result. This relation gives a precise meaning to matching an evaluation key. If the executable is identical but the context differs, the receiver cannot attach the donor's measurement to the local key by matching the strategy alone. If the context matches but the proposed child differs from the donor, the same conclusion follows for a different reason.
+
+Family membership is deliberately coarser than either key. It helps the transfer mechanism allocate attention across related rules. Two rules with similar components can therefore compete for the same family opportunity while having different executable and evaluation keys. Treating a family outcome as an exact strategy measurement would make overlap in search structure stand in for equality of the financial path.
+
+\subsection{Which parts of the development calendar were measured?}
+
+Write \(\mathcal{Y}\) for the required development years and \(M\subseteq\mathcal{Y}\) for the observed years in a peer record. For \(y\in M\) the main annual observations are net profit \(P_y\) in integer cents and trade count \(T_y\). An annual drawdown \(D_y\) can also be present under a compatible metric profile. The record carries a separate whole-development drawdown \(D\). These are different functionals of the path. For instance, measuring drawdown from a previous peak across a year boundary can yield a loss absent from every within-year comparison.
+
+The receiver first checks that the declared metric profile is supported and matches its label definition. It accepts annual net profit and activity with global drawdown, with a further profile permitting annual drawdowns as well. It verifies that each reported year belongs to the required calendar and occurs only once. Net profit must have the expected integer representation. Trade counts must be representable as nonnegative counts. Reported drawdowns must be finite and nonnegative. Annual drawdowns have their own observation mask. Receiving a global drawdown therefore does not fill an absent annual value.
+
+A record declared complete must reach the development boundary and account for all required years. A partial record has a proper positive observation span within that boundary. For a partial record, the loader admits annual entries only for years completed before the calendar year containing its endpoint. A sum or count observed so far in an unfinished year would have a different meaning from its eventual full-year counterpart. The test also checks the observation start against the effective start of the data and contract.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}L{0.22\linewidth}L{0.34\linewidth}L{0.34\linewidth}@{}}
+\toprule
+Observation & Evidence retained & Interpretation at the receiver\\
+\midrule
+Measured annual profit and trades & A named development year, net cents and nonnegative trades & Apply that year's profit and activity thresholds to the observed values.\\
+Annual drawdown & A separate annual field and its availability mask & Use an annual value only under the matching metric profile.\\
+Global drawdown & A finite path statistic with declared observation bounds & Compare it with the enabled development drawdown rule over the appropriate extent.\\
+Partial calendar & The observed years and the extent reached & A known failed constraint can block passage. Missing years supply no measured annual result.\\
+Complete donor calendar & Full required year mask, correct endpoints and matching evaluation identity & Consider exact reuse for that same executable under the recipient's checks.\\
+\bottomrule
+\end{tabular}
+\caption{What each field of a peer development record measures. A compatible input representation and a complete eligibility decision are distinct properties.}
+\label{tab:peer-evidence-scope}
+\end{table}
+
+For a measured annual pair with required profit \(p_y\) and minimum trades \(t_y\), define the margins \(P_y-p_y\) and \(T_y-t_y\) for their respective enabled rules. A negative measured margin can explain a development rejection even when some other years are absent. By contrast, nonnegative margins over the subset \(M\) say nothing about whether all requirements in \(\mathcal{Y}\setminus M\) would pass. To mark a successful full development observation, the receiver needs complete coverage and satisfaction of the enabled constraints. A partial record with favorable measured years supplies observations on those years, not a positive label on the entire calendar.
+
+\subsection{Exact reuse and local state}
+
+For direct reuse, the receiver requires an explicit exact-reuse witness, a matching context and evaluation key, a complete measurement and a recorded development-ledger digest. It checks that the receiver's available year mask covers its whole calendar, that the donor covers the same years and boundaries, and that the reported whole-period drawdown satisfies the applicable reuse check. It maps the donor's years into the recipient calendar and requires profit-margin arithmetic in the monetary unit to be representable. A digest carried with the offer binds the evidence record to its stated ledger. Its presence alone does not replay or independently inspect every underlying trade.
+
+When a compatible calendar measurement is accepted, its contents have a destination in the receiver's evaluation state. Net amounts become margins against the receiver's year-specific thresholds, activity is reconstructed from annual trade counts, and the global drawdown and measurement extent are retained. A known full observation can also be reused for the paired local control when the detailed calendar state is available. A cheaper scalar score, or a cache entry lacking the needed detail, cannot substitute for that complete comparison.
+
+These conditions avoid two forms of double use. An imported calendar is not applied over an already measured prefix in the relevant reuse path. A complete detailed entry already available in the cache needs no second installation as a fresh observation. A valid reuse nevertheless has a place in a measured opportunity when the two members meet the comparison rules. Reusing the same numerical fact and counting another proposal opportunity answer different questions. Evaluation-cost accounting should charge a fresh replay only where a fresh replay occurred.
+
+\subsection{Donor evidence, child evidence and learner state}
+
+A transferred executable with the same evaluation key can, after verification, use the donor's development record. A structural repair, a changed risk setting or a graft into a receiving parent can produce a new executable key. The donor's calendar then belongs to the parent rule or the source component's original setting. It can explain why the operator chose that transfer and which weakness motivated the variation. It cannot establish which trades the child takes. A changed entry rule can alter every later position and drawdown, even if the parent and child each use the same exit rule.
+
+The receiver therefore associates a measured outcome with the actual child it evaluated. A hint-based construction with an unknown result remains an unknown attempt. A completed pair requires measured local and guided members, with the required completeness for imported labels. This separates three statistical populations: hints made available, children actually constructed, and transfer opportunities for which a paired endpoint can be computed. A second evaluation of the same donor is another process event. It is not an independent market observation.
+
+The learning stage has another unit of accounting. When constructing fitting, selection and measurement samples, mvGP groups related observations and checks whether a genome would span incompatible folds. Within the admissible fold allocation, a given genome contributes at most one row for a given target. Where the condition-learning rules permit, additional compatible measurements can complete missing condition entries on the retained row. They do not turn one executable into several independent examples of the same target. Nor does an import on a donor imply an update on a derived child or an observed later-stage target \cite{mvgpcurrent,mvgpafternoon}.
+
+Taken together, the two identities, calendar masks and endpoint-specific counting rules determine what can travel with a hint. Parentage explains why a child was proposed. Executable identity identifies what would run. A context-matched, sufficiently complete measurement establishes what the receiver can use as evidence about that rule. Keeping these levels separate permits peer information to guide variation while preserving the meaning of a measured development pass.

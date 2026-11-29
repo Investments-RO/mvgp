@@ -7,7 +7,8 @@
 \usepackage{microtype}
 
 \definecolor{accent}{HTML}{19576B}
-\hypersetup{pdftitle={Model-Guided Variation in Genetic Programming},pdfsubject={Selecting Trading-Rule Mutations with Gradient-Boosted Trees},pdfauthor={Marian Vasile},colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent}
+\newcommand{\PaperVersion}{1.2c}
+\hypersetup{pdftitle={Model-Guided Variation in Genetic Programming},pdfsubject={Selecting Trading-Rule Mutations with Gradient-Boosted Trees (version \PaperVersion)},pdfauthor={Marian Vasile},colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent}
 \graphicspath{{build/}}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \setlength{\emergencystretch}{2em}
@@ -18,12 +19,12 @@
 \title{\bfseries Model-Guided Variation in Genetic Programming\\[0.45em]
 \large\normalfont Selecting Trading-Rule Mutations with Gradient-Boosted Trees}
 \author{Marian Vasile\\[-0.1em]\small\href{https://marianvasile.com}{marianvasile.com}}
-\date{\small Research working paper \textbar{} 29 November 2026}
+\date{\small Working paper, version \PaperVersion{} \textbar{} 29 November 2026}
 
 \begin{document}
 \maketitle
 \begin{abstract}
-A genetic program often has several legal ways to mutate a trading rule. We compared a gradient-boosted tree selector with an unscored control at an equal proposal budget. At each opportunity, each selector chose one candidate from the same set. In the first observation interval, guidance yielded \MvGPFinalLocalGuidedRate{} local development passes per 100 opportunities versus \MvGPFinalLocalControlRate{} for the control (\MvGPFinalPairs{} pairs). In the second, the yields were \MvGPLaterLocalGuidedRate{} versus \MvGPLaterLocalControlRate{} (\MvGPLaterPairs{} pairs). The gain was \MvGPFinalLocalDifference{} and \MvGPLaterLocalDifference{} passes per 100, respectively. Broad, medium and fine search all favored guidance in both intervals. Separately, the paper-trading ledger recorded \PtlTotal{} unique first admissions with known proposal origin. Of these, \PtlGuided{} came from guided proposals alone and \PtlControl{} from control proposals alone. A separate historical comparison of recurrent-surrogate configurations yielded 137 local passes from 67,615 decisions on the CPU configuration and 8 from 47,280 on the GPU configuration in the same 1,496 seconds. This comparison includes differences in search policy as well as execution backend.
+A genetic program can generate several legal mutations for a trading rule while having only one evaluation to spend. Model-guided variation (mvGP) ranks these edits with gradient-boosted trees. A peer-hint mechanism (mvHH) lets one population use a rule and its development evidence from another. In matched comparisons, mvGP and an unscored selector each chose one mutation from the same alternatives. Guidance yielded \MvGPFinalLocalGuidedRate{} versus \MvGPFinalLocalControlRate{} local passes per 100 choices in interval I (\MvGPFinalPairs{} pairs), and \MvGPLaterLocalGuidedRate{} versus \MvGPLaterLocalControlRate{} in interval II (\MvGPLaterPairs{} pairs). All three mutation scales favored guidance. Under the production allocation, \PtlTotal{} distinct strategies with recorded origin reached paper trading for the first time. In historical simulation the first \ReplayAccounts{} consecutive admissions all produced positive net profit, with a median of USD~\ReplayMedian{} on an initial USD~\ReplayOpening{} per strategy over the 2020--2026 market history. The configurable commission was \FillFeePercent\% on entry and \FillFeePercent\% on exit.
 \end{abstract}
 \noindent\textbf{Keywords} \quad genetic programming, model-guided variation, gradient-boosted trees, trading-rule discovery, paired comparisons
 
@@ -34,22 +35,19 @@ A genetic program often has several legal ways to mutate a trading rule. We comp
 \input{sections/02-systems.tex}
 \input{sections/08-variation-design.tex}
 \input{sections/14-prediction-and-selection.tex}
+\input{sections/15-peer-hints.tex}
+\input{sections/19-hint-evidence.tex}
 \input{sections/03-evidence.tex}
 \input{sections/04d-mvgp-mvhh.tex}
+\input{sections/20-net-profit.tex}
+\input{sections/16-hint-inference.tex}
+\input{sections/17-stage-yields.tex}
 \input{sections/09-round-distributions.tex}
 \input{sections/10-identification.tex}
 \input{sections/11-admission-exposure.tex}
-\input{sections/07-processor-comparison.tex}
+\input{sections/18-cooperative-design.tex}
 \input{sections/05-discussion.tex}
 \input{sections/06-declarations.tex}
 \input{references.tex}
 
-\clearpage
-\appendix
-\input{sections/04-results.tex}
-\input{sections/04b-project-snapshot.tex}
-\input{sections/04c-validation-margins.tex}
-\input{sections/12-threshold-distributions.tex}
-\input{sections/13-evaluation-design.tex}
 \end{document}
-
