@@ -1,9 +1,9 @@
 # Model-Guided Variation in Genetic Programming
 
 *Selecting Trading-Rule Mutations with Gradient-Boosted Trees*
-Marian Vasile · Working paper · 29 November 2026
+[Marian Vasile](https://marianvasile.com) Â· Working paper Â· 29 November 2026
 
-[Download the paper (PDF)](https://github.com/Investments-RO/mvgp/releases/download/v2026.11.29/Model-Guided-Variation-in-Genetic-Programming.pdf)
+[Download the paper (PDF)](https://github.com/Investments-RO/mvgp/releases/latest/download/Model-Guided-Variation-in-Genetic-Programming.pdf)
 
 At each eligible opportunity a genetic program offered the same mutations to a tree-guided selector and an unscored control. Each selector chose one mutation. The study measured how often the chosen rule passed the local development checks.
 
@@ -15,6 +15,8 @@ At each eligible opportunity a genetic program offered the same mutations to a t
 Broad, medium and fine search each favored guidance in both intervals. The paper specifies the boosting objective, criterion-level probability and margin models, calibration rules, paired challenger promotion, and the decomposition of the change in yield by mutation scale. The experiments ran in a private multi-machine rack.
 
 A separate ledger counted 49,609 unique first admissions to Paper Trading Live with known proposal origin. It attributed 11,273 to guided proposals only, 3,321 to control only, 0 to both and 35,015 to other origins. Production assigned unequal numbers of opportunities to guided and control choices. The ledger describes which strategies reached paper trading under that allocation.
+
+The extended edition examines the distribution of round gains, the bounds on pairwise disagreements identified by the published arm totals, and how production exposures affect the interpretation of PTL origin counts. A separate analysis of the recurrent-surrogate search shows how the CPU configuration obtained 137 local passes in the same 1,496 seconds that the GPU configuration obtained 8. The two configurations used different search policies.
 
 ## Reproduce the PDF
 

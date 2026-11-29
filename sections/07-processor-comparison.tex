@@ -1,0 +1,106 @@
+\section{When the CPU recurrent search produced more development passes}
+\label{sec:processor-comparison}
+\input{build/processor-summary.tex}
+
+How much can the choice of search configuration change the number of useful evaluations completed in a given time? Before the paired mvGP observations, the project operated two recurrent-surrogate searches, mGen3 (RS-GPU) and mGen4 (RS-CPU). During \RSWindowSeconds{} seconds on 25 November, the CPU configuration recorded 137 development passes and the GPU configuration recorded eight. The ratio of \RSCountRatio{} in pass counts is much larger than the ratio of \RSVolumeRatio{} in local decision counts. This discrepancy gives us an opportunity to measure how much of a search result comes from examining more candidates and how much comes from the fraction that clear the screen. The comparison has a common clock window. The later mvGP experiment controls a different quantity by offering each selector one proposal choice at the same opportunity.
+
+\subsection{What a recurrent search decision includes}
+
+RS denotes a recurrent surrogate. Each search takes an executable rule as input and predicts several outcomes of its historical evaluation. The expensive next step is to replay a selected rule. The recurrent network therefore helps to allocate exact evaluations among proposals. In the historical implementations a pool contained ten proposals per evaluation slot. RS-GPU selected a batch of 20 from 200 candidates and RS-CPU a batch of 36 from 360. Both nominal selection fractions were one tenth. The number of alternatives in a ranking, the number of exact labels arriving between model updates, and the mixture of mutations that obtained those labels could nevertheless differ \cite{original}.
+
+The learning problem clarifies why the chosen candidates could diverge before any timing difference entered. A rule was encoded as a sequence of up to 160 tokens with 16 features per token. A recurrent layer with 64 hidden units provided the final state \(h_L\) and the sequence mean for a rule of length \(L\). Its pooled representation was
+\[
+ z(s)=\tfrac12 h_L+\frac{1}{2L}\sum_{t=1}^L h_t .
+\]
+A readout predicted the mean and scale of annual profit, drawdown and activity across the available year slots, together with global drawdown. Let \(m_{ij}\) indicate that outcome \(j\) was observed for training rule \(i\). For transformed measurement \(y_{ij}\), predicted mean \(\mu_{ij}\), and raw scale output \(a_{ij}\), the historical model optimized a masked Gaussian loss,
+\[
+ \sigma_{ij}=0.05+\log(1+\exp a_{ij}),\qquad
+ \mathcal L=\frac{\sum_{ij} m_{ij}
+ \left[\log\sigma_{ij}+
+        (y_{ij}-\mu_{ij})^2/(2\sigma_{ij}^{\,2})\right]}
+ {\sum_{ij}m_{ij}} .
+\]
+The measurements were transformed with an inverse hyperbolic sine using units specific to profit, percentage drawdown and trade count. Thus a change in the numerical definition of drawdown changes the fitting target even if the encoded genome and the token weights are identical. Omitting a later-stage target through the mask removes that outcome's loss contribution for the rule. Earlier stopping can therefore change the composition of labels available for subsequent updates \cite{original}.
+
+For a lower-bound requirement the model prioritized a positive predicted margin over the rule's threshold. For a ceiling, such as drawdown, the direction was reversed. The historical selectors incorporated a conservative margin by subtracting a predicted scale and then compared the resulting financial and activity margins across proposals. RS-GPU grouped financial margins into bins for its first ordering criterion. RS-CPU ordered the exact financial margin first. A pair of candidates in the same financial bin could consequently be ordered by activity in one search even when the other search gave priority to a small difference in financial margin. The CPU configuration additionally used a geometric mean of marginal feasibility scores as a ranking criterion. These are operational rules for deciding which candidate receives an evaluation. Their ordering can differ even with identical model predictions.
+
+Another difference concerned controlled exposure adjustments. Both searches could explore risk through their generic proposal operators. In the dedicated adjustment path, the historical GPU configuration proposed a lower exposure, while the CPU configuration could propose a lower or higher one subject to representable bounds. Increasing a risk parameter can change the profits and drawdowns of the ensuing simulated path and which requirement terminates the evaluation. Table~\ref{tab:surrogates} in Appendix~\ref{app:historical} documents the associated differences in drawdown labels and priority rules. The counts below measure the result of these configurations operating together with their respective evaluators and schedules. No per-candidate assignment exchanged just the numerical backend.
+
+\subsection{Separating decision volume from yield per decision}
+
+Let \(T\) be the common elapsed time, \(N_b\) the increase in reported local decisions and \(L_b\) the increase in recorded development passes for configuration \(b\in\{c,g\}\). The decision rate is \(r_b=N_b/T\). The observed yield is \(q_b=L_b/N_b\) and the output of passing events per unit time is \(v_b=L_b/T=r_bq_b\). The counts on the common clock give the exact factorization
+\[
+ \frac{v_c}{v_g}=\frac{N_c}{N_g}
+                  \frac{L_c/N_c}{L_g/N_g}
+                  =\frac{67{,}615}{47{,}280}
+                   \frac{137/67{,}615}{8/47{,}280}.
+\]
+Rates computed from the two endpoints were \RSCpuPerMinute{} and \RSGpuPerMinute{} local decisions per minute, respectively. The CPU configuration produced \RSCpuPassPerMinute{} local passes per minute against \RSGpuPassPerMinute{} for the GPU configuration. Its yield per decision was \RSYieldRatio{} times as large. Expressed in absolute terms, 10,000 decisions at the observed yields correspond to about 20.26 local passes for RS-CPU and 1.69 for RS-GPU. The decision and pass counters refer to events and may include related strategies. These normalized counts do not estimate the time needed to discover a new executable or the probability of meeting a later profit requirement.
+
+The multiplicative identity has an additive counterpart. Write \(\bar q=(q_c+q_g)/2\) and \(\bar N=(N_c+N_g)/2\). Adding and subtracting the two cross-products gives
+\[
+  L_c-L_g=(N_c-N_g)\bar q+(q_c-q_g)\bar N .
+\]
+The first term holds the yield at the midpoint between the two observed fractions. The second holds volume at the midpoint between the two decision counts. Of the excess of \RSPassDifference{} passing events, \(\RSVolumeComponent\) correspond to the volume term and \(\RSYieldComponent\) to the yield term. Fractional values appear because each term averages two possible orders of substitution. The arithmetic allocates most of the observed gap to the higher share of passing decisions. It does not assign an individual passing strategy to a particular model feature or processor instruction.
+
+\subsection{Variation within the common observation window}
+
+Cumulative counters preserve timing information that a single comparison of totals loses. Table~\ref{tab:processor-intervals} takes successive differences between the eight retained snapshots in \path{data/snapshots.csv}. Each row includes the time since the preceding snapshot so that a reader can reconstruct rates from counts. Pooling uses the sum of candidates across intervals. An unweighted mean of the rates in the rows would give as much weight to a 102-second interval as to one lasting 302 seconds.
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\input{build/processor-intervals.tex}
+\caption{Recurrent search on 25 November 2026, starting at 09:22:11 UTC. Pass denotes the number of local development passes in the interval. Per 10k divides that count by the corresponding configuration's decisions and multiplies by 10,000.}
+\label{tab:processor-intervals}
+\end{table}
+
+The first 247 seconds account for 22,720 of the GPU configuration's 47,280 decisions, or 48.1\% of its total. They account for 11,057 of the CPU configuration's 67,615, or 16.4\%. That interval alone illustrates why a faster flow of decisions need not entail a faster flow of passing candidates. RS-GPU registered more than twice as many decisions in the interval, while RS-CPU registered 48 local passes and RS-GPU registered none. The counters were reported by ongoing processes. Caching and buffered delivery can place a group of completed decisions in one observed interval, so these receipt times are meaningful as operating measurements without becoming a device execution trace \cite{original}.
+
+The direction of the yield difference also changed within the observation. Between 09:37:12 and 09:40:49 the CPU configuration recorded three passes in 8,327 decisions and the GPU configuration two in 4,500. CPU led on counts while GPU led on passes per 10,000 decisions. In the final interval each recorded one local pass, on 5,319 CPU decisions and 1,300 GPU decisions. The CPU configuration had the higher yield in five of the seven intervals and the GPU configuration in the other two. A statement that the CPU configuration led on local yield over the full observation is therefore stronger empirically when accompanied by the interval counts, which expose genuine variation in the observed differences.
+
+The public status samples in \path{data/status_rates.csv} provide another view of rate variation. At 09:47:00 UTC, the latest GPU and CPU samples were 6,923.1 and 2,565.0 per minute. The cumulative endpoints spanning 09:45:25 to 09:47:07 imply about 765 and 3,129 local decisions per minute in GPU and CPU order. These two records have different clocks and aggregation scopes. Replacing the common-window cumulative differences with the single latest status rate would reverse the throughput ranking for that observation. A single display value is appropriate for describing what was reported at that instant. Integrating such values into a completed count would additionally require their averaging intervals and the counter scope from which each was formed.
+
+\subsection{How much does the time distribution affect the comparison?}
+
+The two recurrent configurations distributed their observed decisions differently across the seven intervals. We can remove this difference in weighting directly. For interval \(i\), write \(n_{bi}\) for decisions, \(\ell_{bi}\) for passes, \(d_i\) for duration, and \(q_{bi}=\ell_{bi}/n_{bi}\). Each configuration had positive decision counts in every interval. For any common set of nonnegative weights \(\pi_i\) that sum to one, its standardized yield per 10,000 decisions is
+\[
+ Y_b(\pi)=10{,}000\sum_i\pi_iq_{bi}.
+\]
+Two reference distributions follow from the data. Using \(\pi_i=d_i/T\) weights each part of the episode according to clock time. Using \(\pi_i=(n_{ci}+n_{gi})/(N_c+N_g)\) weights it according to the combined flow of decisions. Both give the two configurations the same interval mix. The as-observed yields use their own weights \(n_{bi}/N_b\). All three calculations use exactly the passes recorded in Table~\ref{tab:processor-intervals}.
+
+\begin{table}[!htbp]
+\centering\small
+\input{build/processor-standardization.tex}
+\caption{Local passes per 10,000 decisions under alternative interval weights. The difference is CPU minus GPU in the same units. The last column is a dimensionless ratio computed before rounding.}
+\label{tab:processor-standardization}
+\end{table}
+
+The CPU advantage in local yield remains under both common weightings. Its numerical size depends on which episodes of operation receive more weight. For example, the time weighting increases the effective influence on the GPU estimate of intervals when fewer GPU decisions arrived and a higher fraction passed. This adjustment addresses the observed interval composition alone. Candidates were generated by different search histories even inside the same interval. Grouping by time does not balance their genotypes, predicted margins, exposure parameters or prior evaluations. The seven consecutive increments are observations from the same evolving processes, so their spread describes this episode and cannot be interpreted as variation across independently seeded trials.
+
+\subsection{Where local candidates stopped}
+
+The development screen recorded one assigned reason when a candidate stopped. We grouped all local outcomes with a common denominator, the number of local decisions in that configuration. This partition preserves the distinction between a passing event and a rejection for which one rule received the assignment (Table~\ref{tab:processor-local-stops}). The 2020 profit rule alone accounted for 93.27\% of GPU decisions and 81.40\% of CPU decisions. Other annual requirements accounted for 3.74\% and 15.00\%, respectively. The difference in assigned reasons is considerably larger in percentage points than the difference in the fraction actually passing. Many candidates that cleared, bypassed or were assigned a different reason from the early profit check still stopped within development.
+
+\begin{table}[!htbp]
+\centering\small
+\input{build/processor-assigned-stops.tex}
+\caption{A partition of recurrent local decisions on 25 November. Percentages use all decisions of the indicated configuration. The other annual requirements group combines the remaining profit and activity assignments in the local rejection table.}
+\label{tab:processor-local-stops}
+\end{table}
+
+The stop counts help delimit explanations for the yield difference. For example, the CPU process had 55,041 assigned 2020 profit failures, exceeding the GPU process's 44,099 in absolute number while accounting for a smaller fraction of its decisions. Volume and outcome composition again give different orderings. A rejection assigned to this profit rule can conceal an unexamined drawdown, activity or later profit criterion. The records therefore support a description of which outcome was assigned as the process ran. A change in a threshold, risk rule or order of evaluation would require tracing each affected strategy under that change. Appendix~\ref{app:historical} formalizes the resulting bounds for ordered checks.
+
+\subsection{What changes at the profit gate and on a later date}
+
+The earlier interval recorded 137 completed final reviews for RS-CPU and eight for RS-GPU. Every one of these completed reviews was assigned to the acceptance-period profit requirement. The equality between local pass totals and final review totals holds at the aggregate level. Individual receipt pairs are unavailable in this capture, so the equality cannot establish the waiting time from a given local pass to its final review. The CPU advantage in this interval concerns the production of candidates eligible for further evaluation. It says nothing quantitative about the returns those candidates would earn in paper trading.
+
+The archive captured on 26 November accumulated different populations. At watermark 554794 the GPU recurrent configuration had 45,161 terminal attempts, of which 18 reached a recorded rejection after the acceptance-period profit gate. The CPU configuration had 27,243 terminal attempts, five of which reached a recorded rejection after that gate. These correspond to 3.99 and 1.84 entries per 10,000 retained terminal attempts. The later comparison favors the GPU configuration on this particular conditional quantity. The larger candidate population, new observation scope and different validation stage matter. An archive watermark does not specify when all the contributing searches began, or how many development proposals produced those terminal attempts \cite{projectarchive}.
+
+The configured-generation profit bands offer a separate way to locate this difference \cite{projectcounters}. For mGen3, 31,814 of 45,160 results were positive but below the recorded profit threshold, and 18 were at or above it. For mGen4 the corresponding counts were 8,145 and five among 27,240 results. The attempt-level margin capture then answers yet another question. Among the profit-rejected attempts of each generator, the best recorded mGen3 result fell USD 199.06 short and the best mGen4 result USD 688.67 short of the applicable USD 44,794.52 requirement \cite{marginarchive}. An extreme order statistic depends on the number and dependence of attempts. It should be identified as an observed best result whenever comparing generators that contributed different sized archives. These amounts do not turn the old window's development yield into a forecast of profit.
+
+\subsection{Implications for benchmarking guided search}
+
+One way to isolate a numerical backend would be to hold fixed the token tensor, sequence lengths, target mask, initial weights and optimizer state for a model step. Agreement on fitted means and scales, gradients and updated weights would establish numerical comparability over that input corpus within a declared tolerance. Timing could then be attached to a specified boundary, such as a synchronized forward-and-update operation including any required transfers. This answers a computational question about the recurrent workload. The separate public protocol describes the inputs, output comparisons and timing scopes for such an experiment. The times and counts in Table~\ref{tab:processor-intervals} come from ordinary end-to-end search.
+
+The analogous experimental choice for search quality is to hold the mutation opportunity fixed. The recurrent observations show why a raw count of passing candidates is insufficient for that question. Output per unit time is affected by how many proposals are examined, which rules select them and the changing mix of proposals at each point in the run. The mvGP design addresses one of these factors directly by presenting a guided selector and an unscored control with the same alternatives and allotting each one choice. The historical CPU configuration led its GPU counterpart on both decisions per unit time and development yield in the specified window. The paired mvGP records answer the complementary question of whether guidance improves that yield at a common choice budget.

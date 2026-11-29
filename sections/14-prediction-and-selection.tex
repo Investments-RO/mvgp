@@ -1,0 +1,102 @@
+\section{When does a better predictor select a better mutation?}
+\label{sec:prediction-and-selection}
+
+A mutation selector has two tasks that can be evaluated on different data. It learns properties of individual candidates, then it ranks the alternatives available for a particular parent. In surrogate-assisted genetic programming the quality of a surrogate depends partly on which distinctions the search needs to make among programs \cite{surrogategp}. A model can estimate the general difficulty of a parent family accurately while assigning the same score to every child of that parent. Such a model can improve a global prediction score and leave the choice of mutation entirely to the tie rule. This distinction is important when deciding whether to allocate more training examples or more boosting iterations to mvGP.
+
+\subsection{Prediction error over observed candidates}
+
+Let \(X\) denote the recorded information for an edit and \(Y_j\in\{0,1\}\) its outcome at criterion \(j\). Let \(M_j=1\) indicate that this outcome is known. Write \(\eta_j(X)=\Pr(Y_j=1\mid X,M_j=1)\) for the conditional pass frequency in the population with observed labels. For a fixed probability predictor \(f_j\), conditioning first on \(X\) gives the population decomposition
+\[
+ \mathbb E[(Y_j-f_j(X))^2\mid M_j=1]
+ =
+ \mathbb E[\eta_j(X)(1-\eta_j(X))\mid M_j=1]
+ +
+ \mathbb E[(f_j(X)-\eta_j(X))^2\mid M_j=1].
+\]
+The first term is the residual variation after conditioning on the available information. It can arise from distinctions among executable strategies that the recorded features do not encode, even when replay of a fixed strategy and market history is deterministic. The second term is the squared probability approximation error. Both expectations weight a candidate according to its frequency in the observed criterion population. The empirical Brier statistic in Section~\ref{sec:systems} averages the corresponding squared residuals on a held-out fold.
+
+A constant pass frequency gives a useful reference for this calculation. If forecasts separate generally difficult families from generally easy ones, they may improve on the constant even if sibling edits receive identical forecasts. Conversely, a selector could order two closely competing alternatives correctly, but make a sizable error in the probability assigned to both. Adding the same offset to every score within an opportunity preserves their order whenever the transformed values remain in the allowed range. A strictly increasing remapping of a single ranking score has the same order-preserving property. A calibration map with flat regions can create ties, in which case the tie rule helps determine the selected candidate. These observations concern ranking by a single score. A change in one calibrated component of the native multi-condition score can alter its balance with the other components.
+
+The corresponding distinction for a margin predictor concerns distance in units of the measured criterion. Let \(Z_j\) be the signed, clipped margin. A conditional mean of \(Z_j\) is the squared-error target for an exact observed margin. It need not order two candidate types by \(\Pr(Z_j\ge0\mid X)\). A high average can come from a distribution with some large positive margins and many small negative margins. Another distribution can have a smaller average and a larger fraction just above zero. The margin and probability heads thus ask different questions even when they use the same feature representation. The implementation can retain either kind of validated evidence for a criterion \cite{mvgpafternoon}.
+
+Selection into the evaluation set also matters. An edit whose evaluation ends at an earlier gate supplies no exact margin at an unreached gate. If a larger training budget changes the parts of the search space that reach the later gate, a comparison of reported Brier or margin errors on each policy's own resulting labels compares two mixtures of candidate difficulty. Scoring both fitted models on a common held-out population fixes that mixture for the prediction comparison. Reporting the size, prevalence and criterion coverage of the population makes the error interpretable when a later search encounters a different mix.
+
+\subsection{The value of selecting from a common menu}
+
+Consider a single binary endpoint and the information \(H\) available immediately before selection, including the parent and its finite set \(\mathcal A(H)\) of eligible edits. For each \(a\in\mathcal A(H)\), define \(p_a(H)=\mathbb E[Y(a)\mid H]\), where \(Y(a)\) denotes the endpoint credit under a common, specified outcome policy if that edit is selected. This is an oracle reference quantity on a population of opportunities. The public round totals supply the observed endpoint counts for the selected arms. They do not assign oracle values to the other edits.
+
+Write \(q_a(H)\) for the native unscored choice probabilities. This permits a nonuniform distribution over candidates when an unscored path samples a slot and then an alternative within the slot. Let \(\pi_a(H)\) be the corresponding choice probabilities under guidance, including any randomized tie rule. With selection randomization based only on available information, linearity of expectation gives
+\[
+ V_\pi(H)=\sum_{a\in\mathcal A(H)}\pi_a(H)p_a(H),\qquad
+ V_\pi(H)-V_q(H)
+   =\sum_{a\in\mathcal A(H)}\bigl(\pi_a(H)-q_a(H)\bigr)p_a(H).
+\]
+No independence among sibling outcomes is required for this expectation. The two selectors can even choose the same executable, as they sometimes do in a paired comparison.
+
+Let \(p_\star(H)=\max_a p_a(H)\). Splitting the difference around this best available value yields
+\[
+ V_\pi(H)-V_q(H)
+  =\underbrace{\sum_a q_a(H)\bigl(p_\star(H)-p_a(H)\bigr)}
+       _{\text{possible improvement over the unscored selector}}
+   -
+    \underbrace{\sum_a\pi_a(H)\bigl(p_\star(H)-p_a(H)\bigr)}
+       _{\text{loss relative to the best available edit}}.
+\]
+The first term is determined by the menu, endpoint and control rule. If the eligible edits have equal success probabilities, the attainable improvement is zero for that opportunity regardless of the training budget. If the unscored selector already lands on a high-value choice most of the time, the room for improvement can also be small. The second term measures how much of the available improvement the guided selector gives up. This formulation separates quality of the choice from quality of the candidate set supplied by variation. Improving the generator can change both terms even with a fixed ranking model.
+
+\subsection{A bound for ranking with a single predicted probability}
+
+\paragraph{Proposition.}
+Fix an opportunity \(H\), suppress it from the notation, and suppose that the selector maximizes a scalar probability estimate \(\hat p_a\) for the same endpoint as \(p_a\). If every eligible estimate satisfies \(|\hat p_a-p_a|\le\varepsilon\), then every selected maximizer \(\hat a\) satisfies
+\[
+ 0\le p_\star-p_{\hat a}\le 2\varepsilon.
+\]
+More precisely, let \(\gamma\) be the gap between the optimum and the best strictly suboptimal edit, with \(\gamma=+\infty\) if all edits are optimal. If \(\gamma>2\varepsilon\), every estimated maximizer is an actual maximizer. Consequently a randomized tie rule among estimated maximizers also obeys
+\[
+ V_\pi-V_q\ \ge\ p_\star-V_q
+       -2\varepsilon\,\mathbf{1}\{\gamma\le2\varepsilon\}.
+\]
+
+\paragraph{Proof.}
+Choose any oracle maximizer \(a^\star\). For each selected maximizer \(\hat a\),
+\[
+ p_{a^\star}-p_{\hat a}
+ = (p_{a^\star}-\hat p_{a^\star})
+   +(\hat p_{a^\star}-\hat p_{\hat a})
+   +(\hat p_{\hat a}-p_{\hat a}).
+\]
+The middle term is nonpositive by selection. The other terms are each at most \(\varepsilon\). A strictly suboptimal selection would have a gap of at least \(\gamma\), which the bound precludes when \(\gamma>2\varepsilon\). Averaging over the selected maximizers and subtracting \(V_q\) gives the last inequality. \(\square\)
+
+The distinction between a uniform error bound and an average predictive score is substantive here. For fixed \(H\), if a reference distribution \(\nu\) on the menu assigns every candidate a weight at least \(\nu_{\min}>0\), then
+\[
+ \max_a|\hat p_a-p_a|
+ \le \left(\frac{\sum_a\nu_a(\hat p_a-p_a)^2}{\nu_{\min}}\right)^{1/2}.
+\]
+This follows by bounding any one nonnegative summand by their sum. When a potentially decisive edit has very small reference weight, mean squared error can be small even when its individual error is large. The measured Brier statistic is an average across observed candidates, also containing residual label variation. It does not provide the conditional approximation error on every eligible menu in the displayed inequality. The proposition establishes what accurate within-menu rankings would imply under a single endpoint. The native condition-guided score instead combines available deficits, predicted probabilities and surpluses across criteria, and the promotion rule uses its versioned operational target.
+
+\subsection{What the measured gains tell us about ranking}
+
+Medium search in interval I recorded 75,734 guided and 53,730 control local passes in 167,936 opportunities. The measured difference of 13.10 passes per 100 is a property of those chosen arms with that outcome-credit policy. At the same endpoint and in the same interval, fine search returned more local passes per 100 in each arm, yet the difference between arms was only 4.24. The size of a selection gain and the absolute ease of the underlying menu can therefore be reported separately with the observed data. The records do not specify how much of the scale difference comes from a narrower oracle gap, a more effective unscored selector or larger ranking errors.
+
+An analogous distinction applies when comparing Brier scores across criteria. A rare positive target offers a different constant baseline from a frequently passed target. Unweighted comparisons of their raw scores can therefore change rank merely because the two validation populations contain different pass frequencies. Measuring each head against its own constant reference addresses one aspect of this difference. The paired development endpoint addresses another question altogether, namely how often the complete selection policy directs the next available evaluation to a mutation that earns a local pass. A positive measured gain at that endpoint can coexist with a difficult-to-predict condition elsewhere in the pipeline.
+
+\subsection{Isolating an increase in the training budget}
+
+Increasing the maximum number of fitting rows and increasing the number of boosting iterations are distinct interventions. A comparison of 8,192 versus 16,384 eligible fitting rows per condition head can hold model capacity, training cadence, feature construction and calibration procedure fixed. Both configurations must see the same eligible history up to a fixed cutoff. Each condition's actual fitted count matters. When both caps admit exactly the same fitting records, a nominal doubling supplies no additional observations to that head. If the goal changes to examining tree capacity, then holding the fitting rows themselves fixed isolates the change in boosting iterations or depth.
+
+A common, held-out collection of exact labels can support paired comparisons of prediction scores. For models \(b=0,1\) and their probability estimates \(f_b(x_i)\) on the same \(m\) observed binary outcomes, a signed improvement in squared error is
+\[
+  \delta_B=\frac{1}{m}\sum_{i=1}^{m}
+     \left[(y_i-f_0(x_i))^2-(y_i-f_1(x_i))^2\right].
+\]
+The same construction using absolute errors applies to exact numerical margins. A design can retain the family grouping used in model fitting and reserve a later, disjoint collection for the final prediction comparison. For each target one would report actual training and validation counts, class coverage, baseline error, both model errors and the signed difference. A predictor that fails the native qualification rule presents a second outcome of interest, since the operating selector will use whichever qualified predictors are available.
+
+The decision comparison needs a different record. Freeze a common stream of parent menus, preserve their eligible alternatives and compare the two learned choices on every accepted opportunity. Each configuration gets one selection. If they choose the same candidate, a single replay can credit both. Record agreement as well as endpoint yield. When evaluation follows the same per-candidate rule and both outcomes are complete, the difference in value comes entirely from menus on which the two configurations disagree:
+\[
+ \mathbb E[Y(a_1)-Y(a_0)]
+ =\Pr(a_1\ne a_0)\,
+   \mathbb E[Y(a_1)-Y(a_0)\mid a_1\ne a_0],
+\]
+with a zero difference when all choices agree. This identity distinguishes an update that rarely changes the chosen edit from one that changes many choices but has little effect on their mean outcome. Incomplete gated outcomes require the prespecified credit convention and a report of matched coverage. Selection agreement alone cannot establish whether a changed choice is better.
+
+A final comparison of entire adaptive searches would answer whether the enlarged budget produces better descendants under its own subsequent parent and model history. Such a study would retain independent seed blocks, a fixed evaluation budget, the number of unique first PTL admissions, and the computational charge of refitting. A frozen-menu comparison can measure the gain per immediate choice even when later search trajectories would diverge. The current release quantifies immediate choice yield for the historical selector and its unscored control. A budget comparison would use the same separation of prediction, choice and downstream outcomes \cite{benchvariance,prereg}.

@@ -1,0 +1,77 @@
+\section{Design of a matched recurrent backend experiment}
+\label{app:matched-backends}
+
+Section~\ref{sec:processor-comparison} measures the output of two complete search configurations. This appendix specifies a prospective comparison in which the numerical backend is varied while the input and requested operation are held fixed. It develops the matched recurrent study in the accompanying \path{protocol.md}. Its quantities are design variables and estimands. The historical results remain the observations reported in Section~\ref{sec:processor-comparison}.
+
+\subsection{Separate the operation, the decision and the search run}
+
+A model step has a natural repeatable input. A search decision additionally depends on the model outputs of competing proposals. A search run adds a sequence of populations and the labels that the search acquires for itself. These three units support different comparisons. Consider a recurrent update that finishes sooner with one backend. With a fixed batch recorded to disk, a shorter update immediately implies a shorter elapsed time for that operation under the same timing boundary. To change the search output, the saved time must occur on a path that limits new decisions, the scheduler must be able to use it, and the additional selected candidates must receive evaluations before the deadline. The number of profitable strategies introduces yet another requirement on those candidates' outcomes.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}L{.18\linewidth}L{.35\linewidth}L{.39\linewidth}@{}}
+\toprule
+Unit & Held in common & Paired observation \\
+\midrule
+Model step & Encoded batch, target masks, transformed labels, weights and optimizer state & Difference in forward and update outputs, elapsed time at a specified boundary \\
+Search decision & Ordered list of eligible genomes, scores to compare, selection rule and tie-breaking stream & Agreement on the selected executable, rank of any disagreement, result of its exact replay \\
+Search run & Initial state, seed block, proposal operators, data and evaluation contract, resource limit & Time to a defined event, completed work at the limit, or reaching a prespecified gate within the limit \\
+\bottomrule
+\end{tabular}
+\caption{Experimental units for the proposed backend comparison. Transferring a conclusion between rows requires evidence on the additional components in the receiving row.}
+\label{tab:matched-backend-units}
+\end{table}
+
+The first two comparisons can use fixed historical inputs. In the run comparison, fixing a common seed couples the initial decisions but does not force continuing identity of the populations. A different early ranking may select a different executable. Its subsequent labels become part of the state for the next update. Common randomness is therefore a means of matching replicates at the start, while forced replay provides the separate diagnostic for a specific decision. It is useful to record the earliest divergent transition in a paired run alongside its endpoint. Divergence followed by the same terminal count is possible, as is agreement on the great majority of decisions followed by one consequential difference.
+
+\subsection{What constitutes the same workload}
+
+For the model operation the native executable accepts a portable frame containing the logical batch size \(B\), the optimizer step, the feature tensor, targets, masks, weights and optimizer velocities. The frame fixes the representation of its numerical inputs. At the inspected interface each example occupies up to 160 feature positions with 16 components per position. A target plane has 49 components per example. The 27,106 parameters consist of
+\[
+ (16)(256)+(64)(256)+256+(64)(98)+98=27{,}106 .
+\]
+The first three terms encode input and recurrent weights plus gate biases for 64 hidden units. The two output terms provide a mean and a scale parameter for each target. Sending the same feature tensor while allowing one executable to restore its own velocity plane would compare different optimizer steps. The canonical frame avoids that ambiguity by carrying the full input to a step and an explicit step number.
+
+The matched corpus in the protocol uses logical batch sizes 1, 8 and 20, within the historical capacities of both backends. A logical batch specifies all examples contributing to one reported loss and one update. Its implementation may divide those examples into smaller physical groups. If both paths compute a loss normalized by the count of observed target cells, a physical group with \(m_k>0\) observed cells and mean gradient \(g_k\) should enter the logical batch through
+\[
+   g=\frac{\sum_k m_k g_k}{\sum_k m_k}.
+\]
+The mean of the group means gives the same result only under additional conditions, such as equal observed counts. Mixing sparse and dense target masks in a single frame makes this distinction visible. The specification compares the returned logical result even when the two implementations choose different physical groupings. A corpus can also vary the effective sequence length within the permitted encoding, with the padding convention and every feature value fixed across backends. At least one cell in the target plane must be observed.
+
+The case selection should exercise distinct numerical and decision regimes. Frames with ordinary transformed profit and drawdown values establish behavior in the center of the observed range. Saturated nonlinearities, sparse targets, and values near a clipping boundary can expose a difference in scale or gradient handling. A separate set of decisions with close candidate scores can expose differences that matter for selection. Cases and their expected outputs are frozen from development material before their use in the comparison. Choosing only decisions on which a discrepancy has already appeared would measure a different, deliberately enriched population.
+
+\subsection{Checking the numerical and discrete results}
+
+The canonical response returns pre-update means and positive scales, mean loss over observed cells, the unclipped gradient, updated weights and updated velocities. Discrete dimensions and the incremented step can be checked exactly. Assessing the numeric arrays at several points locates discrepancies that a loss value alone can conceal. Two gradients can have similar norms and similar scalar losses while moving different parameters. A difference first appearing after gradient clipping has a different interpretation from one already present in the forward means.
+
+For a declared reference vector \(x\) and a backend output \(\tilde x\), register both the absolute and relative error convention. For example, using reference scaling, one can summarize the worst component in a field by
+\[
+ E(x,\tilde x)=\max_j
+ \frac{|\tilde x_j-x_j|}{\epsilon_{\mathrm{abs}}+
+                          \epsilon_{\mathrm{rel}}|x_j|}.
+\]
+The field meets this criterion when all entries are finite and \(E\le 1\). The absolute term controls the behavior around zero. A peer-to-peer comparison using \(\max(|x_j|,|\tilde{x}_j|)\) instead uses a symmetric scale and should be identified as such. The frozen independent reference determines accuracy for the registered corpus. A direct CPU--GPU comparison identifies disagreement even where an oracle is unavailable. Public summaries can name the output field, the largest normalized error, and the number of components outside tolerance without disclosing the underlying operation records.
+
+Numerical agreement to a tolerance and agreement of an acquisition decision have different boundaries. Suppose an unrounded scalar ranking \(s(x)\) selects the best eligible candidate and the reference gap between first and second place is \(m\). If each candidate score differs from the reference by at most \(\varepsilon\), then a gap \(m>2\varepsilon\) preserves the winner. For \(m\le2\varepsilon\), the bound allows either ranking, and the actual winning identity must be inspected. Binned financial priorities and lexicographic tie breakers add discrete boundaries even when raw scores are close. The fixed-decision replay should preserve the bin rule, the entire eligible candidate set and any random choice used to resolve an exact tie. A pair that selects different genomes can then be replayed through the exact evaluator to measure the consequence of the discrepancy.
+
+An ordered validation gate has a related boundary in economic units. Keeping the rule, market path and execution contract fixed, let \(a_j\) be the observed value at gate \(j\) and \(h_j\) its threshold. Define the signed margin \(m_j=a_j-h_j\) for a lower bound or \(m_j=h_j-a_j\) for an upper bound. Record both \(m_j\) and the first executed gate at which the outcomes disagree. A small change around zero can flip a binary decision. A later gate can also disappear entirely from one trace after an earlier stop. The proposed comparison distinguishes an unexecuted gate from an executed failure and reports how many pairs reached the same gate on both sides. For a changed trading trajectory, actual subsequent replay replaces any assumption that the original margins remain valid.
+
+\subsection{Timing boundaries and paired costs}
+
+The protocol assigns warm-up and timed observations separately and alternates the order of CPU and GPU measurements within matched pairs. Each timed repetition receives the declared starting frame. Feeding the updated parameters from one repetition into the next would turn a repeated measurement into a learning trajectory. If such a trajectory is the intended workload, it should instead be specified by its initial state, ordered frames and number of updates. The final frame then depends on every prior one.
+
+For repeated operation \(i\) at logical size \(B\), let \(t_{bi}(B)\) denote wall time for backend \(b\). Timing from process construction through returned output includes initialization, serialization and result transfer. An inner synchronized model timing brackets a narrower region. For work launched asynchronously, synchronization before stopping the timer is necessary for the interval to include completion. Time spent preparing input can overlap model work in a long-running process. Adding elapsed times of overlapping regions would overstate elapsed pipeline time. A complete report names the starting and ending events and gives process wall time separately from any device-active or processor time measured over that boundary.
+
+For a matched pair define \(d_i(B)=\log t_{ci}(B)-\log t_{gi}(B)\). Positive \(d_i\) means lower GPU latency for that input. The median of the paired log ratios and its interquartile range summarize typical relative latency and dispersion over the sampled repetitions. Absolute times provide the scale for practical use. For a stream of batches, throughput is instead
+\[
+  R_b=\frac{\sum_i B_i}{T_b^{\mathrm{stream}}},
+\]
+where the denominator spans acceptance of the first batch through delivery of the last required result under a declared overlap policy. Summing each batch latency is appropriate only for an explicitly serial stream. A model operation can therefore compare favorably on single-frame latency and differently on sustained throughput. Each metric remains interpretable when its workload and boundary are reported.
+
+\subsection{Replication, precision and the publication record}
+
+For the complete search use common seed blocks and a specified stopping rule. An equal wall-time budget asks which configuration finds more qualifying strategies by the deadline. An equal exact-evaluation budget asks which selects more promising candidates for the same number of simulations. Elapsed time, number of exact evaluations, cache reuse and completed validation receipts are distinct quantities to record in either design. A run that times out before emitting a verdict still belongs to its assigned block. If the endpoint is success by the deadline, the report needs to distinguish a confirmed absence from a missing process receipt.
+
+Let \(Y_{bc}\) be a binary run-level outcome for backend \(b\) and seed block \(c\), and let \(n\) be the number of complete paired blocks. The paired risk difference is \(\sum_c (Y_{\mathrm{CPU},c}-Y_{\mathrm{GPU},c})/n\). Its precision depends on the frequency of discordant blocks and the independence of seed blocks at the level claimed. Candidates within an adaptive run generally share parents, conditions and market history. Counting each as an independent replicate would give a misleading impression of precision. For an elapsed-time outcome the corresponding pairing is by seed and workload. Repeated readings of the same frame estimate within-frame timing variation, while different frames measure variation over the registered workload. The two sources of variation warrant separate reporting \cite{benchvariance}.
+
+The experimental design can set a target precision or smallest practically relevant change before selecting the number of independent blocks. It should specify how joint failures, incomplete observations and very low discordance enter the estimate. A power calculation supplied without an expected paired outcome distribution would contribute little to planning a binary endpoint here. When an unobserved binary outcome could be either success or failure, reporting the range of paired differences allowed by those missing outcomes makes their influence visible. The study design, corpus, resource and measurement boundaries, and decision rules are registered before measurements are collected \cite{prereg}. This would allow a future backend comparison to attach each numerical, timing and search claim to the experiment that actually measured it.

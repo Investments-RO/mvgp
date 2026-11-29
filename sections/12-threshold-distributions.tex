@@ -1,0 +1,97 @@
+\section{Distributions of validation margins in the historical archive}
+\label{sec:threshold-distributions}
+
+A search can produce one exceptional near miss while the remainder of its best candidates are far below the same threshold. It can also revisit a narrow neighborhood so often that many recorded attempts have exactly the same profit. The closest margin by itself cannot distinguish these cases. We extended the historical analysis by extracting a frequency distribution of the measured rejection margin for each generator and assigned reason. This supplies the number of recorded attempts near a decision boundary, their typical distance among the retrieved attempts and the concentration of repeated profit measurements \cite{marginarchive,marginsource}.
+
+\subsection{Population, ranking and scale of measurement}
+
+The inputs are the first page of each engine-and-reason query at the archive revision used in Section~\ref{sec:validation-margins}. Each page contains at most 100 records in descending order of reported 2026 holdout profit, with the archive identifier breaking profit ties. The four profit-rejection pages each contain 100 attempts. The six observed post-profit drawdown groups supply 323 more. These 723 measurements belong to ten distinct generator-by-reason groups. The public supplement retains distributions of numerical values and their frequencies. Its sampling unit is a recorded terminal attempt, including attempts that happen to yield identical profits.
+
+For an attempt \(i\) whose assigned rejection is insufficient profit, let \(P_i\) be its observed net profit in cents and \(c_i\) its own threshold in cents. For an attempt blocked by a drawdown check, write \(D_i\) and \(b_i\) for the observed blocking statistic and its cap, with both expressed in percent. Distances increasing away from the recorded acceptance boundary are then
+\[
+ d_i^{P}=(c_i-P_i)/100\quad\text{in USD},\qquad
+ d_i^{D}=D_i-b_i\quad\text{in percentage points}.
+\]
+The conversion by 100 applies to profit alone. In particular, a drawdown of 11 percent against a 10 percent cap has a one-percentage-point excess. Its relative difference from the cap is a different quantity. The input for a shuffle rejection is the blocking lower confidence bound of the drawdown quantile. For this check \(d_i^{D}\) measures the excess of that bound above the cap, rather than the excess of the simulated quantile's point estimate.
+
+The rejection's own threshold matters whenever policy versions are mixed. Two records with profits \(P_i>P_j\) can have \(d_i^P>d_j^P\) if \(c_i-c_j>P_i-P_j\). In the selected profit pages all 400 records share the threshold of USD 44,794.52. Their descending profit order therefore agrees with ascending profit shortfall within each page. All selected post-profit groups share the recorded drawdown cap of 10 percent. Ordering the drawdown rejections by profit, however, gives no corresponding mathematical ordering of drawdown excess. The two sets of distributions consequently answer different questions even under constant numerical thresholds.
+
+\subsection{The upper profit tail by generator}
+
+Let \(d_{(1)}\le\cdots\le d_{(n)}\) be the distances in one selected group. We use the inverse empirical distribution, \(Q(p)=d_{(\lceil np\rceil)}\), for \(0<p\le1\). This definition returns an observed value. For a group of 100 it makes the median the 50th ordered value. For the smaller complete groups reported later, the difference between this convention and averaging the two central observations can be material. The build uses the same convention at every sample size.
+
+\begin{table}[!htbp]
+\centering\small
+\input{build/profit-gap-quantiles.tex}
+\caption{Empirical percentiles of USD profit shortfall among the highest-profit attempts assigned a profit rejection. Page/archive gives selected attempts over all archived attempts with that generator and assigned reason.}
+\label{tab:profit-gap-quantiles}
+\end{table}
+
+The median shortfall separates the generators much more sharply than their respective closest attempts. For mGen1, for example, the closest attempt missed by USD 840.44, whereas the median of its hundred highest-profit rejections missed by USD 14,558.85. For mGen3 the middle half of this selected group extends from USD 1,514.19 to USD 3,535.19 below the threshold. For mGen4 that interval runs from USD 5,904.31 to USD 9,192.68. Even the median mGen4 shortfall of USD 7,600.16 exceeds the 90th percentile of the mGen3 shortfall. These comparisons describe the best observed profit tails at the declared extraction size, which samples markedly different fractions of the respective rejection populations (Table~\ref{tab:profit-gap-quantiles}).
+
+mGen2 exhibits a different distribution. Its 100 observations occupy just five shortfall levels. In increasing order, the levels are USD 1.70, 22.99, 29.16, 37.00 and 46.34, with frequencies 79, 3, 12, 4 and 2. Its 10th percentile, both quartiles and its median therefore all coincide at USD 1.70. The most frequent value is also the closest one observed. The equality of these percentiles describes concentration at the archive's cent precision. One should not read it as a precision estimate for the operating performance of a strategy.
+
+\begin{table}[!htbp]
+\centering\small
+\input{build/profit-gap-counts.tex}
+\caption{Counts among 100 selected profit-rejected attempts within each displayed USD distance of the profit requirement. Counts are cumulative across columns.}
+\label{tab:profit-gap-counts}
+\end{table}
+
+Table~\ref{tab:profit-gap-counts} gives a second way to judge proximity. All 100 mGen2 attempts are within USD 100. The USD 1,000 band includes 14 mGen3 attempts, one mGen1 attempt and one mGen4 attempt. Expanding the band to USD 5,000 captures all 100 mGen3 attempts, but only four mGen1 and 17 mGen4 attempts. Each result is a count of attempts whose measured shortfall falls inside the stated band. A small reduction in the profit requirement would change the disposition of that check for a fixed record. The archive's ordered evaluator would then have further checks to apply, and a different policy used during search could change the population that reaches this point.
+
+\subsection{Shapes of the drawdown distributions after the profit gate}
+
+For a post-profit rejection the measured risk quantity depends on the assigned reason. Aggregate walk-forward drawdown follows the concatenated evaluation path. The stress statistic comes from an adverse-cost execution path. The shuffle statistic summarizes resampling from the observed trade ledger. Their comparable unit is percentage points of excess over each check's own cap. Their risk mechanisms differ, so the empirical distributions are kept separate even when the same engine supplied them.
+
+\begin{table}[!htbp]
+\centering\small
+\input{build/drawdown-gap-quantiles.tex}
+\caption{Percentiles of drawdown excess in percentage points within each selected generator-and-check group. The numerators for the mGen3 and mGen4 groups exhaust their respective archived groups.}
+\label{tab:drawdown-gap-quantiles}
+\end{table}
+
+Within the mGen2 pages, the median excess is approximately 0.013 percentage points for aggregate drawdown, 2.613 for stress drawdown and 17.227 for the shuffle bound. The first value corresponds to a blocking statistic near 10.013 percent, while the last corresponds to a lower confidence bound near 27.227 percent. A high reported holdout profit can coexist with either kind of outcome. Looking at rejection labels alone would put all three records on the same side of their respective gates and discard this scale difference.
+
+\begin{table}[!htbp]
+\centering\small
+\input{build/drawdown-gap-counts.tex}
+\caption{Cumulative counts within fixed positive drawdown excess bands, in percentage points. An attempt contributes once to each band that includes its recorded excess.}
+\label{tab:drawdown-gap-counts}
+\end{table}
+
+The aggregate drawdown page includes 67 of 100 mGen2 attempts within 0.25 percentage points of the cap and 95 within one point. In the corresponding stress page none are within two points, while 64 are within five. No observation in the mGen2 shuffle page lies within ten points of the cap. These counts help distinguish a population concentrated directly next to a boundary from one whose measured risk remains several percentage points above it. Their denominators are the selected, highest-profit reason pages. For example, the 100 stress observations constitute about 0.28 percent of the 35,164 archived mGen2 stress rejections. They cannot establish what fraction of all those rejections lies within five points.
+
+The smaller mGen3 and mGen4 groups permit a different statement because the respective reason pages are complete. Of four mGen3 stress rejections, one lies within 0.25 percentage points and all four within two. Seven of 14 mGen3 shuffle rejections and all five mGen4 shuffle rejections lie within ten points. None of these shuffle rejections lies within five points. The archived group sizes give the exact denominators for these counts. They are small populations at a fixed archive revision, so a change of one attempt alters the reported fraction by \(1/4\), \(1/14\) or \(1/5\), respectively.
+
+\subsection{How often do the selected attempts share a profit?}
+
+Equal monetary outcomes deserve attention both in the selected profit tail and in the pages ranked by profit after a different check failed. For each page let \(f_v\) be the number of records with holdout net profit equal to \(v\) cents. For \(n\ge2\), the probability that two different records drawn uniformly without replacement from that page have equal recorded profit is exactly
+\[
+ H_P=\frac{\sum_v f_v(f_v-1)}{n(n-1)}.
+\]
+This is a descriptive property of the captured records. It needs no assumption about independence between evolutionary descendants. Each term counts the ordered pairs of different attempts with the same cent value. If all observations are distinct, the numerator is zero. If all have the same profit, \(H_P=1\), even if their blocking metrics differ.
+
+\begin{table}[!htbp]
+\centering\small
+\input{build/archived-profit-concentration.tex}
+\caption{Concentration of reported holdout net profit within the sampled pages. Distinct counts cent-valued profit levels. Largest tie gives the maximum number of attempts at one profit. Equal pairs reports \(100H_P\).}
+\label{tab:profit-ties}
+\end{table}
+
+In the mGen2 profit page 6,314 of the 9,900 ordered pairs of different attempts have equal profit, or 63.78 percent. This compares with 0.10 percent in mGen1, 0.14 percent in mGen3 and 2.06 percent in mGen4 at the same page size. An attempt-weighted comparison and a comparison that gives every distinct profit value one vote consequently describe different populations. For example, mGen2's attempt-weighted median shortfall is USD 1.70, whereas giving its five distinct shortfalls equal weight produces a median of USD 29.16. The latter calculation illustrates the effect of weighting monetary outcomes. A profit value is not a strategy identity.
+
+The stress page for mGen2 is a particularly informative instance of the ranking rule. All 100 records have net profit of USD 113,377.81, yet the archived blocking statistic takes four distinct values. With profit tied throughout this page, the archive's identifier ordering resolves the ranking among the tied records. In the mGen2 aggregate drawdown page the 100 attempts contain ten distinct profits. Grouping terminal records solely by their net profit would merge records that can have different responses to adverse trading conditions. Conversely, counting 100 attempts does not establish the existence of 100 economically independent strategies. The first-admission ledger studied in the main text answers a separate question about uniqueness using executable and risk identity.
+
+Across all 723 selected attempts the reported holdout diagnostics simultaneously meet at least 45 trades and no more than 10 percent holdout drawdown. The largest holdout drawdown on any of the profit-rejection pages was below 10 percent. The holdout drawdown can also remain below its cap on a record rejected for walk-forward or shuffled drawdown, since those checks describe different paths or statistics. Observing both holdout diagnostics on the archived record does not imply that every subsequent validation stage was evaluated for that attempt.
+
+\subsection{What the retrieval design identifies}
+
+Let \(N\) be the size of an archived generator-and-reason group, \(n\) the number retrieved, and \(k(t)\) the number of selected records with margin at most \(t\). Without further information about the margins of the remaining \(N-n\) records, its full-group proximity fraction \(F_N(t)\) obeys
+\[
+ \frac{k(t)}{N}\ \le\ F_N(t)\ \le\
+ \frac{k(t)+N-n}{N}.
+\]
+These are deterministic bounds on a finite population. When \(n=N\) they coincide, as they do for the complete mGen3 and mGen4 post-profit groups. When profit-ranked records cover only a fraction of a drawdown group, the unknown records could fall on either side of the threshold \(t\). A binomial confidence interval for an assumed random sample would not account for this selection by profit.
+
+The selection design also distinguishes two kinds of censoring. One occurs during validation, when the assigned failure stops observation of later checks. The other occurs at extraction, when a captured page retains only a limited number of terminal records under a given reason. The former concerns the unobserved downstream verdicts of retrieved candidates. The latter concerns unobserved margin values for other candidates already classified under the same reason. Providing the full-group count resolves the extraction fraction, but does not supply the missing risk measurements. For this reason the public tables carry the archive denominator beside the page size and report descriptive quantiles only for groups of actually retrieved observations.

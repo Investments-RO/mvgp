@@ -10,6 +10,10 @@ from pathlib import Path
 
 from reportlab.lib.colors import HexColor, white
 from reportlab.pdfgen.canvas import Canvas
+from observation_bounds import write_identification_exhibits
+from margin_distributions import write_margin_distributions
+from processor_exhibits import write_processor_exhibits
+from round_distributions import write_round_distributions
 
 
 ROOT = Path(__file__).resolve().parent
@@ -251,6 +255,20 @@ def write_proposal_tables():
         within += (w1 + w2) * (d2 - d1) / 2
         composition += (d1 + d2) * (w2 - w1) / 2
     macros.update(MvGPWithin=f"{within:+.2f}", MvGPMix=f"{composition:+.2f}", MvGPChange=f"{within+composition:+.2f}")
+    reference_mixes = {
+        "Interval I mix": [first[s]["pairs"] / first_pairs for s in PROPOSAL_LANES],
+        "Interval II mix": [second[s]["pairs"] / second_pairs for s in PROPOSAL_LANES],
+        "Equal scale weights": [1 / len(PROPOSAL_LANES)] * len(PROPOSAL_LANES),
+    }
+    common_mix_rows = []
+    for name, weights in reference_mixes.items():
+        gains = [sum(w * local_gain(cohort[s]) for w, s in zip(weights, PROPOSAL_LANES))
+                 for cohort in (first, second)]
+        values = [f"{100 * w:.2f}" for w in weights]
+        values.extend(f"{d:+.2f}" for d in (*gains, gains[1] - gains[0]))
+        common_mix_rows.append((name, values))
+    write_table("mvgp-common-mix.tex", "lrrrrrr",
+                ("Reference", "Broad", "Medium", "Fine", "Gain I", "Gain II", "Change"), common_mix_rows)
     macros.update(write_first_admission_table(journal["intervals"]["interval_ii"]["cutoff_utc"]))
     declarations = [rf"\newcommand{{\{name}}}{{{value}}}" for name, value in macros.items()]
     (BUILD / "mvgp-summary.tex").write_text("\n".join(declarations) + "\n", encoding="utf-8")
@@ -613,7 +631,12 @@ def main():
     write_tex(summary)
     write_project_tables()
     write_margin_tables()
+    write_margin_distributions(read_observation_json(DATA, "threshold-distributions.json"), write_table)
     write_proposal_tables()
+    write_identification_exhibits(read_observation_json(DATA, "paired-rounds.json"),
+                                  read_observation_json(DATA, "ptl-first-admissions.json"), write_table)
+    write_processor_exhibits(snapshots, read_csv("local_rejections.csv"), BUILD, write_table)
+    write_round_distributions(write_table, figure, text, line)
     draw_throughput(snapshots, summary)
     draw_stages(summary[-1])
     draw_rejections(read_local_rejections())

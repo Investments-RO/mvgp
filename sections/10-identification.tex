@@ -1,0 +1,77 @@
+\section{What the matched rounds identify}
+\label{sec:identification}
+
+How often did the model rescue an opportunity that control would have missed? The reported excess of local passes answers a related but different question. A guided-only pass adds one to that excess and a control-only pass subtracts one. The net gain is known exactly even when the two counts that produced it cannot be recovered separately. The published round totals allow us to put numerical limits on both counts. Throughout this section a pass means a \emph{recorded credit} for the endpoint of the series. For example, a pair receiving no credit includes any pair for which the requisite outcomes were unavailable.
+
+\subsection{Recovering the feasible joint tables}
+
+Fix one completed round. Write \(n\) for its enrolled pairs, \(g\) and \(c\) for the two pass counts, and \(b\) for the unknown number of jointly credited pairs. The complete table of credits then takes the following form:
+\[
+\begin{array}{c|cc|c}
+ & C=1 & C=0 & \text{Total}\\ \hline
+ G=1 & b & g-b & g\\
+ G=0 & c-b & n-g-c+b & n-g\\ \hline
+ \text{Total} & c & n-c & n
+\end{array}
+\qquad
+ L=\max(0,g+c-n)\leq b\leq \min(g,c)=U.
+\]
+The lower limit follows by fitting both positive margins into \(n\) available places. The upper limit follows because the overlap cannot exceed the smaller positive margin. For any integer between those limits all four counts are nonnegative integers and reproduce the observed margins. The bounds are therefore sharp for tables of recorded credits given these margins. The unreported identities of shared choices could narrow them if that additional information were available.
+
+An observed round from fine search in interval II had \(g=c=164\) of \(n=256\). Its net difference is exactly zero. At one extreme the arms share all 164 passes and disagree in no pair. At the other, they share 72 passes and each receives 92 one-sided passes. Both possibilities yield the same published round. In particular, a tied round cannot be classified as an occasion on which the two decision rules made identical choices.
+
+A different fine-search round in interval I had 152 guided and 161 control credits. Here the round requires at least nine control-only credits even if every guided pass coincided with a control pass. If the overlap were its minimum of 57, there would instead be 95 guided-only and 104 control-only credits. The underlying accounting preserves the nine-credit disadvantage under either coupling. These examples are rows of the released observations and illustrate the algebra without assigning a joint history to a specific candidate \cite{mvgpnewjournals,mvgpafternoon}.
+
+\subsection{Using the round boundaries}
+
+For round \(r\) let \(L_r,U_r\) be its two overlap bounds. Put \(G=\sum_r g_r\), \(C=\sum_r c_r\), \(N=\sum_r n_r\), \(L_*=\sum_r L_r\) and \(U_*=\sum_r U_r\). A pair belongs to a single round, so each round imposes its own restriction. The resulting intervals for the total numbers of one-sided credits are
+\begin{align}
+ G-U_* &\leq N_{G\text{ only}}\leq G-L_* ,\\
+ C-U_* &\leq N_{C\text{ only}}\leq C-L_* .
+\end{align}
+Both ranges move with the same unknown overlap. A high guided-only count entails a high control-only count in the same table. Subtracting endpoints from opposite ends of the two ranges would discard that constraint.
+
+Table~\ref{tab:credit-bounds} gives the results by scale. Across interval I, there were at least 32,000 guided-only credits and at least 773 control-only credits. Their excess of 31,227 is exactly the recorded difference in local yield. Across interval II the corresponding minima were 10,904 and 234. Thus control did receive some credits at opportunities where guidance received none in each interval, even though every scale had a positive net difference. The 10,670 extra passes in interval II measure the balance between the two directions of disagreement. They should not be reported as the exact number of candidates improved by guidance.
+
+\begin{table}[!htbp]\centering\small
+\setlength{\tabcolsep}{4pt}
+\input{build/credit-bounds.tex}
+\caption{Feasible counts of pairs credited to both arms and to each arm alone. G and C in the last four columns mean guided only and control only. The early series uses fresh evaluator admissions. Intervals I and II use local credits. Each range uses the original round boundaries.}
+\label{tab:credit-bounds}
+\end{table}
+
+Pooling first loses information. At interval I's pooled margins alone, \(G+C<N\) and \(G>C\), so an overlap as low as zero or as high as 100,219 would be possible. In the actual rounds at least 16,980 pairs received credit on both sides, and at most 99,446 did. High-yield rounds force a positive overlap because a union cannot exceed 256 pairs. Rounds in which control has more credits reduce the maximum because the surplus control credits in one round cannot be matched to a guided surplus in another. This is an empirical benefit of publishing completed rounds even when revealing candidate-level identities is inappropriate.
+
+\subsection{How many decisions can have changed the credited outcome?}
+
+A disagreement in endpoint credit occurs in \(D=G+C-2b\) pairs, where \(b\) is now the cohort overlap. Provided that \(D>0\), the share favoring guidance among such pairs is
+\begin{equation}
+ h(b)=\frac{G-b}{G+C-2b}
+     =\frac12+\frac{G-C}{2D}.
+ \label{eq:discordant-share}
+\end{equation}
+When \(G>C\), \(h\) increases with overlap. Large overlap leaves fewer discordant pairs to account for the same excess, so the guided share of disagreements must increase. Evaluating both ends is enough to give the full feasible interval. These bounds concern credited outcomes. Whether two selectors chose different executable rules is a separate, unreported variable. Two different rules can both pass, and the same rule can receive common credit.
+
+\begin{table}[!htbp]\centering\small
+\setlength{\tabcolsep}{4pt}
+\input{build/discordant-bounds.tex}
+\caption{Feasible discordance given the per-round margins. Rates are discordant pairs per 100 enrolled. Shares are percentages of discordant pairs favoring guidance. The counts refer to pair-level credits, independently of a round's promotion decision.}
+\label{tab:discordant-bounds}
+\end{table}
+
+For interval II, \(D\) ranges from 11,138 to 95,820 pairs. At the upper end, its 53,245 guided-only and 42,575 control-only credits still favor guidance. At the lower end, 10,904 and 234 account for the same net gain. One explanation is widespread disagreement with modest directional preference. Another is greater agreement with a concentrated advantage on the remaining opportunities. The counts determine the net result but admit both mechanisms. A joint table for each scale would distinguish them directly.
+
+The small mvHH observation provides a useful comparison of measurement design. It actually retains all four joint cells for its development endpoint. Accordingly, its number of disagreements and its guided share among them are directly readable. The mvGP rounds provide substantially more opportunities but a coarser description of each. Sample size and observational resolution control different parts of the interpretation.
+
+\subsection{Uncertainty about joint outcomes and about future search}
+
+The table bounds answer a finite accounting question conditional on exactly the recorded rounds. Their width would persist even with error-free measurement of the two margins. A confidence interval would instead require a source of repeated sampling or randomization and a definition of the population to which the repeated experiments apply. Substituting a binomial interval for the algebraic range would change that question. Applying an independent-proposals test to the two columns would also discard the within-choice-set pairing.
+
+The same distinction appears in the formal variance. If \(Z_i=1\) denotes a guided-only credit, \(Z_i=-1\) a control-only credit and \(Z_i=0\) a tie, then \(\sum_i Z_i=G-C\) and \(\sum_i Z_i^2=D\). Conditional on a chosen joint table, the empirical second central moment is
+\[
+ \frac1N\sum_i (Z_i-\bar Z)^2=\frac{D}{N}
+   -\left(\frac{G-C}{N}\right)^2 .
+\]
+The published margins identify the mean and bound its accompanying second moment. They do not specify the covariance between choices that reused parents or arose after the same promotion. Dividing this expression by \(N\) would purport to give the variance of a sample mean only under further assumptions about independence or an explicit sampling design. For the recorded search, the empirical dispersion of complete rounds in the preceding section is directly measured.
+
+For a future experiment that aims specifically to count rescued opportunities, two additional integers per endpoint per round would resolve much of this ambiguity: the number of jointly credited pairs and the number with both adjudications known. The first would recover the entire joint table of credits from the existing margins. The second would separate complete double failures from opportunities excluded by missing outcomes. Additional measures of dependence would still be needed for inference across independent search runs. The production archive can answer the joint-credit accounting question without exporting genomes, execution traces or details of the private rack.

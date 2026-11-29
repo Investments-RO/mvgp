@@ -1,0 +1,149 @@
+\section{Distribution of the guidance advantage across search rounds}
+\label{sec:round-distributions}
+
+An excess of 31,227 local passes admits several explanations. A selector could improve a few unusually productive rounds by a large margin, or give a small advantage in most rounds. These patterns have different implications for a search that repeatedly makes a fixed number of choices before reconsidering its model. The public observations preserve enough detail to distinguish them. Here the observational unit is the completed 256-pair round. We examine the size and frequency of the advantage, locate the rounds that contribute most to it, and measure how the result changes when those rounds receive less weight. We also use the recorded promotion decision to quantify the effect of restricting a report to successful challengers.
+
+The early series tracks fresh admissions to the final evaluator. Intervals I and II track passes through the development checks. In the analyses below, the word \emph{pass} denotes the endpoint for the series under discussion. Each row of the public input belongs to one series and one search scale. The round-level analysis uses the endpoint counts for all completed rows in the corresponding collection \cite{mvgpjournals,mvgpnewjournals,mvgpafternoon}.
+
+\subsection{From arm totals to a distribution of integer differences}
+
+Let \(G_r,C_r\) be the recorded counts for the guided and control arms in round \(r\), and let \(D_r=G_r-C_r\). A positive value means the guided arm contributed more passes for the same number of choices in that round. If \(n\) rounds enter a summary, its pooled yield advantage per 100 choices is
+\[
+  \Delta=\frac{100\sum_{r=1}^{n}D_r}{256n}
+         =\frac{100}{256}\,\overline{D}.
+\]
+Equal denominators make this identity exact. One can work in integer counts per round and convert the final answer by multiplying by \(100/256\). For example, an excess of eight passes within one round is 3.125 additional recorded passes per 100 choices. That conversion also establishes the resolution of a single round. A difference of one pass moves its yield by about 0.39 per 100. The corresponding pooled estimate can move by much smaller increments.
+
+Table~\ref{tab:round-quantiles} reports quantiles of the observed integer differences. For a sorted list \(D_{(1)}\le\cdots\le D_{(n)}\), we use \(Q_p=D_{(\lceil np\rceil)}\). Every reported quantile is therefore an observed difference. This convention matters in the early focused searches, whose short lists of completed rounds make interpolation particularly difficult to interpret. The pooled quantiles are computed from the individual round records. Averaging the scale-specific medians would generally give a different answer.
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\input{build/round-quantiles.tex}
+\caption{Order statistics of guided minus control endpoint counts per 256-pair round. The early series counts fresh evaluator admissions. Intervals I and II count local development passes. Each pooled row contains all three scales.}
+\label{tab:round-quantiles}
+\end{table}
+
+The median pooled local advantage rose from ten to twelve additional passes per round between intervals. Over the same transition the mean fell from 16.67 to 14.42. The upper decile helps reconcile these movements. Its threshold fell from 48 to 33 passes, while the lower quartile remained at three. An account based solely on the mean would give the impression that the typical location of the distribution moved down. The change was more specific. The middle and the upper tail moved in different directions.
+
+The three scales also changed differently. Medium search had a median advantage of 35 passes in interval I and 23 in interval II. For fine search the corresponding values were ten and nineteen. The tenth percentile of fine search moved from a deficit of eight passes to a surplus of two. Broad search retained a much smaller median effect, falling from five passes to three. These are comparisons between observed sets of rounds. Changes in the parents, available edits, active criteria and incumbent models can all alter the population of choices represented by a scale.
+
+The early admission series gives a different example of a distribution with unequal contributions. Of 150 completed rounds, 132 were broad. The pooled median difference was one fresh admission, the broad median was zero, and the maximum pooled difference was 55. Only twelve medium and six fine rounds supplied the remaining records. Reporting a large focused-search median without its round count would conceal how few distinct observations determine that statistic.
+
+\subsection{How often was the gain large enough to matter within a round?}
+
+A count of favorable rounds places the same weight on a one-pass and a fifty-pass advantage. An exceedance curve retains their different magnitudes. For a required integer gain \(h\), the descriptive fraction of rounds reaching it is
+\[
+    E(h)=\frac{1}{n}\sum_{r=1}^{n}\mathbf{1}\{D_r\ge h\}.
+\]
+For integer observations it equals \(1-F(h-1)\), where \(F(x)=n^{-1}\sum_{r}\mathbf{1}\{D_r\le x\}\). The one-count adjustment matters near zero because ties are frequent at some scales. Reading \(1-F(0)\) gives the fraction strictly favoring guidance. Reading \(F(0)\) gives the combined fraction of losses and ties. Subtracting \(F(-1)\) from \(F(0)\) isolates the ties themselves.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{round-difference-cdf.pdf}
+\caption{Empirical cumulative distribution of the local-pass difference in completed rounds. The vertical axis is the percentage of rounds at or below the horizontal coordinate. Each panel uses the observed range of its own scale, rounded outwards to multiples of 16. The vertical reference line marks equality.}
+\label{fig:round-cdf}
+\end{figure}
+
+Figure~\ref{fig:round-cdf} shows why a single description of the change across intervals would be misleading. For medium search the upper part of the interval I distribution extends much farther into large advantages. Fine search shifts toward larger gains across much of its central range during interval II. For broad search a substantial part of each curve lies close to equality. The height of each step gives the fraction of rounds with that exact integer difference. The curves summarize completed rounds in their observed proportions, retaining the discreteness of a fixed proposal budget.
+
+\begin{table}[htbp]
+\centering\small
+\input{build/round-thresholds.tex}
+\caption{Percentage of rounds reaching selected integer gains. The thresholds 8, 16 and 32 correspond to 3.125, 6.25 and 12.5 additional endpoint passes per 100 choices in a round. They are descriptive reporting thresholds.}
+\label{tab:round-thresholds}
+\end{table}
+
+The proportion of rounds with at least sixteen additional local passes rose from 37.8\% to 43.5\%. For the more demanding threshold of 32, that proportion fell from 20.3\% to 12.2\%. Thus even the direction of the comparison between intervals depends on the size of advantage being counted. Medium search in interval I supplied 359 of the 381 rounds with an advantage of at least 32. In interval II, 58 of the 90 such rounds came from medium and 32 from fine. Broad search supplied one such round in interval I and none in interval II. The cut points in Table~\ref{tab:round-thresholds} express different budget increments, without assigning an economic value to an additional local pass.
+
+For a search team interested in the availability of guided candidates downstream, the threshold and the quantity of evidence both matter. In the early cohort, at least one extra admission was observed in 51.3\% of rounds, but eight or more extra admissions appeared in only 14.7\%. By contrast, eight or more extra local passes occurred in 57.7\% and 59.1\% of rounds in intervals I and II. Each percentage is interpretable at its own gate. A later gate can thin the stream of candidates substantially even with the same initial proposal budget.
+
+\subsection{Joint scale of the guided and control counts}
+
+Two rounds can have the same difference at very different absolute yields. For every round, the pair of marginal counts lies on the integer grid \([0,256]^2\). In a display with \(C_r\) horizontal and \(G_r\) vertical, the signed vertical displacement from the diagonal is \(D_r\). A round near the lower-left corner produced few measured passes in either arm. Near the upper-right corner the development gate admitted many choices under both selectors. The feasible range of the difference at a fixed control count is \([-C_r,256-C_r]\). This ceiling is relevant in fine search because the control already passes often.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{round-joint-counts.pdf}
+\caption{Distribution of round-level local counts in the two observation intervals. Each cell spans 16 integer counts on each axis, with the final bin including 256. Color represents the percentage of the interval's rounds in that cell. White indicates an empty cell, and the dashed diagonal represents equal counts.}
+\label{fig:round-joints}
+\end{figure}
+
+The data near the lower-left corner are important for the pooled average. In interval I, 871 of 1,873 rounds recorded fewer than 32 passes in \emph{both} arms. Interval II had 239 such rounds out of 740. At the higher-yield end, both arms reached at least 128 passes in 202 rounds in interval I and 116 in interval II. Summing counts puts these very different operating regions into one scalar. The grid in Figure~\ref{fig:round-joints} retains the range in which the control and guided selectors were working when those counts arose.
+
+It is useful to distinguish the resolution of the figure from that of the calculations. The two coordinates fell in the same 16-count bin in 766 rounds in interval I and 298 in interval II. Exact ties numbered only 94 and 45, respectively. A cell intersecting the diagonal can contain gains, ties and losses. The quantiles and sign counts use the unbinned integers. A tie also has more than one operational form. Of the 94 interval I ties, 30 corresponded to no recorded local pass in either arm, while 64 had an equal positive count. All 45 interval II ties had an equal positive count. A tie in aggregate counts states only that the numbers of credited local passes were equal.
+
+\subsection{Gross contributions and compensation for losses}
+
+Write \(P=\sum_r\max(D_r,0)\) and \(L=\sum_r\max(-D_r,0)\). The net excess is \(P-L\). The ratio \(100L/P\) describes the share of the gross gain erased by rounds in which control accumulated more passes. It differs from the percentage of unfavorable rounds. A small number of large reversals can remove an appreciable share of the gain even when most rounds favor guidance. Likewise, frequent small reversals can have little impact on the pool.
+
+\begin{table}[htbp]
+\centering\small
+\input{build/round-burden.tex}
+\caption{Gross positive and negative contributions to the aggregate difference. Gains and losses are sums of absolute round-level differences on their respective sides of zero. The early series counts fresh evaluator admissions.}
+\label{tab:round-burden}
+\end{table}
+
+In interval I the favorable rounds supplied exactly 32,000 excess local passes, of which 773 were offset by unfavorable rounds. The second interval had 10,904 gross gains and 234 offsetting losses. The loss burden as a share of gross gains was 2.4\% and 2.1\%, respectively, despite unfavorable outcomes in 138 and 56 rounds. The low pooled share conceals a marked scale difference in interval I. Fine search contributed 492 of the 773 losses and had a loss-to-gain ratio of 14.7\%. Medium search contributed only 181 losses against 22,185 gross gains. In interval II the fine search loss burden fell to 2.9\%, while the broad-search burden reached 9.2\%.
+
+The scale breakdown also separates the incidence and magnitude of a reversal. In interval I, losing fine-search rounds had a mean shortfall of 8.63 passes. The corresponding mean for losing broad-search rounds was 1.92. In interval II the figures were 7.53 and 2.52, respectively. Fine search therefore generated a different loss profile even where its positive rounds had high yields. Both figures are conditioned on observing a reversal in the relevant lane. Combining them with the frequency of those reversals gives the lane's contribution to \(L\).
+
+The early evaluator series had 584 gross favorable admissions and three losses, for a net gain of 581. The narrow range of losses at that gate contrasts with the much larger fraction of rounds producing no fresh admission in either arm. The two endpoints consequently tell different operational stories. The older result was driven by how much admission volume the favorable rounds supplied when a fresh evaluation was possible. In the later intervals the distribution is sufficiently dense to distinguish the central tendency and the loss profile by search scale.
+
+\subsection{Within-scale variation and scale composition}
+
+How well does knowing the search scale locate the advantage of a particular round? For an interval with \(n_s\) rounds at scale \(s\), let \(w_s=n_s/n\), \(\mu_s\) be its mean count difference, and \(v_s=n_s^{-1}\sum_{r\in s}(D_r-\mu_s)^2\). The finite distribution of the observed rounds admits the identity
+\[
+  \frac{1}{n}\sum_r(D_r-\overline D)^2
+    =\sum_s w_s v_s+\sum_s w_s(\mu_s-\overline D)^2.
+\]
+The scale-specific means minimize squared error for predictions that use only the observed scale. The first term is the residual mean squared error with those means assigned to all corresponding rounds. The second is the reduction relative to assigning the same pooled mean to every round. All denominators count the actual observations in the table, making this an exact description of the finite dataset.
+
+\begin{table}[htbp]
+\centering\small
+\input{build/round-scale-variance.tex}
+\caption{Decomposition of the observed variability of the round difference. The standard deviation is in credited passes per round. The two variance columns are in squared passes. The final column gives the between-scale share of the total variance.}
+\label{tab:scale-variance}
+\end{table}
+
+The standard deviation of the difference fell from 18.66 local passes per round in interval I to 13.38 in interval II. Differences among broad, medium and fine means accounted for 44.6\% and 39.4\% of the corresponding variances. Thus a search-scale label accounts for a substantial part of the observed dispersion in either interval, yet more than half remains among rounds of the same scale. Differences in the native sets of choices and in the parents sampled within each scale can contribute to that remainder. The released observations support its measurement without allocating it to particular parent families or mechanisms.
+
+The early evaluator-admission series had a between-scale share of 52.8\%. Interpreting this particular percentage requires its scale counts. A small number of focused rounds with a mean well above the broad mean can move the between-scale term substantially. The denominator is variance about the pooled admission mean. A large between-scale share can therefore coexist with a low absolute number of admissions. It describes where variation sits in this cohort and has no direct conversion to the size of the gain in another cohort.
+
+\subsection{Influence of extreme rounds}
+
+Consider deleting one observed round but keeping its companions and their recorded outcomes fixed. For \(n>1\) the yield after removing round \(r\) is
+\[
+ \Delta_{-r}=\frac{100}{256}\frac{n\overline D-D_r}{n-1},
+ \qquad
+ \Delta_{-r}-\Delta=\frac{100}{256}\frac{\overline D-D_r}{n-1}.
+\]
+The minimum possible leave-one-round yield occurs on deletion of the largest \(D_r\) and the maximum on deletion of the smallest \(D_r\). For interval I the full range of such yields was 6.500 to 6.522 additional passes per 100. In interval II it was 5.612 to 5.654. The early fresh-admission series, with only 150 rounds, ranged from 1.379 to 1.528. These ranges measure the leverage of an individual row on the reported summary. Each deletion is an operation on the recorded data. Replaying an adaptive search without one round might also change later incumbents and later observations.
+
+To examine joint influence, delete the \(k=\lfloor n\alpha\rfloor\) largest differences at each chosen tail fraction \(\alpha\). Among all subsets of exactly \(n-k\) rounds, the remaining sample has the smallest possible sum and the smallest possible yield because all round denominators are equal. A separate, symmetric trim deletes the \(k\) smallest and \(k\) largest differences, measuring the mean of the central \(n-2k\) rounds. Equal-valued observations at a boundary can be exchanged without changing either statistic. The final column of Table~\ref{tab:round-trim} measures the share of the full net gain contributed by the upper \(k\) rounds, using the original sum as the denominator.
+
+\begin{table}[htbp]
+\centering\small
+\input{build/round-deletion.tex}
+\caption{Sensitivity of recorded yields to removal of endpoint-ranked rounds. The two yield columns show excess passes per 100 remaining choices after deleting the upper tail or both tails, respectively. The last column is the contribution of the removed upper tail to the original net sum.}
+\label{tab:round-trim}
+\end{table}
+
+Removing the largest tenth of the differences left an excess of 4.77 local passes per 100 in interval I and 4.56 in interval II. Symmetric trimming at 10\% per tail yielded 5.57 and 5.29. Removing the largest fifth still left advantages of 3.38 and 3.67. The upper tenth contributed 34.1\% of the original net gain in interval I and 27.1\% in interval II. In the early fresh-admission series the upper tenth contributed 66.6\% of the net effect. This concentration is consistent with a positive median of only one admission in that series. The local advantage in the later records was distributed across a larger share of completed rounds.
+
+The lower values after the one-sided deletion establish a sensitivity statement with a precise domain. Within a fixed interval, no arbitrary removal of the same number of complete rounds can give a lower retained yield. Selectively omitting particular candidates \emph{within} rounds changes the unit and would require individual outcomes. The calculation also leaves the observed interval boundaries unchanged. It does not reconstruct a workload with an unseen class of rounds or recover outcomes from incomplete windows.
+
+\subsection{Why the promotion decision is a consequential filter}
+
+The completed-round input retains the decision to promote a challenger, keep an incumbent, or reject a challenger in the absence of an incumbent. It is tempting to report only the proposals associated with promotions because they identify a model that subsequently entered service. Promotion itself uses outcomes from the round. Conditioning on that decision changes both the population and the average endpoint difference.
+
+\begin{table}[htbp]
+\centering\small
+\input{build/round-state.tex}
+\caption{Round outcome by the decision taken after the comparison. Gain/100 uses only the rounds in that row. A decision category with no completed round in the corresponding series has no row.}
+\label{tab:round-state}
+\end{table}
+
+The 77 promoted challengers in the early series contributed all 77 strictly positive fresh-admission differences. The earlier promotion rule required gains on two measured endpoints. Reporting the promoted records alone would give an apparent gain of 2.96 fresh admissions per 100 choices, nearly twice the 1.51 obtained across all decisions. In the later records, some rounds had more guided local passes yet retained the incumbent, consistent with a promotion rule that also consults its own learning target. Interval II had 162 retained rounds, including 100 with a positive local difference. The mean gain among retained rounds was 1.34 local passes per 100 choices in that interval. The mean among promoted rounds was 6.83.
+
+Retention therefore supplies information beyond the count of unsuccessful model changes. The observed workload included candidates from rounds whose local margin favored guidance even when the challenger failed to obtain the operational decision to replace the incumbent. The principal estimate gives weight to each enrolled pair in every completed round. The decision-stratified table answers a narrower descriptive question about where the observed gains occurred in relation to those subsequent decisions.
