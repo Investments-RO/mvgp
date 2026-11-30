@@ -2,6 +2,8 @@
 
 ![mvGP 1.2c evolves trading rules by generating mutations, ranking the candidates with a learned selector and evaluating the selected rules.](docs/figures/mvgp-hero.svg)
 
+[![mvXGBoost in the 15-model offline benchmark. Brier error reduction of 59.81% and MAE reduction of 65.31% relative to constant references. Mean scoring time of 13.66 microseconds per candidate.](docs/figures/mvxgboost-results-strip.svg)](docs/xgboost-vs-all/README.md)
+
 | **README** | [Command Center](center/README.md) | [Worker](worker/README.md) | [mvHH (Hints Hub)](docs/mvhh/README.md) | [mvXGBoost](docs/mvxgboost/README.md) | [mvOrchestrate](docs/mvorchestrate/README.md) | [XGBoost vs All](docs/xgboost-vs-all/README.md) |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 

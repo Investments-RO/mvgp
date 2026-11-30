@@ -5,8 +5,6 @@
 
 [Overall results](#overall-prediction-error) · [Accuracy and cost](#predictive-quality-and-inference-cost) · [Inference speed](#inference-speed-across-all-15-models) · [Brier by rule](#pass-probability-by-rule) · [MAE by rule](#distance-to-the-threshold-by-rule) · [Model roster](#model-comparison-roster) · [Earlier offline studies](../research/earlier-benchmarks.md)
 
-![mvXGBoost in the 15-model offline benchmark. Brier error reduction of 59.81% and MAE reduction of 65.31% relative to constant references. Mean scoring time of 13.66 microseconds per candidate.](../figures/mvxgboost-results-strip.svg)
-
 The **30 November 2026** offline benchmark evaluated 15 strategy selectors against the same **789 held-out candidates from 644 strategy families**. The frozen corpus contained **7,402 candidates from 5,133 families**. Every candidate had an executable strategy tree. The development partitions contained 4,800 training, 845 calibration, and 968 tuning candidates. Strategy families stayed within a single partition.
 
 **mvXGBoost led on pass probability** with **59.81% lower Brier error** than the constant reference. **mvStrategyEncoder led on the distance to the rule threshold** with **65.85% lower MAE**. **mvCatBoost** recorded the shortest mean scoring time at **9.85 µs per candidate**, followed by **mvXGBoost** at **13.66 µs**.
