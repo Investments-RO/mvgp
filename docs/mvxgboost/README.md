@@ -1,19 +1,19 @@
-# mvXGB
+# mvXGBoost
 
-| [README](../../README.md) | [Command Center](../../center/README.md) | [Worker](../../worker/README.md) | [mvHH (Hints Hub)](../mvhh/README.md) | **mvXGB** | [mvOrchestrate](../mvorchestrate/README.md) |
+| [README](../../README.md) | [Command Center](../../center/README.md) | [Worker](../../worker/README.md) | [mvHH (Hints Hub)](../mvhh/README.md) | **mvXGBoost** | [mvOrchestrate](../mvorchestrate/README.md) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 
-**XGBoost-style gradient boosting for trading strategy optimization.** mvXGB is the native C histogram booster inside mvGP. It learns from historical backtests and ranks proposed edits to executable trading rules, directing simulation effort toward promising candidates. Genetic programming generates the edits, and the exact backtester applies the experiment's acceptance rules.
+**Histogram gradient boosting for trading strategy optimization.** The native C implementation learns from historical backtests and ranks proposed edits to executable trading rules, directing simulation effort toward promising candidates. Genetic programming generates the edits, and the exact backtester applies the experiment's acceptance rules.
 
 [Data and targets](#data-and-targets) · [Training objective](#histogram-training-and-inference) · [Validation](#from-a-fit-to-guidance) · [Runtime and state](#runtime-and-state) · [Compatibility API](#xgboost-c-compatibility-subset) · [Interpretation](#interpret-the-evidence)
 
-## Where mvXGB fits
+## Where mvXGBoost fits
 
 ```mermaid
 flowchart LR
     G["Genetic program generates eligible edits"]
     X["Features from parent, proposed edit, and measured parent outcomes"]
-    M["Promoted mvXGB model ranks edits"]
+    M["Promoted mvXGBoost model ranks edits"]
     S["Worker simulates selected candidates"]
     O["Known outcomes and exact criterion margins"]
     F["Partition observations by parent family"]
@@ -67,7 +67,7 @@ Criterion slots cover yearly development profit and activity, local drawdown, wa
 
 ## Histogram training and inference
 
-mvXGB fits shallow regression trees sequentially under squared error. For a row with target $y_i$ and current prediction $\hat y_i$, the gradient is $g_i = \hat y_i - y_i$ and the Hessian is one. The implementation represents the Hessian sum as the count of rows at a node, $n$. Let $G$ be the sum of gradients, $\lambda$ the L2 coefficient, and $\eta$ the learning rate.
+mvXGBoost fits shallow regression trees sequentially under squared error. For a row with target $y_i$ and current prediction $\hat y_i$, the gradient is $g_i = \hat y_i - y_i$ and the Hessian is one. The implementation represents the Hessian sum as the count of rows at a node, $n$. Let $G$ be the sum of gradients, $\lambda$ the L2 coefficient, and $\eta$ the learning rate.
 
 | Quantity | Expression |
 | --- | --- |
@@ -119,7 +119,7 @@ The broad lane also has a distinct evaluation of a low-score filter. Its code ob
 
 ## Runtime and state
 
-mvXGB is compiled and linked into `mvgp` by the normal worker build. It runs in the worker process. The worker starts a background learning thread that fits models from a snapshot of buffered observations while the search continues. The command center receives worker status and archived outcomes. Each worker keeps its proposal-learning model and observations on its own host.
+mvXGBoost is compiled and linked into `mvgp` by the normal worker build. It runs in the worker process. The worker starts a background learning thread that fits models from a snapshot of buffered observations while the search continues. The command center receives worker status and archived outcomes. Each worker keeps its proposal-learning model and observations on its own host.
 
 ```sh
 make -C worker
@@ -139,7 +139,7 @@ Checkpoint restoration checks the generation and evaluation context, along with 
 
 ## XGBoost C compatibility subset
 
-The repository includes a focused adapter with declarations from the XGBoost 3.4.2 C API. The adapter calls the native mvXGB implementation and covers dense, single-output histogram regression.
+The repository includes a focused adapter with declarations from the XGBoost 3.4.2 C API. The adapter calls the native mvXGBoost implementation and covers dense, single-output histogram regression.
 
 | Area | Supported surface |
 | --- | --- |

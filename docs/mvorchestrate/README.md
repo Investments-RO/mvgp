@@ -1,6 +1,6 @@
 # mvOrchestrate
 
-| [README](../../README.md) | [Command Center](../../center/README.md) | [Worker](../../worker/README.md) | [mvHH (Hints Hub)](../mvhh/README.md) | [mvXGB](../mvxgb/README.md) | **mvOrchestrate** |
+| [README](../../README.md) | [Command Center](../../center/README.md) | [Worker](../../worker/README.md) | [mvHH (Hints Hub)](../mvhh/README.md) | [mvXGBoost](../mvxgboost/README.md) | **mvOrchestrate** |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 
 **Planned research component**

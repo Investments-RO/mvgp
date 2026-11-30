@@ -1,6 +1,6 @@
 # How mvGP compares six machine learning models
 
-[README](../../README.md) · [mvXGB](../mvxgb/README.md) · [Working paper](../../README.md#research-paper)
+[README](../../README.md) · [mvXGBoost](../mvxgboost/README.md) · [Working paper](../../README.md#research-paper)
 
 **Each matchup gives two selectors the same trading-rule mutations.** mvGP's follow-up study compares boosted trees, recurrent networks, graph models, and tabular neural networks within the same genetic programming search.
 
@@ -8,7 +8,7 @@
 
 ![The two models rank a shared mutation menu. The worker evaluates an identical choice once and compares distinct choices by their first paper-trading admission.](model-comparison-flow.svg)
 
-The released **mvGP 1.2c** code includes mvXGB. The six-model tournament extends the working paper's design in a later research worker. [mvXGB implementation](../mvxgb/README.md) · [Original working paper](../../README.md#research-paper)
+The released **mvGP 1.2c** code includes mvXGBoost. The six-model tournament extends the working paper's design in a later research worker. [mvXGBoost implementation](../mvxgboost/README.md) · [Original working paper](../../README.md#research-paper)
 
 ## The selectors
 
@@ -16,7 +16,7 @@ The released **mvGP 1.2c** code includes mvXGB. The six-model tournament extends
 
 | Research model | Approach | What it learns to rank |
 | --- | --- | --- |
-| **mvXGBoost**, called **mvXGB** in this repository | Histogram-based gradient boosting | Nonlinear interactions among features of proposed rules and their measured condition outcomes. |
+| **mvXGBoost** | Histogram-based gradient boosting | Nonlinear interactions among features of proposed rules and their measured condition outcomes. |
 | **mvCatBoost** | Symmetric boosted trees with ordered categorical statistics | Candidate features that include rule categories and their interactions. |
 | **mvMLP** | Multilayer perceptron | Candidate features using a compact feed-forward network. |
 | **mvGNN** | Graph neural network | Candidate rules using message passing among strategy components. |

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 598" width="960" height="598" role="img" aria-labelledby="title desc">
   <title id="title">Six mvGP selectors, 15 head-to-head matchups</title>
-  <desc id="desc">A round-robin matrix shows mvXGB, mvCatBoost, mvMLP, mvGNN, mvTabM, and mvLSTM on both axes. Each unique pair appears once above the diagonal. Teal diamonds mark tree versus tree, linked teal and violet dots mark tree versus neural, and violet circles mark neural versus neural. The matrix shows the study design.</desc>
+  <desc id="desc">A round-robin matrix shows mvXGBoost, mvCatBoost, mvMLP, mvGNN, mvTabM, and mvLSTM on both axes. Each unique pair appears once above the diagonal. Teal diamonds mark tree versus tree, linked teal and violet dots mark tree versus neural, and violet circles mark neural versus neural. The matrix shows the study design.</desc>
   <defs>
     <linearGradient id="panel" x1="0" x2="1" y1="0" y2="1">
       <stop stop-color="#152340"/>
@@ -52,7 +52,7 @@
   </g>
 
   <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="650" text-anchor="middle">
-    <text x="271" y="193" fill="#9af4e0">mvXGB</text>
+    <text x="271" y="193" fill="#9af4e0" font-size="16">mvXGBoost</text>
     <text x="384" y="193" fill="#9af4e0">mvCatBoost</text>
     <text x="497" y="193" fill="#d9c8ff">mvMLP</text>
     <text x="610" y="193" fill="#d9c8ff">mvGNN</text>
@@ -61,7 +61,7 @@
   </g>
   <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="650" fill="#eaf0ff">
     <circle cx="53" cy="234" r="4" fill="#61e5c9"/>
-    <text x="66" y="240">mvXGB</text>
+    <text x="66" y="240">mvXGBoost</text>
     <circle cx="53" cy="284" r="4" fill="#61e5c9"/>
     <text x="66" y="290">mvCatBoost</text>
     <circle cx="53" cy="334" r="4" fill="#b8a2ff"/>
@@ -76,11 +76,11 @@
 
   <g>
     <use href="#diagonal" x="220" y="213"/>
-    <use href="#tree" x="333" y="213"><title>mvXGB versus mvCatBoost</title></use>
-    <use href="#mixed" x="446" y="213"><title>mvXGB versus mvMLP</title></use>
-    <use href="#mixed" x="559" y="213"><title>mvXGB versus mvGNN</title></use>
-    <use href="#mixed" x="672" y="213"><title>mvXGB versus mvTabM</title></use>
-    <use href="#mixed" x="785" y="213"><title>mvXGB versus mvLSTM</title></use>
+    <use href="#tree" x="333" y="213"><title>mvXGBoost versus mvCatBoost</title></use>
+    <use href="#mixed" x="446" y="213"><title>mvXGBoost versus mvMLP</title></use>
+    <use href="#mixed" x="559" y="213"><title>mvXGBoost versus mvGNN</title></use>
+    <use href="#mixed" x="672" y="213"><title>mvXGBoost versus mvTabM</title></use>
+    <use href="#mixed" x="785" y="213"><title>mvXGBoost versus mvLSTM</title></use>
     <use href="#inactive" x="220" y="263"/>
     <use href="#diagonal" x="333" y="263"/>
     <use href="#mixed" x="446" y="263"><title>mvCatBoost versus mvMLP</title></use>

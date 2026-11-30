@@ -1,6 +1,6 @@
 # mvHH (Hints Hub)
 
-| [README](../../README.md) | [Command Center](../../center/README.md) | [Worker](../../worker/README.md) | **mvHH (Hints Hub)** | [mvXGB](../mvxgb/README.md) | [mvOrchestrate](../mvorchestrate/README.md) |
+| [README](../../README.md) | [Command Center](../../center/README.md) | [Worker](../../worker/README.md) | **mvHH (Hints Hub)** | [mvXGBoost](../mvxgboost/README.md) | [mvOrchestrate](../mvorchestrate/README.md) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 
 **Collaborative strategy search across a distributed backtesting fleet.** Each mvGP worker backtests its own population and can share an executable trading rule with its measured development results. Peers can mutate that rule and backtest the new candidate. They can also reuse the original observation when the executable, risk settings and historical inputs match and the evidence covers the required evaluation window. Each worker decides which offers to use.
@@ -9,7 +9,7 @@
 
 ## How exchange works
 
-mvGP and mvHH act at different points in the search. The mvXGB tree models help a worker choose among potential edits. The Hints Hub gives it access to a starting rule found by another population or to a verified observation for that same rule. A local population can explore its own rule families and benefit from peer discoveries without synchronizing its parents, mutation proposals, model or checkpoints. [mvGP search overview](../../README.md#how-it-works) · [mvXGB tree booster](../mvxgb/README.md)
+mvGP and mvHH act at different points in the search. The mvXGBoost tree models help a worker choose among potential edits. The Hints Hub gives it access to a starting rule found by another population or to a verified observation for that same rule. A local population can explore its own rule families and benefit from peer discoveries without synchronizing its parents, mutation proposals, model or checkpoints. [mvGP search overview](../../README.md#how-it-works) · [mvXGBoost tree booster](../mvxgboost/README.md)
 
 ```mermaid
 flowchart TD

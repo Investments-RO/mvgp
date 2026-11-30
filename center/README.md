@@ -1,9 +1,9 @@
 # mvGP Command Center
 
-| [README](../README.md) | **Command Center** | [Worker](../worker/README.md) | [mvHH (Hints Hub)](../docs/mvhh/README.md) | [mvXGB](../docs/mvxgb/README.md) | [mvOrchestrate](../docs/mvorchestrate/README.md) |
+| [README](../README.md) | **Command Center** | [Worker](../worker/README.md) | [mvHH (Hints Hub)](../docs/mvhh/README.md) | [mvXGBoost](../docs/mvxgboost/README.md) | [mvOrchestrate](../docs/mvorchestrate/README.md) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 
-The mvGP Command Center is a self-hosted coordinator for algorithmic trading research with distributed backtesting. Define the strategy evaluation policy and market history once, then publish the same experiment to all registered workers. The center serves the pinned inputs, relays peer hints through mvHH, and collects progress reports, rule counts, and approved strategies. The workers run genetic search, train their local mvXGB models, and backtest candidate rules on historical market data. [Worker search and simulation](../worker/README.md) · [mvXGB model and scoring](../docs/mvxgb/README.md)
+The mvGP Command Center is a self-hosted coordinator for algorithmic trading research with distributed backtesting. Define the strategy evaluation policy and market history once, then publish the same experiment to all registered workers. The center serves the pinned inputs, relays peer hints through mvHH, and collects progress reports, rule counts, and approved strategies. The workers run genetic search, train their local mvXGBoost models, and backtest candidate rules on historical market data. [Worker search and simulation](../worker/README.md) · [mvXGBoost model and scoring](../docs/mvxgboost/README.md)
 
 [Install](#install-the-command-center) · [Activate an experiment](#activate-an-experiment) · [Configuration reference](#configuration-reference) · [Protocol](#protocol-and-recording) · [Reports](#operate-and-export) · [Backups](#back-up-the-center) · [Troubleshooting](#troubleshoot)
 

@@ -2,14 +2,14 @@
 
 ![mvGP 1.2c evolves trading rules by generating mutations, ranking the candidates with a learned selector and evaluating the selected rules.](docs/figures/mvgp-hero.svg)
 
-| **README** | [Command Center](center/README.md) | [Worker](worker/README.md) | [mvHH (Hints Hub)](docs/mvhh/README.md) | [mvXGB](docs/mvxgb/README.md) | [mvOrchestrate](docs/mvorchestrate/README.md) |
+| **README** | [Command Center](center/README.md) | [Worker](worker/README.md) | [mvHH (Hints Hub)](docs/mvhh/README.md) | [mvXGBoost](docs/mvxgboost/README.md) | [mvOrchestrate](docs/mvorchestrate/README.md) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 
 **Generate and backtest rule-based trading strategies with a self-hosted C engine.**
 
 [**Install mvGP**](#install-mvgp) · [**Explore Hints Hub**](docs/mvhh/README.md) · [**Read the research**](#comparative-evidence) · [**See the six-model comparison**](docs/research/model-comparison.md)
 
-mvGP combines **genetic programming** and **machine learning** for automated trading strategy discovery. It evolves entry, exit, and risk rules, backtests the candidates on historical market data, and uses **mvXGB**, its native XGBoost-style tree booster, to rank the next mutations. In paired experiments, learned selection produced more candidates that cleared the development checks at the same proposal budget. [mvXGB guide](docs/mvxgb/README.md) · [Comparative evidence](#comparative-evidence)
+mvGP combines **genetic programming** and **machine learning** for automated trading strategy discovery. It evolves entry, exit, and risk rules, backtests the candidates on historical market data, and uses **mvXGBoost**, its native XGBoost-style tree booster, to rank the next mutations. In paired experiments, learned selection produced more candidates that cleared the development checks at the same proposal budget. [mvXGBoost guide](docs/mvxgboost/README.md) · [Comparative evidence](#comparative-evidence)
 
 Run backtests on one Linux worker or distribute the strategy search across several machines. Through the Hints Hub, each worker builds on rules explored by its peers and can reuse verified measurements. Configure the historical data and risk criteria once at the command center. Workers follow the active experiment over authenticated TCP and preserve their own search state.
 
@@ -21,7 +21,7 @@ The command center, worker, installer, synchronization supervisor, and archive b
 
 | Research task | What you can do with mvGP |
 | --- | --- |
-| Automated strategy generation | Evolve executable entry and exit rules with genetic programming and rank promising edits with **mvXGB**. [Strategy search and model feedback](#search-and-model-feedback) |
+| Automated strategy generation | Evolve executable entry and exit rules with genetic programming and rank promising edits with **mvXGBoost**. [Strategy search and model feedback](#search-and-model-feedback) |
 | MetaTrader 5 historical data and backtesting | Export MT5 OHLC and tick volume to CSV. Replay H1 signals and M1 execution with configurable spread, commissions, and position sizing. [MT5 data export](#1-export-market-history) · [Trading costs and execution](#execution-assumptions) |
 | Walk-forward analysis and risk testing | Set out-of-sample windows within development. Apply drawdown and trade-count limits, then configure slippage stress and Monte Carlo drawdown checks. [Backtest metrics and validation](#what-the-simulator-measures) |
 | Distributed strategy optimization | Run independent search populations on Linux workers, share donor rules through **mvHH**, and inspect experiment reports and archived strategies at the center. [Distributed backtesting setup](#deployment-topology) |
@@ -33,7 +33,7 @@ flowchart LR
     P[Population] --> M[Eligible edits at broad, medium, and fine scales]
     M --> G[Guided or unscored selection]
     G --> D[Development simulation]
-    D -->|Measured outcomes and margins| L[mvXGB boosted-tree learning]
+    D -->|Measured outcomes and margins| L[mvXGBoost boosted-tree learning]
     L -->|Score future edits| G
     D -->|Eligible rules| F[Final historical evaluation]
     F -->|Approved results| A[Command center archive]
@@ -168,7 +168,7 @@ flowchart LR
 | Command Center | [Installation and operations](center/README.md) | Publishes the active contract and market archives, tracks workers and stores qualified results. |
 | Worker | [Installation and search lifecycle](worker/README.md) | Runs the C search engine, boosted-tree training, historical simulations, and the embedded final evaluator. |
 | mvHH (Hints Hub) | [Exchange and evaluation evidence](docs/mvhh/README.md) | Relays compatible donor rules and their development observations between workers. |
-| mvXGB | [Model, scoring, and promotion](docs/mvxgb/README.md) | Learns from measured outcomes and ranks new mutations inside each worker. |
+| mvXGBoost | [Model, scoring, and promotion](docs/mvxgboost/README.md) | Learns from measured outcomes and ranks new mutations inside each worker. |
 | History export | [`tools/ExportMvGPHistory.mq5`](tools/ExportMvGPHistory.mq5) | Downloads M1 and H1 history through the logged-in MetaTrader 5 terminal. |
 | Input preparation | [`tools/mvgp-prepare.c`](tools/mvgp-prepare.c) | Builds binary market archives and pins their SHA-256 digests to an experiment contract. |
 | Installer | [`install/mvgp-install.c`](install/mvgp-install.c) | Builds the selected role, prepares its file-based configuration, and installs and starts its systemd unit. |
