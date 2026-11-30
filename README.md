@@ -5,7 +5,7 @@
 
 **Generate and backtest rule-based trading strategies with a self-hosted C engine.**
 
-[**Install mvGP**](#install-mvgp) · [**Explore Hints Hub**](docs/mvhh/README.md) · [**Read the research**](#comparative-evidence)
+[**Install mvGP**](#install-mvgp) · [**Explore Hints Hub**](docs/mvhh/README.md) · [**Read the research**](#comparative-evidence) · [**See the six-model comparison**](docs/research/model-comparison.md)
 
 mvGP combines **genetic programming** and **machine learning** for automated trading strategy discovery. It evolves entry, exit, and risk rules, backtests the candidates on historical market data, and uses **mvXGB**, its native XGBoost-style tree booster, to rank the next mutations. In paired experiments, learned selection produced more candidates that cleared the development checks at the same proposal budget. [mvXGB guide](docs/mvxgb/README.md) · [Comparative evidence](#comparative-evidence)
 
@@ -133,6 +133,8 @@ The working paper gave the tree-guided selector and unscored genetic-programming
 Equal proposal opportunities make the paired comparison informative about candidate selection at a common choice count. That design leaves wall-clock time, search-run success, and subsequent market returns as separate questions. A run-level experiment can match its initial population, seed blocks, data, rules and stopping budget. Report both the number of candidate choices and the number of exact evaluations, especially when two approaches share observations at different rates. [Prospective protocol](protocol.md)
 
 The learned selector uses an XGBoost-style histogram tree booster within genetic programming. Its paired comparison is with unscored selection within the same search. External LSTM models, standalone XGBoost predictors, AlphaGen and AlphaQCM would need a shared task and a common evaluation protocol for a numerical comparison with mvGP. The AlphaGen and AlphaQCM papers study cross-sectional stock signals and use correlations with forward returns. In mvGP the reported development outcomes describe executable rule evaluations, and historical profit is measured in simulated account currency. [XGBoost paper](https://doi.org/10.1145/2939672.2939785) · [AlphaGen paper](https://arxiv.org/abs/2306.12964) · [AlphaQCM paper](https://proceedings.mlr.press/v267/zhu25ag.html)
+
+A follow-up study compares six native machine learning selectors on the same trading-rule mutation menus. It measures inference time, agreement between model picks, and the first admission of distinct rules to paper trading. [Six-model comparison methodology](docs/research/model-comparison.md)
 
 ## Deployment topology
 
@@ -480,5 +482,6 @@ The `results` view exports the first published record for each distinct strategy
 - [Download the paper (PDF)](https://github.com/Investments-RO/mvgp/releases/download/v2026.11.29/Model-Guided-Variation-in-Genetic-Programming.pdf)
 - [Cite the preprint on Zenodo](https://doi.org/10.5281/zenodo.24658477)
 - [Prospective comparison protocol](protocol.md)
+- [Follow-up study on six machine learning selectors](docs/research/model-comparison.md)
 
 The paper develops the mutation-selection design, criterion-level tree models, paired comparisons, and peer transfer evidence. Use the protocol to design a new study and the application documentation above to configure and operate its search. The released paper remains the reference for its observations and definitions.

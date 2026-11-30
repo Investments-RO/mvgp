@@ -160,6 +160,8 @@ The exported names define the supported call surface. Model training, binning, c
 
 **Keep search evidence distinct from market evidence.** Validation and promotion ask whether a model ranks candidate choices under the current experiment. Independent search comparisons need matched budgets and a protocol for separating repeated evaluations. Subsequent performance needs a market interval that did not influence candidate selection. [Research protocol](../../protocol.md) · [Paper and citation](../../README.md#research-paper)
 
+The follow-up research study refers to the tree selector as **mvXGBoost** and pairs it with five other native models. Each matchup compares two ranked choices from the same parent, with first paper-trading admission as the downstream outcome. [Six-model comparison methodology](../research/model-comparison.md)
+
 ### Source map
 
 - [Native trees, histogram splitting, training, and prediction](../../worker/native/mvgp-boost.c)
