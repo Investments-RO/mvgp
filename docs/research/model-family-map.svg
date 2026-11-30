@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" width="1200" height="650" role="img" aria-labelledby="title desc">
+  <title id="title">15 mvGP models across six families</title>
+  <desc id="desc">The eight-model benchmark includes mvXGBoost and mvCatBoost in boosted trees, mvLSTM and mvGNN in sequence and graph models, mvIQN and mvQRDQN in quantile models, and mvMLP and mvTabM in neural tabular models. The worker comparison has added mvMMoE, mvFTTransformer, mvNODE and mvDCNv2 in neural tabular models, and mvTabR and TabICLv2 in contextual tabular models. mvStrategyEncoder is the research implementation in strategy encoding.</desc>
+  <defs>
+    <linearGradient id="surface" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#152340"/>
+      <stop offset="1" stop-color="#0c162a"/>
+    </linearGradient>
+    <circle id="benchmark" cx="0" cy="0" r="6" fill="#69e9ce"/>
+    <rect id="worker" x="-6" y="-6" width="12" height="12" rx="2" fill="none" stroke="#c5a6ff" stroke-width="2.5"/>
+    <path id="research" d="M0 -7L7 0 0 7 -7 0Z" fill="#ffc77f"/>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif }
+    .card { fill: #162642; stroke: #354c6d; stroke-width: 1.4 }
+    .category { fill: #edf4ff; font-size: 24px; font-weight: 720 }
+    .legend { fill: #c9d6ec; font-size: 19px; font-weight: 560 }
+    .model { fill: #f0f5ff; font-size: 22px; font-weight: 660 }
+    .existing { fill: #183747; stroke: #437e80; stroke-width: 1.15 }
+    .added { fill: #2b254c; stroke: #70599f; stroke-width: 1.15 }
+    .development { fill: #3c3036; stroke: #a57455; stroke-width: 1.15 }
+  </style>
+
+  <rect x="1" y="1" width="1198" height="648" rx="27" fill="url(#surface)" stroke="#334969" stroke-width="2"/>
+  <text x="48" y="66" fill="#f4f8ff" font-size="42" font-weight="740">15 mvGP models across six families</text>
+  <text x="50" y="102" fill="#b7c8e5" font-size="21">Model architecture and comparison coverage</text>
+  <use href="#benchmark" x="56" y="147"/>
+  <text class="legend" x="75" y="153">Eight-model benchmark</text>
+  <use href="#worker" x="350" y="147"/>
+  <text class="legend" x="370" y="153">Added to the worker comparison</text>
+  <use href="#research" x="741" y="147"/>
+  <text class="legend" x="762" y="153">Research implementation</text>
+  <path d="M48 174H1152" stroke="#334969"/>
+
+  <g aria-label="Boosted trees">
+    <rect class="card" x="48" y="197" width="352" height="143" rx="14"/>
+    <text class="category" x="69" y="231">Boosted trees</text>
+    <rect class="existing" x="68" y="245" width="312" height="34" rx="8"/>
+    <use href="#benchmark" x="86" y="262"/>
+    <text class="model" x="103" y="270">mvXGBoost</text>
+    <rect class="existing" x="68" y="289" width="312" height="34" rx="8"/>
+    <use href="#benchmark" x="86" y="306"/>
+    <text class="model" x="103" y="314">mvCatBoost</text>
+  </g>
+
+  <g aria-label="Sequence and graph">
+    <rect class="card" x="424" y="197" width="352" height="143" rx="14"/>
+    <text class="category" x="445" y="231">Sequence and graph</text>
+    <rect class="existing" x="444" y="245" width="312" height="34" rx="8"/>
+    <use href="#benchmark" x="462" y="262"/>
+    <text class="model" x="479" y="270">mvLSTM</text>
+    <rect class="existing" x="444" y="289" width="312" height="34" rx="8"/>
+    <use href="#benchmark" x="462" y="306"/>
+    <text class="model" x="479" y="314">mvGNN</text>
+  </g>
+
+  <g aria-label="Quantile models">
+    <rect class="card" x="800" y="197" width="352" height="143" rx="14"/>
+    <text class="category" x="821" y="231">Quantile models</text>
+    <rect class="existing" x="820" y="245" width="312" height="34" rx="8"/>
+    <use href="#benchmark" x="838" y="262"/>
+    <text class="model" x="855" y="270">mvIQN</text>
+    <rect class="existing" x="820" y="289" width="312" height="34" rx="8"/>
+    <use href="#benchmark" x="838" y="306"/>
+    <text class="model" x="855" y="314">mvQRDQN</text>
+  </g>
+
+  <g aria-label="Neural tabular">
+    <rect class="card" x="48" y="362" width="728" height="252" rx="14"/>
+    <text class="category" x="69" y="398">Neural tabular</text>
+    <rect class="existing" x="68" y="421" width="332" height="41" rx="8"/>
+    <use href="#benchmark" x="86" y="441.5"/>
+    <text class="model" x="103" y="450">mvMLP</text>
+    <rect class="existing" x="420" y="421" width="336" height="41" rx="8"/>
+    <use href="#benchmark" x="438" y="441.5"/>
+    <text class="model" x="455" y="450">mvTabM</text>
+    <rect class="added" x="68" y="484" width="332" height="41" rx="8"/>
+    <use href="#worker" x="86" y="504.5"/>
+    <text class="model" x="103" y="513">mvMMoE</text>
+    <rect class="added" x="420" y="484" width="336" height="41" rx="8"/>
+    <use href="#worker" x="438" y="504.5"/>
+    <text class="model" x="455" y="513">mvFTTransformer</text>
+    <rect class="added" x="68" y="547" width="332" height="41" rx="8"/>
+    <use href="#worker" x="86" y="567.5"/>
+    <text class="model" x="103" y="576">mvNODE</text>
+    <rect class="added" x="420" y="547" width="336" height="41" rx="8"/>
+    <use href="#worker" x="438" y="567.5"/>
+    <text class="model" x="455" y="576">mvDCNv2</text>
+  </g>
+
+  <g aria-label="Contextual tabular">
+    <rect class="card" x="800" y="362" width="352" height="143" rx="14"/>
+    <text class="category" x="821" y="396">Contextual tabular</text>
+    <rect class="added" x="820" y="410" width="312" height="34" rx="8"/>
+    <use href="#worker" x="838" y="427"/>
+    <text class="model" x="855" y="435">mvTabR</text>
+    <rect class="added" x="820" y="454" width="312" height="34" rx="8"/>
+    <use href="#worker" x="838" y="471"/>
+    <text class="model" x="855" y="479">TabICLv2</text>
+  </g>
+
+  <g aria-label="Strategy encoding">
+    <rect class="card" x="800" y="525" width="352" height="89" rx="14"/>
+    <text class="category" x="821" y="557">Strategy encoding</text>
+    <rect class="development" x="820" y="569" width="312" height="34" rx="8"/>
+    <use href="#research" x="838" y="586"/>
+    <text class="model" x="855" y="594">mvStrategyEncoder</text>
+  </g>
+</svg>

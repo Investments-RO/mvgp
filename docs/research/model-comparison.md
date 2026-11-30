@@ -1,33 +1,52 @@
-# How mvGP compares six machine learning models
+# How mvGP compares strategy selectors
 
 [README](../../README.md) · [mvXGBoost](../mvxgboost/README.md) · [Working paper](../../README.md#research-paper)
 
-**Each matchup gives two selectors the same trading-rule mutations.** mvGP's follow-up study compares boosted trees, recurrent networks, graph models, and tabular neural networks within the same genetic programming search.
+**Each matchup gives two selectors the same trading-rule mutations.** The research worker compares boosted trees, recurrent and graph models, quantile predictors, and tabular neural networks within the same genetic programming search.
 
-[Matchups](#the-selectors) · [Live experiment](#from-a-common-mutation-menu-to-paper-trading) · [Offline study](#measure-prediction-quality-offline) · [Measurements](#read-the-measurements)
+[Model roster](#the-selectors) · [Matchups](#from-a-common-mutation-menu-to-paper-trading) · [Offline study](#measure-prediction-quality-offline) · [Measurements](#read-the-measurements)
 
 ![The two models rank a shared mutation menu. The worker evaluates an identical choice once and compares distinct choices by their first paper-trading admission.](model-comparison-flow.svg)
 
-The released **mvGP 1.2c** code includes mvXGBoost. The six-model tournament extends the working paper's design in a later research worker. [mvXGBoost implementation](../mvxgboost/README.md) · [Original working paper](../../README.md#research-paper)
+The released **mvGP 1.2c** code includes mvXGBoost. The extended roster belongs to the research worker. [mvXGBoost implementation](../mvxgboost/README.md) · [Original working paper](../../README.md#research-paper)
 
 ## The selectors
 
-![Triangular schedule of all 15 head-to-head pairings between the six selectors, with separate marks for tree, neural and mixed matchups.](model-matchup-grid.svg)
+![Fifteen mvGP models grouped by architecture, with distinct marks for the eight-model benchmark, the new worker comparison entries, and the strategy encoder.](model-family-map.svg)
 
-| Research model | Approach | What it learns to rank |
+| Research model | Approach | Input or prediction mechanism |
 | --- | --- | --- |
-| **mvXGBoost** | Histogram-based gradient boosting | Nonlinear interactions among features of proposed rules and their measured condition outcomes. |
-| **mvCatBoost** | Symmetric boosted trees with ordered categorical statistics | Candidate features that include rule categories and their interactions. |
-| **mvMLP** | Multilayer perceptron | Candidate features using a compact feed-forward network. |
-| **mvGNN** | Graph neural network | Candidate rules using message passing among strategy components. |
-| **mvTabM** | Tabular neural ensemble | Candidate features using multiple predictors with partially shared weights. |
-| **mvLSTM** | Long short-term memory network | Candidate features through recurrent scoring. |
+| **mvXGBoost** | Histogram gradient boosting | Learns nonlinear interactions among proposal features with boosted trees. |
+| **mvCatBoost** | Symmetric boosted trees | Encodes categories in training order and models how they interact. |
+| **mvMLP** | Multilayer perceptron | Maps proposal features through a compact feed-forward network. |
+| **mvGNN** | Graph neural network | Passes messages between strategy components. |
+| **mvTabM** | Tabular neural ensemble | Combines predictions from networks with partially shared weights. |
+| **mvLSTM** | Long short-term memory network | Uses recurrent scoring over proposal features. |
+| **mvQRDQN** | Fixed-quantile estimator | Estimates the margin distribution at fixed quantile levels. |
+| **mvIQN** | Implicit quantile network | Conditions margin predictions on queried quantile levels. |
+| **mvMMoE** | Multi-gate mixture of experts | Uses learned gates to combine shared nonlinear experts. |
+| **mvTabR** | Retrieval-augmented tabular predictor | Uses learned distances and labeled neighboring rows as context. |
+| **mvFTTransformer** | Attention-based feature tokenizer | Encodes numerical values and missingness as tokens, then pools them with attention. |
+| **mvNODE** | Neural oblivious decision ensemble | Learns differentiable trees that share a soft split across each depth. |
+| **mvDCNv2** | Deep and cross network | Stacks low-rank feature crosses before the dense prediction stage. |
+| **TabICLv2** | Pretrained tabular in-context learner | Uses fixed weights in the native C port and adapts through labeled local examples in the input context. |
+| **mvStrategyEncoder** | Encoder for executable strategy trees | Reads entry and exit trees, risk parameters, parent observations, and recorded mutations. |
 
-These are native mvGP selectors. They learn from measured rule outcomes and distances to policy thresholds. Their scores favor candidates expected to make progress on weak conditions while preserving conditions the parent already passes. The trading simulator still measures the actual rule outcomes.
+The architecture papers describe the original methods that informed the research implementations. [MMoE](https://research.google/pubs/modeling-task-relationships-in-multi-task-learning-with-multi-gate-mixture-of-experts/) · [TabR](https://proceedings.iclr.cc/paper_files/paper/2024/hash/4ef594af0d9a519db8fb292452c461fa-Abstract-Conference.html) · [FT-Transformer](https://arxiv.org/abs/2106.11959) · [NODE](https://arxiv.org/abs/1909.06312) · [DCN V2](https://arxiv.org/abs/2008.13535) · [TabICLv2](https://proceedings.mlr.press/v306/qu26a.html)
+
+The [eight-model benchmark](../../README.md#eight-model-follow-up) has common held-out Brier and MAE scores by rule. The six worker additions and mvStrategyEncoder are awaiting a shared held-out comparison. The [six-model pilot](../../README.md#offline-model-benchmark) provides results for its own cohort and measured CPU inference times.
+
+### Strategy encoding and model weights
+
+mvStrategyEncoder pretrains on training-family strategies by reconstructing masked node types and attributes. It then fits separate pass-probability and distance-to-threshold predictions for each condition. Comparing it with the other models requires held-out candidates with the executable trees available.
+
+The research worker can also learn a weighted combination of predictions separately for each rule and each target. It fits nonnegative weights that sum to one on one set of families. A separate set of families determines whether the blend improves on its components. The blend combines predictions from the model roster.
 
 ## From a common mutation menu to paper trading
 
-The six selectors make 15 possible matchups. Each model ranks the same eligible continuations of the same parent as its opponent. If both selectors choose an identical rule, that rule needs one evaluation. Each distinct pick keeps its own outcome.
+Each model ranks the same eligible continuations of the same parent as its opponent. If both selectors choose an identical rule, that rule needs one evaluation. Each distinct pick keeps its own outcome. The pair schedule depends on the enabled model set. The diagram shows the original six-selector design.
+
+![Triangular schedule of the 15 possible head-to-head pairings in the original six-selector design.](model-matchup-grid.svg)
 
 A decisive pair requires a confirmed **first distinct admission to Paper Trading Live (PTL)** for one choice and a known outcome without first admission for the other. A shared admission is recorded separately. Pairs with two admissions, two known non-admissions, or a common pick contribute no directional win. Pending and unknown outcomes need their own counts.
 
@@ -50,7 +69,7 @@ flowchart LR
     class E,F eval
 ```
 
-To compare architectures, select each model's configuration for each rule and prediction target on the tuning families. Score all six on the same held-out families. Report the average relative error reduction with equal weight per measured rule and show how many rules have known outcomes. A simulator can stop at an early condition, leaving later conditions unobserved.
+To compare architectures, select each model's configuration for each rule and prediction target on the tuning families. Score the models on the same held-out families. Report the average relative error reduction with equal weight per measured rule and show how many rules have known outcomes. A simulator can stop at an early condition, leaving later conditions unobserved.
 
 A later capture can evaluate the frozen models on additional candidates after excluding related families from the earlier corpus. A paired interval can group contributions by family so correlated candidates do not count as independent evidence. These comparisons measure prediction error on historical rule evaluations.
 
@@ -65,7 +84,7 @@ A later capture can evaluate the frozen models on additional candidates after ex
 
 For multiple workers, compute a weighted timing mean by dividing total timed nanoseconds by total calls or scored candidates. The timer covers model scoring. Preparing features, fitting the model, and simulating the strategies use additional time. Timed calls can precede a registered choice, so the inference and outcome denominators describe different work.
 
-The worker assesses matchups in blocks of 64 decisive pairs using a two-sided exact binomial threshold of 1% divided by the enabled matchup count. A model leading against every rival receives three of four eligible guided slots. The fourth stays in comparison. This is an allocation rule for the adaptive search. Timing, sample sizes, agreement, and unresolved outcomes remain useful while admission evidence accumulates.
+The worker assesses matchups in blocks of 64 decisive pairs using a two-sided exact binomial threshold of 1% divided by the enabled matchup count. Timing, sample sizes, agreement, and unresolved outcomes remain useful while admission evidence accumulates.
 
 ## What a comparison can establish
 

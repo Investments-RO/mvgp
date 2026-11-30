@@ -11,11 +11,23 @@
 
 mvGP combines **genetic programming** and **machine learning** for automated trading strategy discovery. It evolves entry, exit, and risk rules, backtests them on historical market data, and uses its native tree booster **mvXGBoost** to rank the next mutations.
 
-| [Compare eight models](#eight-model-follow-up) | [Run your first experiment](#install-mvgp) | [See the architecture](#deployment-topology) |
+| [Compare the models](#model-comparison-roster) | [Run your first experiment](#install-mvgp) | [See the architecture](#deployment-topology) |
 | --- | --- | --- |
-| See the overall results and how each model performs on individual rules. | Export MetaTrader 5 data and install the center and Linux workers. | Follow market data, worker reports, and shared rules through the system. |
+| Explore the full roster and the eight-model benchmark by rule. | Export MetaTrader 5 data and install the center and Linux workers. | Follow market data, worker reports, and shared rules through the system. |
 
-[Six-model pilot and CPU cost](#offline-model-benchmark) · [**mvHH in action**](#mvhh-hints-hub) · [Search and simulation](#how-it-works) · [Activate new inputs](#activate-a-new-experiment) · [Operations](#operate-an-installation) · [Paper and citation](#research-paper)
+[Eight-model results](#eight-model-follow-up) · [Six-model pilot and CPU cost](#offline-model-benchmark) · [**mvHH in action**](#mvhh-hints-hub) · [Search and simulation](#how-it-works) · [Activate new inputs](#activate-a-new-experiment) · [Operations](#operate-an-installation) · [Paper and citation](#research-paper)
+
+## Model comparison roster
+
+The research worker extends the comparison to additional tabular architectures. The latest research implementation also adds **mvStrategyEncoder**, which learns a representation from the executable strategy trees and then predicts rule outcomes.
+
+![Fifteen mvGP models grouped by architecture and benchmark coverage. Eight have a common offline benchmark, six were added to the worker comparison, and mvStrategyEncoder is the newest research implementation.](docs/research/model-family-map.svg)
+
+| Comparison coverage | Models | Evidence |
+| --- | --- | --- |
+| **Common offline benchmark** | mvXGBoost, mvCatBoost, mvTabM, mvMLP, mvLSTM, mvIQN, mvQRDQN, mvGNN | Brier error and MAE on the same held-out cohort, with scores for each measured rule. [Eight-model results](#eight-model-follow-up) |
+| **Added to the worker comparison** | mvMMoE, mvTabR, mvFTTransformer, mvNODE, mvDCNv2, TabICLv2 | Shared held-out scores pending. [What the new models do](docs/research/model-comparison.md#the-selectors) |
+| **New research implementation** | mvStrategyEncoder | Shared held-out scores pending. The structural benchmark uses cohorts with executable strategy trees. [Strategy encoding and model weights](docs/research/model-comparison.md#strategy-encoding-and-model-weights) |
 
 ## Eight-model follow-up
 
@@ -191,7 +203,7 @@ Equal proposal opportunities make the paired comparison informative about candid
 
 The learned selector uses an XGBoost-style histogram tree booster within genetic programming. Its paired comparison is with unscored selection within the same search. External LSTM models, standalone XGBoost predictors, AlphaGen and AlphaQCM would need a shared task and a common evaluation protocol for a numerical comparison with mvGP. The AlphaGen and AlphaQCM papers study cross-sectional stock signals and use correlations with forward returns. In mvGP the reported development outcomes describe executable rule evaluations, and historical profit is measured in simulated account currency. [XGBoost paper](https://doi.org/10.1145/2939672.2939785) · [AlphaGen paper](https://arxiv.org/abs/2306.12964) · [AlphaQCM paper](https://proceedings.mlr.press/v267/zhu25ag.html)
 
-A follow-up study compares six native machine learning selectors on the same trading-rule mutation menus. It measures inference time, agreement between model picks, and the first admission of distinct rules to paper trading. The [offline benchmark](#offline-model-benchmark) separately measures prediction error and CPU inference cost. [Six-model comparison methodology](docs/research/model-comparison.md)
+The worker comparison gives pairs of native selectors the same trading-rule mutation menus. It measures inference time, agreement between model picks, and first admission of distinct rules to paper trading. The [offline benchmark](#offline-model-benchmark) separately measures prediction error and CPU inference cost. [Model comparison methodology](docs/research/model-comparison.md)
 
 [![Open the comparison study. Two selectors rank the same mutation menu, then the worker evaluates their chosen trading rules.](docs/research/model-comparison-flow.svg)](docs/research/model-comparison.md)
 
@@ -532,6 +544,6 @@ The `results` view exports the first published record for each distinct strategy
 - [Download the paper (PDF)](https://github.com/Investments-RO/mvgp/releases/download/v2026.11.29/Model-Guided-Variation-in-Genetic-Programming.pdf)
 - [Cite the preprint on Zenodo](https://doi.org/10.5281/zenodo.24658477)
 - [Prospective comparison protocol](protocol.md)
-- [Follow-up study on six machine learning selectors](docs/research/model-comparison.md)
+- [Model roster and comparative research](docs/research/model-comparison.md)
 
 The paper develops the mutation-selection design, criterion-level tree models, paired comparisons, and peer transfer evidence. Use the protocol to design a new study and the application documentation above to configure and operate its search. The released paper remains the reference for its observations and definitions.
