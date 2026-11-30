@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" width="1200" height="650" role="img" aria-labelledby="title desc">
   <title id="title">15 mvGP models across six families</title>
-  <desc id="desc">The eight-model benchmark includes mvXGBoost and mvCatBoost in boosted trees, mvLSTM and mvGNN in sequence and graph models, mvIQN and mvQRDQN in quantile models, and mvMLP and mvTabM in neural tabular models. The worker comparison has added mvMMoE, mvFTTransformer, mvNODE and mvDCNv2 in neural tabular models, and mvTabR and TabICLv2 in contextual tabular models. mvStrategyEncoder is the research implementation in strategy encoding.</desc>
+  <desc id="desc">The eight-model benchmark includes mvXGBoost and mvCatBoost in boosted trees, mvLSTM and mvGNN in sequence and graph models, mvIQN and mvQRDQN in quantile models, and mvMLP and mvTabM in neural tabular models. The worker comparison has added mvMMoE, mvFTTransformer, mvNODE and mvDCNv2 in neural tabular models, and mvTabR and mvTabICLv2 in contextual tabular models. mvStrategyEncoder is the research implementation in strategy encoding.</desc>
   <defs>
     <linearGradient id="surface" x2="1" y2="1" gradientUnits="objectBoundingBox">
       <stop stop-color="#152340"/>
@@ -96,7 +96,7 @@
     <text class="model" x="855" y="435">mvTabR</text>
     <rect class="added" x="820" y="454" width="312" height="34" rx="8"/>
     <use href="#worker" x="838" y="471"/>
-    <text class="model" x="855" y="479">TabICLv2</text>
+    <text class="model" x="855" y="479">mvTabICLv2</text>
   </g>
 
   <g aria-label="Strategy encoding">

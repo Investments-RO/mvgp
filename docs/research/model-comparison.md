@@ -29,7 +29,7 @@ The released **mvGP 1.2c** code includes mvXGBoost. The extended roster belongs 
 | **mvFTTransformer** | Attention-based feature tokenizer | Encodes numerical values and missingness as tokens, then pools them with attention. |
 | **mvNODE** | Neural oblivious decision ensemble | Learns differentiable trees that share a soft split across each depth. |
 | **mvDCNv2** | Deep and cross network | Stacks low-rank feature crosses before the dense prediction stage. |
-| **TabICLv2** | Pretrained tabular in-context learner | Uses fixed weights in the native C port and adapts through labeled local examples in the input context. |
+| **mvTabICLv2** | Pretrained tabular in-context learner | Loads the original TabICLv2 weights in C and adapts through labeled local examples in the input context. |
 | **mvStrategyEncoder** | Encoder for executable strategy trees | Reads entry and exit trees, risk parameters, parent observations, and recorded mutations. |
 
 The architecture papers describe the original methods that informed the research implementations. [MMoE](https://research.google/pubs/modeling-task-relationships-in-multi-task-learning-with-multi-gate-mixture-of-experts/) · [TabR](https://proceedings.iclr.cc/paper_files/paper/2024/hash/4ef594af0d9a519db8fb292452c461fa-Abstract-Conference.html) · [FT-Transformer](https://arxiv.org/abs/2106.11959) · [NODE](https://arxiv.org/abs/1909.06312) · [DCN V2](https://arxiv.org/abs/2008.13535) · [TabICLv2](https://proceedings.mlr.press/v306/qu26a.html)

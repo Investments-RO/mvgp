@@ -26,7 +26,7 @@ The research worker extends the comparison to additional tabular architectures. 
 | Comparison coverage | Models | Evidence |
 | --- | --- | --- |
 | **Common offline benchmark** | mvXGBoost, mvCatBoost, mvTabM, mvMLP, mvLSTM, mvIQN, mvQRDQN, mvGNN | Brier error and MAE on the same held-out cohort, with scores for each measured rule. [Eight-model results](#eight-model-follow-up) |
-| **Added to the worker comparison** | mvMMoE, mvTabR, mvFTTransformer, mvNODE, mvDCNv2, TabICLv2 | Shared held-out scores pending. [What the new models do](docs/research/model-comparison.md#the-selectors) |
+| **Added to the worker comparison** | mvMMoE, mvTabR, mvFTTransformer, mvNODE, mvDCNv2, mvTabICLv2 | Shared held-out scores pending. [What the new models do](docs/research/model-comparison.md#the-selectors) |
 | **New research implementation** | mvStrategyEncoder | Shared held-out scores pending. The structural benchmark uses cohorts with executable strategy trees. [Strategy encoding and model weights](docs/research/model-comparison.md#strategy-encoding-and-model-weights) |
 
 ## Eight-model follow-up
