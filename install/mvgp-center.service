@@ -1,0 +1,23 @@
+[Unit]
+Description=mvGP command center
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+User=mvgp-center
+Group=mvgp-center
+StateDirectory=mvgp-center
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/mvgp-center
+ExecStart=/opt/mvgp/center/current/mvgp-center /opt/mvgp/center/current/config.json
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+Restart=on-failure
+RestartSec=10s
+
+[Install]
+WantedBy=multi-user.target

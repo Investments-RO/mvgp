@@ -1,2 +1,5 @@
 /build/
 __pycache__/
+/center/mvgp-center
+/worker/build/
+*.ex5
