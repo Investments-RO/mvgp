@@ -11,15 +11,51 @@
 
 mvGP combines **genetic programming** and **machine learning** for automated trading strategy discovery. It evolves entry, exit, and risk rules, backtests them on historical market data, and uses its native tree booster **mvXGBoost** to rank the next mutations.
 
-| [Compare the models](#offline-model-benchmark) | [Run your first experiment](#install-mvgp) | [See the architecture](#deployment-topology) |
+| [Compare eight models](#eight-model-follow-up) | [Run your first experiment](#install-mvgp) | [See the architecture](#deployment-topology) |
 | --- | --- | --- |
-| See prediction error, CPU cost, and validation on a later cohort. | Export MetaTrader 5 data and install the center and Linux workers. | Follow market data, worker reports, and shared rules through the system. |
+| See the overall results and how each model performs on individual rules. | Export MetaTrader 5 data and install the center and Linux workers. | Follow market data, worker reports, and shared rules through the system. |
 
-[**mvHH in action**](#mvhh-hints-hub) · [Search and simulation](#how-it-works) · [Activate new inputs](#activate-a-new-experiment) · [Operations](#operate-an-installation) · [Paper and citation](#research-paper)
+[Six-model pilot and CPU cost](#offline-model-benchmark) · [**mvHH in action**](#mvhh-hints-hub) · [Search and simulation](#how-it-works) · [Activate new inputs](#activate-a-new-experiment) · [Operations](#operate-an-installation) · [Paper and citation](#research-paper)
+
+## Eight-model follow-up
+
+The follow-up evaluated **8 models on 6,754 candidates from 5,735 held-out strategy families**. It adds the experimental quantile models **mvIQN** and **mvQRDQN**. Families, parents, and executable candidates already seen in the earlier corpus were excluded. Each rule score averages five initializations. The overall scores give equal weight to the 11 measured local criteria.
+
+### Overall prediction error
+
+![Brier and MAE error reduction for all eight models. mvXGBoost leads on both reported metrics with 68.03% Brier error reduction and 61.32% MAE reduction.](docs/research/eight-model-macro.png)
+
+Brier error compares predicted pass probabilities with observed outcomes. MAE measures the absolute error in the predicted margin to the rule threshold. Their constant references use the calibration pass rate and the training mean margin, respectively. The plots show relative error reductions against those references.
+
+<details>
+<summary>Exact results for all eight models</summary>
+
+| Model | Brier error reduction | MAE reduction |
+| --- | ---: | ---: |
+| **mvXGBoost** | **68.03%** | **61.32%** |
+| mvCatBoost | 62.74% | 59.05% |
+| mvTabM | 58.79% | 58.19% |
+| mvMLP | 56.76% | 55.31% |
+| mvLSTM | 53.20% | 56.61% |
+| mvIQN | 51.71% | 56.74% |
+| mvQRDQN | 51.71% | 55.67% |
+| mvGNN | 47.49% | 49.38% |
+
+</details>
+
+### Pass-probability predictions by rule
+
+![Color heatmap of Brier error reduction for all eight models on all eleven local criteria.](docs/research/eight-model-brier-by-rule.png)
+
+### Margin predictions by rule
+
+![Color heatmap of MAE reduction for all eight models on all eleven local criteria. It uses the same percent scale as the Brier heatmap.](docs/research/eight-model-mae-by-rule.png)
+
+The models covered **53,497 known pass or fail outcomes** and **51,204 exact margins** across the local rules. The eight final-stage rules had zero observed labels in this cohort, so the averages apply to local criteria. [Offline study methodology](docs/research/model-comparison.md#measure-prediction-quality-offline)
 
 ## Offline model benchmark
 
-The offline pilot compared **mvXGBoost, mvCatBoost, mvTabM, mvMLP, mvLSTM, and mvGNN**. Of **61,260 candidates**, it reserved **7,642 from 6,126 strategy families** for evaluation. Fitting, calibration, and tuning used separate families. The charts cover the **11 local rules** with known outcomes in the held-out split.
+The earlier offline pilot compared **mvXGBoost, mvCatBoost, mvTabM, mvMLP, mvLSTM, and mvGNN**. Of **61,260 candidates**, it reserved **7,642 from 6,126 strategy families** for evaluation. Fitting, calibration, and tuning used separate families. The charts cover the **11 local rules** with known outcomes in the held-out split.
 
 ### Prediction quality across six models
 
