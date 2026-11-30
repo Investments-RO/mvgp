@@ -1,26 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="184" viewBox="0 0 960 184" role="img" aria-labelledby="title description">
-  <title id="title">mvXGBoost in the 16-model benchmark</title>
-  <desc id="description">Across 789 held-out candidates, mvXGBoost reduced Brier error by 59.81 percent and mean absolute error by 65.31 percent relative to constant references. Mean scoring time was 14.39 microseconds per candidate.</desc>
-  <rect x=".5" y=".5" width="959" height="183" rx="17.5" fill="#f4f4f4" stroke="#d0d0d0"/>
-  <rect x="20" y="49" width="296" height="100" rx="10" fill="#deeee3"/>
-  <rect x="332" y="49" width="296" height="100" rx="10" fill="#dfeaf4"/>
-  <rect x="644" y="49" width="296" height="100" rx="10" fill="#e9e1f3"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="258" viewBox="0 0 960 258" role="img" aria-labelledby="title description">
+  <title id="title">Prediction quality and inference in the 16-model benchmark</title>
+  <desc id="description">789 held-out candidates. mvXGBoost reduced Brier error by 59.81 percent and MAE by 65.31 percent. Its mean inference time was 14.39 microseconds per candidate. mvLightGBM reduced Brier error by 65.01 percent and MAE by 69.98 percent. Its mean inference time was 25.77 microseconds per candidate. Error reductions are measured against constant references.</desc>
+  <rect x=".5" y=".5" width="959" height="257" rx="18" fill="#f4f4f4" stroke="#d0d0d0"/>
   <g font-family="system-ui,'Segoe UI',Arial,sans-serif">
-    <text x="27" y="32" fill="#222222" font-size="25" font-weight="700">mvXGBoost · 16-model benchmark</text>
-    <text x="932" y="32" fill="#535353" font-size="22" font-weight="530" text-anchor="end">789 held-out candidates</text>
-    <g font-size="48" font-weight="750" letter-spacing="-1.6">
-      <text x="34" y="105" fill="#264934">59.81%</text>
-      <text x="346" y="105" fill="#27475f">65.31%</text>
-      <text x="658" y="105" fill="#49375f">14.39 µs</text>
+    <text x="28" y="34" fill="#222222" font-size="25" font-weight="740">Prediction quality and inference</text>
+    <text x="932" y="34" fill="#515151" font-size="20" font-weight="560" text-anchor="end">16 models · 789 held-out candidates</text>
+    <g fill="#272727" font-size="23" font-weight="650">
+      <text x="30" y="125">Brier error reduction</text>
+      <text x="30" y="164">MAE reduction</text>
+      <text x="30" y="203">Mean inference time</text>
     </g>
-    <g font-size="22" fill="#292929" font-weight="600">
-      <text x="35" y="136">Brier error reduction</text>
-      <text x="347" y="136">MAE reduction</text>
-      <text x="659" y="136">Mean inference time</text>
+    <rect x="326" y="54" width="298" height="168" rx="12" fill="#e3eff7" stroke="#b3cde0"/>
+    <path d="M340 92H610" stroke="#b3cde0"/>
+    <g fill="#174768" text-anchor="middle" font-weight="740">
+      <text x="475" y="82" font-size="25">mvXGBoost</text>
+      <text x="475" y="126" font-size="30">59.81%</text>
+      <text x="475" y="165" font-size="30">65.31%</text>
+      <text x="475" y="204" font-size="30">14.39 µs</text>
     </g>
-    <g font-size="19.5" fill="#535353">
-      <text x="27" y="173">Error reductions vs constant references</text>
-      <text x="659" y="173">Per candidate</text>
+    <rect x="638" y="54" width="298" height="168" rx="12" fill="#f7e7e8" stroke="#dfbec2"/>
+    <path d="M652 92H922" stroke="#dfbec2"/>
+    <g fill="#842d37" text-anchor="middle" font-weight="740">
+      <text x="787" y="82" font-size="25">mvLightGBM</text>
+      <text x="787" y="126" font-size="30">65.01%</text>
+      <text x="787" y="165" font-size="30">69.98%</text>
+      <text x="787" y="204" font-size="30">25.77 µs</text>
     </g>
+    <text x="30" y="245" fill="#535353" font-size="18.5">Error reductions vs constant references · Inference time per candidate</text>
   </g>
 </svg>
