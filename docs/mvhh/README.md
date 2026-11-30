@@ -3,7 +3,7 @@
 | [README](../../README.md) | [Command Center](../../center/README.md) | [Worker](../../worker/README.md) | **mvHH (Hints Hub)** | [mvXGB](../mvxgb/README.md) | [mvOrchestrate](../mvorchestrate/README.md) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 
-**Share useful discoveries across independent mvGP populations.** A worker can offer an executable trading rule and its measured development evidence. Another worker can use that rule as a starting point for a new mutation or reuse the existing development observation when its executable, risk settings, historical inputs and evidence match. Each worker keeps its own search and decides which offers to use.
+**Collaborative strategy search across a distributed backtesting fleet.** Each mvGP worker backtests its own population and can share an executable trading rule with its measured development results. Peers can mutate that rule and backtest the new candidate. They can also reuse the original observation when the executable, risk settings and historical inputs match and the evidence covers the required evaluation window. Each worker decides which offers to use.
 
 [How exchange works](#how-exchange-works) · [Inside an offer](#inside-an-offer) · [Exact reuse](#exact-observation-reuse) · [Donor variation](#donor-variation) · [Experiment updates](#experiment-scope-and-updates) · [Pair measurements](#measure-the-value-of-peer-exchange) · [Operations](#operate-the-hints-hub)
 
@@ -47,7 +47,7 @@ flowchart TD
 | **Receiving worker** | Reconstructs the executable, checks the local family and available search slots, and chooses the applicable action. It remains responsible for evaluating the rule under its own active contract. |
 | **Embedded final evaluator** | Applies the configured historical gates if a candidate advances. A peer transfer supplies development evidence at the earlier search stage. |
 
-The center hosts the relay as part of `mvgp-center.service`. The regular worker service joins it as an authenticated member after loading the active experiment. Workers exchange offers through the center and perform all strategy simulations locally. [Center Hints Hub listener](../../center/mgen-hints-main.c) · [Worker hint client](../../worker/native/mgen-hints.c)
+The center hosts the authenticated relay as part of `mvgp-center.service`. Workers join after loading the active experiment and run historical replays in their local C backtesting engine. This gives researchers a way to explore trading-rule variants across machines and share exact backtest evidence for matching configurations. [Center Hints Hub listener](../../center/mgen-hints-main.c) · [Worker hint client](../../worker/native/mgen-hints.c)
 
 ## Inside an offer
 

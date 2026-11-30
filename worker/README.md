@@ -3,7 +3,7 @@
 | [README](../README.md) | [Command Center](../center/README.md) | **Worker** | [mvHH (Hints Hub)](../docs/mvhh/README.md) | [mvXGB](../docs/mvxgb/README.md) | [mvOrchestrate](../docs/mvorchestrate/README.md) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 
-A worker searches for executable trading rules, learns from development simulations, and evaluates eligible candidates against the experiment's final policy. The command center supplies the active contract and the two market archives. The worker does the compute-intensive work and keeps its own population, learning checkpoints, caches, and pending results.
+Run automated trading strategy generation and historical backtesting on Linux. The mvGP worker uses genetic programming to evolve executable entry and exit rules, learns which edits are promising from development simulations, and evaluates eligible strategies against a final policy. The command center supplies the experiment contract and prepared market history, which can come from MetaTrader 5 (MT5) exports. Each worker keeps its own population, learning checkpoints, caches, and pending results.
 
 [Provision a host](#provision-a-worker) · [Follow an experiment](#follow-the-active-experiment) · [Understand the native engine](#native-search-and-evaluation) · [Inspect state](#installed-files-and-persistent-state) · [Troubleshoot](#troubleshoot)
 
@@ -43,7 +43,7 @@ The native scheduler observes CPU affinity and cgroup limits and sizes work with
 
 ### CUDA accelerator
 
-On Linux hosts with a compatible NVIDIA GPU, install the NVIDIA driver and a CUDA toolkit containing `nvcc`, `cuda.h`, and `nvml.h`. Append `--cuda` as the final argument of the worker installation command. The CPU percentage remains optional.
+The worker can run search and backtesting on the CPU. To enable optional CUDA acceleration on a compatible NVIDIA GPU, install the NVIDIA driver and a toolkit containing `nvcc`, `cuda.h`, and `nvml.h`. Append `--cuda` as the final argument of the worker installation command. The CPU percentage remains optional.
 
 ```sh
 sudo ./install/mvgp-install worker 'CENTER_IPV4' 1 /path/to/worker-1.token 60 --cuda
@@ -111,14 +111,14 @@ sudo systemctl restart mvgp-worker.service
 
 ## Native search and evaluation
 
-The native process is responsible for both candidate search and final historical validation. The installed build links these stages into one executable. The command center supplies the contract, receives reports and accepted results, and relays peer evidence. [Native source list](Makefile) · [Command center responsibilities](../center/README.md)
+The Linux backtesting engine links strategy search and final historical validation into one native executable. Simulated trades use the account and risk settings from the experiment contract, including spread and commission. This lets the worker evaluate net profit after configured transaction costs. The command center supplies the contract, receives reports and accepted results, and relays peer evidence. [Native source list](Makefile) · [Command center responsibilities](../center/README.md)
 
 | Stage | What happens in the worker | Source |
 | --- | --- | --- |
 | Candidate construction | The search selects parents, chooses broad, medium, or fine edits, and exports eligible genomes into executable rules. A genome encodes entry and exit logic, direction, filters, and risk controls. | [Search loop](native/mgen2.c) · [Genome and executable construction](native/mgen2-genome.c) · [Search neighborhoods](native/mvgp-search-neighbors.h) |
 | Proposal selection | An eligible choice can be ranked by the current learned models. The models use observable parent and edit context and predict criterion-level outcomes and margins. Unscored opportunities and paired challenger results provide reference outcomes. | [Training and promotion](native/mvgp-learning.c) · [Prediction and calibration](native/mvgp-prediction.c) · [mvXGB tree booster](../docs/mvxgb/README.md) |
-| Development replay | The simulator exposes completed signals from H1 bars and reconstructs executions on M1 bars. The development policy determines which profitability, trade activity, and drawdown criteria are observed or enforced. Applicable cached observations can supply already measured work. | [Replay engine](native/engine.c) · [Development evaluation](native/mgen2-evaluate.c) |
-| Final review | The worker evaluates eligible candidates against the pinned final policy inside the same process. According to that policy, it can evaluate the reserved period, walk-forward behavior, execution stress, and Monte Carlo drawdown. | [Embedded evaluator](native/executor.c) · [Final rules and reports](native/mgen2-evaluate.c) · [Monte Carlo implementation](native/lab-monte-carlo.c) |
+| Development replay | The simulator uses completed H1 bars for signals and M1 bars to reconstruct order execution from historical prices. The development policy determines which net profit, trade activity, and drawdown criteria are observed or enforced. Compatible cached observations can supply already measured work. | [Replay engine](native/engine.c) · [Development evaluation](native/mgen2-evaluate.c) |
+| Final review | The worker evaluates eligible candidates against the pinned final policy inside the same process. The policy can include a reserved historical period, walk-forward testing across development windows, execution stress with higher trading costs, and Monte Carlo drawdown analysis. | [Embedded evaluator](native/executor.c) · [Final rules and reports](native/mgen2-evaluate.c) · [Monte Carlo implementation](native/lab-monte-carlo.c) |
 | Reporting and publication | The worker records rule counters, sends periodic status, and stages eligible results in a durable local outbox for authenticated delivery to the center. | [Counter publisher](native/mgen-rule-counters.c) · [RPC transport](native/mgen2-transport.c) · [Publication outbox](native/mgen-execution-archive.c) |
 
 The model receives outcomes that the simulator has actually observed. If an earlier gate blocks work, a later unexecuted check has no recorded result. Numerical margin and pass probability are separate predictions. The evaluator determines whether the executable clears the actual rules.

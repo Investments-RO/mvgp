@@ -3,7 +3,7 @@
 | [README](../../README.md) | [Command Center](../../center/README.md) | [Worker](../../worker/README.md) | [mvHH (Hints Hub)](../mvhh/README.md) | **mvXGB** | [mvOrchestrate](../mvorchestrate/README.md) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 
-mvXGB is mvGP's native histogram gradient booster, inspired by XGBoost. It learns from the worker's simulated evaluations and helps rank candidate mutations before the worker spends time evaluating them. Genetic programming supplies the candidates, mvXGB provides the ranking, and the simulator applies the experiment's acceptance rules.
+**XGBoost-style gradient boosting for trading strategy optimization.** mvXGB is the native C histogram booster inside mvGP. It learns from historical backtests and ranks proposed edits to executable trading rules, directing simulation effort toward promising candidates. Genetic programming generates the edits, and the exact backtester applies the experiment's acceptance rules.
 
 [Data and targets](#data-and-targets) · [Training objective](#histogram-training-and-inference) · [Validation](#from-a-fit-to-guidance) · [Runtime and state](#runtime-and-state) · [Compatibility API](#xgboost-c-compatibility-subset) · [Interpretation](#interpret-the-evidence)
 
@@ -30,7 +30,7 @@ flowchart LR
     class P decision
 ```
 
-The worker records the inputs available when it proposes a mutation. After evaluation, it associates the result with that proposal and its parent family. A model can rank an eligible candidate for development replay or help choose a repair. The worker still uses measured rules and exact results when deciding whether a strategy advances. [Search integration](../../worker/native/mgen2.c) · [Learning orchestration](../../worker/native/mvgp-learning.c)
+The worker records the features available when it proposes a mutation and associates the eventual backtest outcome with that edit and its parent family. The boosted trees can rank candidates for development replay or guide changes to a rule that falls short of a profit, trading activity or drawdown threshold. Validated criterion models provide calibrated pass probabilities and estimated margins, while the simulator determines whether each candidate advances. [Search integration](../../worker/native/mgen2.c) · [Learning orchestration](../../worker/native/mvgp-learning.c)
 
 ## Data and targets
 

@@ -3,7 +3,7 @@
 | [README](../README.md) | **Command Center** | [Worker](../worker/README.md) | [mvHH (Hints Hub)](../docs/mvhh/README.md) | [mvXGB](../docs/mvxgb/README.md) | [mvOrchestrate](../docs/mvorchestrate/README.md) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 
-The command center publishes one active experiment to all registered workers. It serves the contract and its market archives, records worker reports and approved strategies, and runs the mvHH relay. The workers run genetic search, train their local mvXGB models, replay market history, and apply the final evaluation policy. [mvXGB model and scoring](../docs/mvxgb/README.md)
+The mvGP Command Center is a self-hosted coordinator for algorithmic trading research with distributed backtesting. Define the strategy evaluation policy and market history once, then publish the same experiment to all registered workers. The center serves the pinned inputs, relays peer hints through mvHH, and collects progress reports, rule counts, and approved strategies. The workers run genetic search, train their local mvXGB models, and backtest candidate rules on historical market data. [Worker search and simulation](../worker/README.md) · [mvXGB model and scoring](../docs/mvxgb/README.md)
 
 [Install](#install-the-command-center) · [Activate an experiment](#activate-an-experiment) · [Configuration reference](#configuration-reference) · [Protocol](#protocol-and-recording) · [Reports](#operate-and-export) · [Backups](#back-up-the-center) · [Troubleshooting](#troubleshoot)
 
@@ -53,7 +53,7 @@ make -C install
 
 ### 1. Place the prepared input bundle on the host
 
-Prepare the experiment using the operator's policy JSON and M1 execution and H1 signal CSV files. The preparation tool writes `contract.json` and content-addressed binary archives. Place the entire output directory on the command center. Its `contract.json` must reference the archive files in that directory by their complete SHA-256 digests. [Prepare market data and policy](../README.md#1-export-market-history) · [Input preparation tool](../tools/mvgp-prepare.c)
+Prepare the experiment with a reusable JSON backtesting policy, M1 execution bars, and H1 signal bars. The policy records choices such as development and holdout periods, trading costs, risk settings, and strategy qualification rules. The preparation tool writes `contract.json` and binary archives named by their complete SHA-256 digests. Place the entire output directory on the command center so each worker can load the same policy and exact market history. [Prepare market data and policy](../README.md#1-export-market-history) · [Input preparation tool](../tools/mvgp-prepare.c)
 
 The binary archive pinned by `.source.file_sha256` supplies M1 execution bars. The archive pinned by `.contract.final_validation.hourly_sha256` supplies the signal data. The center installation uses the contract's digest names and validates the archive contents before activation. Keep the original prepared directory so you can reproduce or reactivate the experiment.
 
@@ -82,7 +82,7 @@ Give each worker operator the center IPv4 address, the registered numeric ID, an
 
 ## Activate an experiment
 
-Build a fresh input bundle when changing market data, evaluation boundaries, or policy. Keep completed research exports for the outgoing experiment before changing the active contract. Put the new prepared directory on the center host and run the short installer form from the checkout.
+Build a fresh input bundle when changing market history, backtest date ranges, or the evaluation policy. To study a change in one of those inputs, preserve the outgoing bundle and export its counters and approved strategies before activating the next experiment. Put the new prepared directory on the center host and run the short installer form from the checkout.
 
 ```sh
 sudo ./install/mvgp-install center /path/to/new-inputs
@@ -168,7 +168,7 @@ sudo cat /opt/mvgp/center/current/contract.json
 
 ### Read the reports
 
-The native reporting commands produce one JSON object per line to standard output. Run them with the center service account so they can read the installed configuration and SQLite state. They select the experiment from the supplied configuration.
+Use the center reports to verify that workers are running the same experiment, track how often candidates reach or pass evaluation rules, and export the strategies that completed publication. The commands emit one JSON object per line to standard output and select the experiment from the supplied configuration. Run them with the center service account so they can read the installed configuration and SQLite state.
 
 ```sh
 sudo -u mvgp-center /opt/mvgp/center/current/mvgp-center status /opt/mvgp/center/current/config.json
@@ -182,7 +182,7 @@ sudo -u mvgp-center /opt/mvgp/center/current/mvgp-center results /opt/mvgp/cente
 | `counters` | Cumulative rule-event counts keyed by `worker_id` and `rule`, scoped to the selected generation and manifest. Compare samples using the same manifest, reporting interval, and rule. |
 | `results` | First published record for each distinct strategy identity in the selected generation. Records contain the retained executable, work and evidence identifiers, and fields sent by the evaluator. An empty export can mean no qualifying strategy has completed publication. |
 
-Redirect the output to a file when preserving an experiment record. Save the contract, Git revision, and observation interval with the export. A worker's reported evaluations and qualifications describe stages of its local pipeline. Counter batches record aggregate rule events. The strategy export counts distinct published identities. Choose the report based on the stage being measured. [Queries, telemetry replacement, and counter transactions](center-store.c)
+Save the contract, Git revision, and observation interval alongside the exported reports. When comparing backtesting runs, match the reporting interval and account for differences in the policy and market data. Use worker status for search progress, counters for rule events, and the results export for distinct published strategies. [Queries, telemetry replacement, and counter transactions](center-store.c)
 
 ### Stop and start the service
 

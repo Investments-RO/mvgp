@@ -1,19 +1,28 @@
-# mvGP 1.2c
+# mvGP 1.2c · Algorithmic Trading Strategy Discovery
 
 | **README** | [Command Center](center/README.md) | [Worker](worker/README.md) | [mvHH (Hints Hub)](docs/mvhh/README.md) | [mvXGB](docs/mvxgb/README.md) | [mvOrchestrate](docs/mvorchestrate/README.md) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 
-**Find more trading rules worth evaluating with a search that learns from its own simulations.**
+**Generate and backtest rule-based trading strategies with a self-hosted C engine.**
 
 [**Install mvGP**](#install-mvgp) · [**Explore Hints Hub**](docs/mvhh/README.md) · [**Read the research**](#comparative-evidence)
 
-mvGP combines genetic programming with **mvXGB**, its native gradient-boosted tree implementation. Every worker learns from historical simulations and uses what it measures to rank the next edits to an executable rule. In paired experiments, learned selection produced more candidates that cleared the development checks at the same proposal budget. [mvXGB guide](docs/mvxgb/README.md) · [Comparative evidence](#comparative-evidence)
+mvGP combines **genetic programming** and **machine learning** for automated trading strategy discovery. It evolves entry, exit, and risk rules, backtests the candidates on historical market data, and uses **mvXGB**, its native XGBoost-style tree booster, to rank the next mutations. In paired experiments, learned selection produced more candidates that cleared the development checks at the same proposal budget. [mvXGB guide](docs/mvxgb/README.md) · [Comparative evidence](#comparative-evidence)
 
-Run one worker or spread the search across several machines. Through the Hints Hub, each worker can build on rules explored by its peers or reuse a verified measurement. You define the market history and evaluation policy once at the command center. Workers follow the active experiment over authenticated TCP and preserve their own search state.
+Run backtests on one Linux worker or distribute the strategy search across several machines. Through the Hints Hub, each worker builds on rules explored by its peers and can reuse verified measurements. Configure the historical data and risk criteria once at the command center. Workers follow the active experiment over authenticated TCP and preserve their own search state.
 
 The command center, worker, installer, synchronization supervisor, and archive builder are native C programs. Configuration uses files and command arguments. The MetaTrader 5 exporter uses MQL5, and the optional accelerator uses CUDA.
 
 [Search and simulation](#how-it-works) · [Deployment roles](#choose-your-role) · [Experiment policy](#2-prepare-an-experiment) · [Activate new inputs](#activate-a-new-experiment) · [Operations](#operate-an-installation) · [Paper and citation](#research-paper)
+
+## Quantitative trading research workflows
+
+| Research task | What you can do with mvGP |
+| --- | --- |
+| Automated strategy generation | Evolve executable entry and exit rules with genetic programming and rank promising edits with **mvXGB**. [Strategy search and model feedback](#search-and-model-feedback) |
+| MetaTrader 5 historical data and backtesting | Export MT5 OHLC and tick volume to CSV. Replay H1 signals and M1 execution with configurable spread, commissions, and position sizing. [MT5 data export](#1-export-market-history) · [Trading costs and execution](#execution-assumptions) |
+| Walk-forward analysis and risk testing | Set out-of-sample windows within development. Apply drawdown and trade-count limits, then configure slippage stress and Monte Carlo drawdown checks. [Backtest metrics and validation](#what-the-simulator-measures) |
+| Distributed strategy optimization | Run independent search populations on Linux workers, share donor rules through **mvHH**, and inspect experiment reports and archived strategies at the center. [Distributed backtesting setup](#deployment-topology) |
 
 ## How it works
 
@@ -38,7 +47,7 @@ flowchart LR
 
 ### Search and model feedback
 
-The genetic program works with trading rules that specify entries, exits, direction, and risk settings. Variation changes rule structure or parameters, from broad edits to fine adjustments. A proposal is one potential edit presented to the selector. A candidate is the executable rule that results from applying an edit. Independent search paths can produce the same executable and risk configuration. The worker checks candidate identity and can reuse an applicable evaluation, so proposal counts and exact simulation counts measure different work.
+The genetic program works with systematic trading rules that specify entries, exits, trade direction, and risk settings. Rule families include formula expressions, exponential moving averages (EMA), relative strength index (RSI), and price channels. Variation changes rule structure or parameters, from broad edits to fine adjustments. A proposal is one potential edit presented to the selector. A candidate is the executable rule that results from applying an edit. Independent search paths can produce the same executable and risk configuration. The worker checks candidate identity and can reuse an applicable evaluation, so proposal counts and exact backtest counts measure different work. [Strategy rule families](worker/native/mgen2-genome.c)
 
 The selector predicts criterion-level outcomes and margins. A margin expresses distance from a specific threshold, for example the amount by which net profit clears a minimum or drawdown stays below a maximum. The model trains on observations from historical replay. The learning code distinguishes a measured failure from a criterion the simulator never reached. It calibrates pass probabilities and checks numerical margins against reference predictions before using them for guidance. [Learning and promotion](worker/native/mvgp-learning.c) · [Criterion models and calibration](worker/native/mvgp-prediction.c)
 
@@ -53,7 +62,7 @@ Where the search compares a challenger with an unscored selector, both are offer
 
 ### What the simulator measures
 
-Development simulation runs on the development split defined in the contract. It applies the configured account settings, risk, trade schedule and price precision while measuring criteria such as yearly net profit, trade count and drawdown. The strategy consumes H1 signals at bar close, while execution uses M1 bars. Hourly open timestamps identify interval boundaries and are distinct from the time at which the completed bar becomes available to a strategy.
+The native C backtesting engine replays historical market data on the development split defined in the contract. It applies the configured account settings, risk, trade schedule and price precision while measuring criteria such as yearly net profit, trade count and drawdown. The strategy consumes H1 signals at bar close, while execution uses M1 bars. Hourly open timestamps identify interval boundaries and are distinct from the time at which the completed bar becomes available to a strategy.
 
 The embedded final evaluator applies the final evaluation policy inside the worker. Fresh final evaluation is needed when an eligible candidate has no matching usable verdict in its evaluation context. Final evaluation may run contractual historical checks over several scopes.
 
@@ -202,7 +211,7 @@ Build natively on each 64-bit Linux host with systemd. The commands below use De
 
 ### 1. Export market history
 
-On the MetaTrader 5 computer, connect to the broker from which you are authorized to obtain history. In the terminal, use **File → Open Data Folder** and copy `tools/ExportMvGPHistory.mq5` into `MQL5/Scripts`. Open the script in MetaEditor, select **Compile**, refresh **Navigator → Scripts**, and run it on a chart.
+Use the MQL5 exporter to download MetaTrader 5 historical OHLC bars and tick volume for backtesting. In the MT5 terminal, connect to the broker from which you are authorized to obtain history. Use **File → Open Data Folder** and copy `tools/ExportMvGPHistory.mq5` into `MQL5/Scripts`. Open the script in MetaEditor, select **Compile**, refresh **Navigator → Scripts**, and run it on a chart.
 
 | Script input | Value |
 | --- | --- |
