@@ -1,12 +1,18 @@
 # How mvGP compares six machine learning models
 
-[README](../../README.md) · [mvXGB](../mvxgb/README.md) · [Working paper](../../README.md#research-paper) · [Research protocol](../../protocol.md)
+[README](../../README.md) · [mvXGB](../mvxgb/README.md) · [Working paper](../../README.md#research-paper)
 
-**Which machine learning model should choose the next trading-rule mutation?** mvGP's follow-up study compares boosted trees, recurrent networks, graph models, and tabular neural networks within the same genetic programming search. Each matchup gives both selectors the same candidate mutations. Three measurements show how quickly the model scores candidates, how differently it explores, and how often its choices produce a new paper-trading admission.
+**Each matchup gives two selectors the same trading-rule mutations.** mvGP's follow-up study compares boosted trees, recurrent networks, graph models, and tabular neural networks within the same genetic programming search.
 
-The released **mvGP 1.2c** code includes the mvXGB selector. This page describes the follow-up research on a later worker, whose six-model tournament extends the design of the working paper. [mvXGB implementation](../mvxgb/README.md) · [Original working paper](../../README.md#research-paper)
+[Matchups](#the-selectors) · [Experiment](#from-a-common-mutation-menu-to-paper-trading) · [Measurements](#read-the-measurements)
+
+![The two models rank a shared mutation menu. The worker evaluates an identical choice once and compares distinct choices by their first paper-trading admission.](model-comparison-flow.svg)
+
+The released **mvGP 1.2c** code includes mvXGB. The six-model tournament extends the working paper's design in a later research worker. [mvXGB implementation](../mvxgb/README.md) · [Original working paper](../../README.md#research-paper)
 
 ## The selectors
+
+![Triangular schedule of all 15 head-to-head pairings between the six selectors, with separate marks for tree, neural and mixed matchups.](model-matchup-grid.svg)
 
 | Research model | Approach | What it learns to rank |
 | --- | --- | --- |
@@ -20,24 +26,6 @@ The released **mvGP 1.2c** code includes the mvXGB selector. This page describes
 These are native mvGP selectors. They learn from measured rule outcomes and distances to policy thresholds. Their scores favor candidates expected to make progress on weak conditions while preserving conditions the parent already passes. The trading simulator still measures the actual rule outcomes.
 
 ## From a common mutation menu to paper trading
-
-```mermaid
-flowchart LR
-    A["One parent and one mutation menu"] --> B["Selector A ranks the menu"]
-    A --> C["Selector B ranks the menu"]
-    B --> D{"Same choice?"}
-    C --> D
-    D -->|Yes| E["Evaluate the shared choice once"]
-    D -->|No| F["Evaluate both choices"]
-    E --> G["Record any shared first admission"]
-    F --> H["Compare confirmed first PTL admissions"]
-    classDef search fill:#eaf2ff,stroke:#3d6497,color:#183650
-    classDef evidence fill:#e4f5ed,stroke:#2e765d,color:#173f32
-    classDef decision fill:#fff2d9,stroke:#a1671b,color:#503505
-    class A,B,C,E,F search
-    class G,H evidence
-    class D decision
-```
 
 The six selectors make 15 possible matchups. Each model ranks the same eligible continuations of the same parent as its opponent. If both selectors choose an identical rule, that rule needs one evaluation. Each distinct pick keeps its own outcome.
 

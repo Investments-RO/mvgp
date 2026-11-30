@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 598" width="960" height="598" role="img" aria-labelledby="title desc">
+  <title id="title">Six mvGP selectors, 15 head-to-head matchups</title>
+  <desc id="desc">A round-robin matrix shows mvXGB, mvCatBoost, mvMLP, mvGNN, mvTabM, and mvLSTM on both axes. Each unique pair appears once above the diagonal. Teal diamonds mark tree versus tree, linked teal and violet dots mark tree versus neural, and violet circles mark neural versus neural. The matrix shows the study design.</desc>
+  <defs>
+    <linearGradient id="panel" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#152340"/>
+      <stop offset="1" stop-color="#0b1428"/>
+    </linearGradient>
+    <linearGradient id="mixed-fill" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#183844"/>
+      <stop offset="1" stop-color="#31294e"/>
+    </linearGradient>
+    <g id="tree-mark">
+      <path d="M0-6 6 0 0 6-6 0Z" fill="#61e5c9"/>
+    </g>
+    <g id="mixed-mark">
+      <path d="M-6 0H6" stroke="#d4d5f5" stroke-width="2"/>
+      <circle cx="-6" r="4" fill="#61e5c9"/>
+      <circle cx="6" r="4" fill="#b8a2ff"/>
+    </g>
+    <g id="neural-mark">
+      <circle r="5.5" fill="#b8a2ff"/>
+    </g>
+    <g id="inactive">
+      <rect width="102" height="42" rx="9" fill="#101a31" stroke="#29354e"/>
+    </g>
+    <g id="diagonal">
+      <rect width="102" height="42" rx="9" fill="#142039" stroke="#384968"/>
+      <path d="M47 26 55 16" stroke="#8190ad" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+    <g id="tree">
+      <rect width="102" height="42" rx="9" fill="#183d44" stroke="#55beaa"/>
+      <use href="#tree-mark" x="51" y="21"/>
+    </g>
+    <g id="mixed">
+      <rect width="102" height="42" rx="9" fill="url(#mixed-fill)" stroke="#6e77aa"/>
+      <use href="#mixed-mark" x="51" y="21"/>
+    </g>
+    <g id="neural">
+      <rect width="102" height="42" rx="9" fill="#2d2650" stroke="#8c79ca"/>
+      <use href="#neural-mark" x="51" y="21"/>
+    </g>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="596" rx="28" fill="url(#panel)" stroke="#314263" stroke-width="2"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <text x="48" y="68" fill="#f4f7ff" font-size="39" font-weight="700">Six selectors, 15 matchups</text>
+    <text x="49" y="103" fill="#becbe4" font-size="19">Each filled cell pairs two models on the same mutation menu.</text>
+    <path d="M48 128H912" stroke="#344460"/>
+    <text x="220" y="161" fill="#a5b4cf" font-size="13" letter-spacing="2" font-weight="650">COLUMN SELECTOR</text>
+    <text x="48" y="193" fill="#a5b4cf" font-size="13" letter-spacing="2" font-weight="650">ROW SELECTOR</text>
+  </g>
+
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="650" text-anchor="middle">
+    <text x="271" y="193" fill="#9af4e0">mvXGB</text>
+    <text x="384" y="193" fill="#9af4e0">mvCatBoost</text>
+    <text x="497" y="193" fill="#d9c8ff">mvMLP</text>
+    <text x="610" y="193" fill="#d9c8ff">mvGNN</text>
+    <text x="723" y="193" fill="#d9c8ff">mvTabM</text>
+    <text x="836" y="193" fill="#d9c8ff">mvLSTM</text>
+  </g>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="650" fill="#eaf0ff">
+    <circle cx="53" cy="234" r="4" fill="#61e5c9"/>
+    <text x="66" y="240">mvXGB</text>
+    <circle cx="53" cy="284" r="4" fill="#61e5c9"/>
+    <text x="66" y="290">mvCatBoost</text>
+    <circle cx="53" cy="334" r="4" fill="#b8a2ff"/>
+    <text x="66" y="340">mvMLP</text>
+    <circle cx="53" cy="384" r="4" fill="#b8a2ff"/>
+    <text x="66" y="390">mvGNN</text>
+    <circle cx="53" cy="434" r="4" fill="#b8a2ff"/>
+    <text x="66" y="440">mvTabM</text>
+    <circle cx="53" cy="484" r="4" fill="#b8a2ff"/>
+    <text x="66" y="490">mvLSTM</text>
+  </g>
+
+  <g>
+    <use href="#diagonal" x="220" y="213"/>
+    <use href="#tree" x="333" y="213"><title>mvXGB versus mvCatBoost</title></use>
+    <use href="#mixed" x="446" y="213"><title>mvXGB versus mvMLP</title></use>
+    <use href="#mixed" x="559" y="213"><title>mvXGB versus mvGNN</title></use>
+    <use href="#mixed" x="672" y="213"><title>mvXGB versus mvTabM</title></use>
+    <use href="#mixed" x="785" y="213"><title>mvXGB versus mvLSTM</title></use>
+    <use href="#inactive" x="220" y="263"/>
+    <use href="#diagonal" x="333" y="263"/>
+    <use href="#mixed" x="446" y="263"><title>mvCatBoost versus mvMLP</title></use>
+    <use href="#mixed" x="559" y="263"><title>mvCatBoost versus mvGNN</title></use>
+    <use href="#mixed" x="672" y="263"><title>mvCatBoost versus mvTabM</title></use>
+    <use href="#mixed" x="785" y="263"><title>mvCatBoost versus mvLSTM</title></use>
+    <use href="#inactive" x="220" y="313"/>
+    <use href="#inactive" x="333" y="313"/>
+    <use href="#diagonal" x="446" y="313"/>
+    <use href="#neural" x="559" y="313"><title>mvMLP versus mvGNN</title></use>
+    <use href="#neural" x="672" y="313"><title>mvMLP versus mvTabM</title></use>
+    <use href="#neural" x="785" y="313"><title>mvMLP versus mvLSTM</title></use>
+    <use href="#inactive" x="220" y="363"/>
+    <use href="#inactive" x="333" y="363"/>
+    <use href="#inactive" x="446" y="363"/>
+    <use href="#diagonal" x="559" y="363"/>
+    <use href="#neural" x="672" y="363"><title>mvGNN versus mvTabM</title></use>
+    <use href="#neural" x="785" y="363"><title>mvGNN versus mvLSTM</title></use>
+    <use href="#inactive" x="220" y="413"/>
+    <use href="#inactive" x="333" y="413"/>
+    <use href="#inactive" x="446" y="413"/>
+    <use href="#inactive" x="559" y="413"/>
+    <use href="#diagonal" x="672" y="413"/>
+    <use href="#neural" x="785" y="413"><title>mvTabM versus mvLSTM</title></use>
+    <use href="#inactive" x="220" y="463"/>
+    <use href="#inactive" x="333" y="463"/>
+    <use href="#inactive" x="446" y="463"/>
+    <use href="#inactive" x="559" y="463"/>
+    <use href="#inactive" x="672" y="463"/>
+    <use href="#diagonal" x="785" y="463"/>
+  </g>
+
+  <path d="M48 526H912" stroke="#344460"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#eaf0ff">
+    <use href="#tree-mark" x="54" y="559"/>
+    <text x="71" y="565">Tree vs. tree</text>
+    <use href="#mixed-mark" x="271" y="559"/>
+    <text x="291" y="565">Tree vs. neural</text>
+    <use href="#neural-mark" x="507" y="559"/>
+    <text x="524" y="565">Neural vs. neural</text>
+  </g>
+</svg>
