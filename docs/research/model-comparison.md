@@ -12,7 +12,7 @@ The released **mvGP 1.2c** code includes mvXGBoost. The extended roster belongs 
 
 ## The selectors
 
-![Fifteen mvGP models grouped by architecture, with distinct marks for the eight-model benchmark, the new worker comparison entries, and the strategy encoder.](model-family-map.svg)
+![Fifteen mvGP research models grouped into six architecture families.](model-family-map.svg)
 
 | Research model | Approach | Input or prediction mechanism |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ The released **mvGP 1.2c** code includes mvXGBoost. The extended roster belongs 
 
 The architecture papers describe the original methods that informed the research implementations. [MMoE](https://research.google/pubs/modeling-task-relationships-in-multi-task-learning-with-multi-gate-mixture-of-experts/) · [TabR](https://proceedings.iclr.cc/paper_files/paper/2024/hash/4ef594af0d9a519db8fb292452c461fa-Abstract-Conference.html) · [FT-Transformer](https://arxiv.org/abs/2106.11959) · [NODE](https://arxiv.org/abs/1909.06312) · [DCN V2](https://arxiv.org/abs/2008.13535) · [TabICLv2](https://proceedings.mlr.press/v306/qu26a.html)
 
-The [eight-model benchmark](../../README.md#eight-model-follow-up) has common held-out Brier and MAE scores by rule. The six worker additions and mvStrategyEncoder are awaiting a shared held-out comparison. The [six-model pilot](../../README.md#offline-model-benchmark) provides results for its own cohort and measured CPU inference times.
+The [fifteen-model benchmark](../../README.md#fifteen-model-benchmark) scores the full roster on a single cohort with executable strategy trees. The [eight-model follow-up](../../README.md#eight-model-follow-up) and the [six-model pilot](../../README.md#offline-model-benchmark) report results for their own cohorts.
 
 ### Strategy encoding and model weights
 
@@ -69,7 +69,7 @@ flowchart LR
     class E,F eval
 ```
 
-To compare architectures, select each model's configuration for each rule and prediction target on the tuning families. Score the models on the same held-out families. Report the average relative error reduction with equal weight per measured rule and show how many rules have known outcomes. A simulator can stop at an early condition, leaving later conditions unobserved.
+The six-model pilot selected configurations per rule and target on tuning families. The 15-model study used native defaults and one initialization per model. The same held-out families support every model in a given study. The overall reduction gives equal weight to rules with a shared reference and complete predictions from every model. A simulator can stop at an early condition, leaving later conditions unobserved.
 
 A later capture can evaluate the frozen models on additional candidates after excluding related families from the earlier corpus. A paired interval can group contributions by family so correlated candidates do not count as independent evidence. These comparisons measure prediction error on historical rule evaluations.
 

@@ -2,7 +2,7 @@
 
 ![mvGP 1.2c evolves trading rules by generating mutations, ranking the candidates with a learned selector and evaluating the selected rules.](docs/figures/mvgp-hero.svg)
 
-[![mvXGBoost offline benchmark. Brier error reduction of 67.76% and MAE reduction of 62.86% relative to constant references. Median CPU inference time of 15.94 microseconds per candidate.](docs/figures/mvxgboost-results-strip.svg)](#offline-model-benchmark)
+[![mvXGBoost in the 15-model offline benchmark. Brier error reduction of 59.81% and MAE reduction of 65.31% relative to constant references. Mean scoring time of 13.66 microseconds per candidate.](docs/figures/mvxgboost-results-strip.svg)](#fifteen-model-benchmark)
 
 | **README** | [Command Center](center/README.md) | [Worker](worker/README.md) | [mvHH (Hints Hub)](docs/mvhh/README.md) | [mvXGBoost](docs/mvxgboost/README.md) | [mvOrchestrate](docs/mvorchestrate/README.md) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -11,23 +11,66 @@
 
 mvGP combines **genetic programming** and **machine learning** for automated trading strategy discovery. It evolves entry, exit, and risk rules, backtests them on historical market data, and uses its native tree booster **mvXGBoost** to rank the next mutations.
 
-| [Compare the models](#model-comparison-roster) | [Run your first experiment](#install-mvgp) | [See the architecture](#deployment-topology) |
+| [Compare all 15 models](#fifteen-model-benchmark) | [Run your first experiment](#install-mvgp) | [See the architecture](#deployment-topology) |
 | --- | --- | --- |
-| Explore the full roster and the eight-model benchmark by rule. | Export MetaTrader 5 data and install the center and Linux workers. | Follow market data, worker reports, and shared rules through the system. |
+| See how the selectors perform on one held-out cohort, overall and by rule. | Export MetaTrader 5 data and install the center and Linux workers. | Follow market data, worker reports, and shared rules through the system. |
 
-[Eight-model results](#eight-model-follow-up) · [Six-model pilot and CPU cost](#offline-model-benchmark) · [**mvHH in action**](#mvhh-hints-hub) · [Search and simulation](#how-it-works) · [Activate new inputs](#activate-a-new-experiment) · [Operations](#operate-an-installation) · [Paper and citation](#research-paper)
+[15-model benchmark](#fifteen-model-benchmark) · [Model roster](#model-comparison-roster) · [Eight-model results](#eight-model-follow-up) · [Six-model pilot and CPU cost](#offline-model-benchmark) · [**mvHH in action**](#mvhh-hints-hub) · [Search and simulation](#how-it-works) · [Activate new inputs](#activate-a-new-experiment) · [Operations](#operate-an-installation) · [Paper and citation](#research-paper)
+
+## Fifteen-model benchmark
+
+The **30 November 2026** offline benchmark evaluated 15 strategy selectors against the same **789 held-out candidates from 644 strategy families**. The frozen corpus contained **7,402 candidates from 5,133 families**. Every candidate had an executable strategy tree. The development partitions contained 4,800 training, 845 calibration, and 968 tuning candidates. Strategy families stayed within a single partition.
+
+**mvXGBoost led on pass probability** with **59.81% lower Brier error** than the constant reference. **mvStrategyEncoder led on the distance to the rule threshold** with **65.85% lower MAE**. **mvCatBoost** recorded the shortest mean scoring time at **9.85 µs per candidate**, followed by **mvXGBoost** at **13.66 µs**.
+
+![Horizontal bars compare all 15 models. mvXGBoost has the greatest Brier reduction at 59.81%, and mvStrategyEncoder has the greatest MAE reduction at 65.85%. Longer bars are better.](docs/research/fifteen-model-macro.png)
+
+<details>
+<summary>Exact scores and mean inference time for all 15 models</summary>
+
+| Model | Brier error reduction ↑ | MAE reduction ↑ | Mean scoring time (µs/candidate) ↓ |
+| --- | ---: | ---: | ---: |
+| **mvXGBoost** | **59.81%** | 65.31% | 13.66 |
+| mvCatBoost | 57.76% | 62.48% | **9.85** |
+| mvMLP | 44.42% | 54.96% | 71.33 |
+| mvDCNv2 | 41.47% | 63.65% | 123.39 |
+| **mvStrategyEncoder** | 41.38% | **65.85%** | 445.79 |
+| mvTabM | 40.85% | 59.31% | 275.95 |
+| mvIQN | 40.80% | 62.05% | 78.48 |
+| mvQRDQN | 40.80% | 57.02% | 82.05 |
+| mvTabR | 37.80% | 56.80% | 117.90 |
+| mvLSTM | 36.96% | 60.07% | 363.77 |
+| mvGNN | 35.54% | 51.55% | 250.38 |
+| mvFTTransformer | 32.12% | 60.33% | 172.36 |
+| mvMMoE | 31.88% | 59.00% | 77.27 |
+| mvTabICLv2 | 25.95% | 52.06% | 501,297.70 |
+| mvNODE | 24.49% | 55.52% | 150.43 |
+
+Scoring time is the mean wall-clock time per candidate across the 789 held-out candidates in this run. It excludes training and backtesting. mvTabICLv2 uses the official pretrained TabICLv2 weights and labeled examples as context.
+
+</details>
+
+### Pass probability by rule
+
+![Brier error reduction for all 15 models by rule. Violet marks lower scores and yellow marks higher scores. Zero matches the reference. The 2025 profit rule has an unavailable probability score.](docs/research/fifteen-model-brier-by-rule.png)
+
+### Distance to the threshold by rule
+
+![MAE reduction for all 15 models by rule, on the same percent scale as the Brier heatmap. Violet marks lower scores and yellow marks higher scores.](docs/research/fifteen-model-mae-by-rule.png)
+
+**Read the scale.** Yellow marks higher scores and violet marks lower scores. **+50%** means the model cut the reference error in half. **0%** matches the reference, and **negative values** indicate higher error. Gray cells marked **N/A** have no comparable score.
+
+All 15 models had full coverage on the common set for each metric. Brier uses **5,813 pass or fail labels across 10 rules**, with the pass rate in calibration as its reference. MAE uses **6,102 exact margins across 11 rules**, with the mean training margin as its reference. The 2025 profit rule had 539 known failures and no scored pass probabilities. The eight final-stage rules had no observed labels in this cohort. Both averages give their eligible rules equal weight.
+
+The study used a single family-hash shard, one initialization per model (seed 7087), and native model defaults. The training cap was 8,192 eligible labels per target. The order reports observed offline prediction error on this cohort. [Model inputs and offline methodology](docs/research/model-comparison.md#measure-prediction-quality-offline)
 
 ## Model comparison roster
 
 The research worker extends the comparison to additional tabular architectures. The latest research implementation also adds **mvStrategyEncoder**, which learns a representation from the executable strategy trees and then predicts rule outcomes.
 
-![Fifteen mvGP models grouped by architecture and benchmark coverage. Eight have a common offline benchmark, six were added to the worker comparison, and mvStrategyEncoder is the newest research implementation.](docs/research/model-family-map.svg)
+![Fifteen mvGP research models grouped into six architecture families, including mvStrategyEncoder for executable strategy trees.](docs/research/model-family-map.svg)
 
-| Comparison coverage | Models | Evidence |
-| --- | --- | --- |
-| **Common offline benchmark** | mvXGBoost, mvCatBoost, mvTabM, mvMLP, mvLSTM, mvIQN, mvQRDQN, mvGNN | Brier error and MAE on the same held-out cohort, with scores for each measured rule. [Eight-model results](#eight-model-follow-up) |
-| **Added to the worker comparison** | mvMMoE, mvTabR, mvFTTransformer, mvNODE, mvDCNv2, mvTabICLv2 | Shared held-out scores pending. [What the new models do](docs/research/model-comparison.md#the-selectors) |
-| **New research implementation** | mvStrategyEncoder | Shared held-out scores pending. The structural benchmark uses cohorts with executable strategy trees. [Strategy encoding and model weights](docs/research/model-comparison.md#strategy-encoding-and-model-weights) |
+[How each selector works](docs/research/model-comparison.md#the-selectors) · [Strategy encoding and model weights](docs/research/model-comparison.md#strategy-encoding-and-model-weights)
 
 ## Eight-model follow-up
 

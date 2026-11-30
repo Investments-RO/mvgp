@@ -1,36 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" width="1200" height="650" role="img" aria-labelledby="title desc">
   <title id="title">15 mvGP models across six families</title>
-  <desc id="desc">The eight-model benchmark includes mvXGBoost and mvCatBoost in boosted trees, mvLSTM and mvGNN in sequence and graph models, mvIQN and mvQRDQN in quantile models, and mvMLP and mvTabM in neural tabular models. The worker comparison has added mvMMoE, mvFTTransformer, mvNODE and mvDCNv2 in neural tabular models, and mvTabR and mvTabICLv2 in contextual tabular models. mvStrategyEncoder is the research implementation in strategy encoding.</desc>
+  <desc id="desc">Boosted trees include mvXGBoost and mvCatBoost. Sequence and graph models include mvLSTM and mvGNN. Quantile models include mvIQN and mvQRDQN. Neural tabular models include mvMLP, mvTabM, mvMMoE, mvFTTransformer, mvNODE and mvDCNv2. Contextual tabular models include mvTabR and mvTabICLv2. mvStrategyEncoder uses executable strategy trees.</desc>
   <defs>
     <linearGradient id="surface" x2="1" y2="1" gradientUnits="objectBoundingBox">
-      <stop stop-color="#152340"/>
-      <stop offset="1" stop-color="#0c162a"/>
+      <stop stop-color="#f6f6f6"/>
+      <stop offset="1" stop-color="#eeeeee"/>
     </linearGradient>
-    <circle id="benchmark" cx="0" cy="0" r="6" fill="#69e9ce"/>
-    <rect id="worker" x="-6" y="-6" width="12" height="12" rx="2" fill="none" stroke="#c5a6ff" stroke-width="2.5"/>
-    <path id="research" d="M0 -7L7 0 0 7 -7 0Z" fill="#ffc77f"/>
+    <circle id="benchmark" cx="0" cy="0" r="6" fill="#3b806e"/>
+    <rect id="worker" x="-6" y="-6" width="12" height="12" rx="2" fill="none" stroke="#785ba2" stroke-width="2.5"/>
+    <path id="research" d="M0 -7L7 0 0 7 -7 0Z" fill="#a26334"/>
   </defs>
   <style>
     text { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif }
-    .card { fill: #162642; stroke: #354c6d; stroke-width: 1.4 }
-    .category { fill: #edf4ff; font-size: 24px; font-weight: 720 }
-    .legend { fill: #c9d6ec; font-size: 19px; font-weight: 560 }
-    .model { fill: #f0f5ff; font-size: 22px; font-weight: 660 }
-    .existing { fill: #183747; stroke: #437e80; stroke-width: 1.15 }
-    .added { fill: #2b254c; stroke: #70599f; stroke-width: 1.15 }
-    .development { fill: #3c3036; stroke: #a57455; stroke-width: 1.15 }
+    .card { fill: #fbfbfb; stroke: #cacaca; stroke-width: 1.4 }
+    .category { fill: #272727; font-size: 24px; font-weight: 720 }
+    .legend { fill: #4b4b4b; font-size: 19px; font-weight: 560 }
+    .model { fill: #252525; font-size: 22px; font-weight: 660 }
+    .existing { fill: #dceee7; stroke: #a8c9bc; stroke-width: 1.15 }
+    .added { fill: #ebe2f4; stroke: #cdbae0; stroke-width: 1.15 }
+    .development { fill: #f5e5d6; stroke: #dbbda2; stroke-width: 1.15 }
   </style>
 
-  <rect x="1" y="1" width="1198" height="648" rx="27" fill="url(#surface)" stroke="#334969" stroke-width="2"/>
-  <text x="48" y="66" fill="#f4f8ff" font-size="42" font-weight="740">15 mvGP models across six families</text>
-  <text x="50" y="102" fill="#b7c8e5" font-size="21">Model architecture and comparison coverage</text>
+  <rect x="1" y="1" width="1198" height="648" rx="27" fill="url(#surface)" stroke="#cfcfcf" stroke-width="2"/>
+  <text x="48" y="66" fill="#222222" font-size="42" font-weight="740">15 mvGP models across six families</text>
+  <text x="50" y="102" fill="#535353" font-size="21">Architecture families in the mvGP research worker</text>
   <use href="#benchmark" x="56" y="147"/>
-  <text class="legend" x="75" y="153">Eight-model benchmark</text>
+  <text class="legend" x="75" y="153">Earlier eight-model study</text>
   <use href="#worker" x="350" y="147"/>
-  <text class="legend" x="370" y="153">Added to the worker comparison</text>
+  <text class="legend" x="370" y="153">Additional tabular architectures</text>
   <use href="#research" x="741" y="147"/>
-  <text class="legend" x="762" y="153">Research implementation</text>
-  <path d="M48 174H1152" stroke="#334969"/>
+  <text class="legend" x="762" y="153">Executable strategy trees</text>
+  <path d="M48 174H1152" stroke="#cfcfcf"/>
 
   <g aria-label="Boosted trees">
     <rect class="card" x="48" y="197" width="352" height="143" rx="14"/>
