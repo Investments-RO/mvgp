@@ -4,7 +4,7 @@
 
 **Each matchup gives two selectors the same trading-rule mutations.** mvGP's follow-up study compares boosted trees, recurrent networks, graph models, and tabular neural networks within the same genetic programming search.
 
-[Matchups](#the-selectors) · [Experiment](#from-a-common-mutation-menu-to-paper-trading) · [Measurements](#read-the-measurements)
+[Matchups](#the-selectors) · [Live experiment](#from-a-common-mutation-menu-to-paper-trading) · [Offline study](#measure-prediction-quality-offline) · [Measurements](#read-the-measurements)
 
 ![The two models rank a shared mutation menu. The worker evaluates an identical choice once and compares distinct choices by their first paper-trading admission.](model-comparison-flow.svg)
 
@@ -30,6 +30,29 @@ These are native mvGP selectors. They learn from measured rule outcomes and dist
 The six selectors make 15 possible matchups. Each model ranks the same eligible continuations of the same parent as its opponent. If both selectors choose an identical rule, that rule needs one evaluation. Each distinct pick keeps its own outcome.
 
 A decisive pair requires a confirmed **first distinct admission to Paper Trading Live (PTL)** for one choice and a known outcome without first admission for the other. A shared admission is recorded separately. Pairs with two admissions, two known non-admissions, or a common pick contribute no directional win. Pending and unknown outcomes need their own counts.
+
+## Measure prediction quality offline
+
+An offline comparison predicts two quantities for each condition. **Brier error** measures predicted pass probabilities against observed pass or fail labels. **Mean absolute error (MAE)** measures predictions of the rule's normalized distance to its threshold. The constant references use the calibration pass prevalence and the training mean margin, respectively.
+
+```mermaid
+flowchart LR
+    A["Split by strategy family"] --> B["Fit on training families"]
+    B --> C["Calibrate probabilities and references"]
+    C --> D["Select configurations on tuning families"]
+    D --> E["Freeze choices and score held-out families"]
+    E --> F["Check the frozen models on a later capture"]
+    classDef input fill:#142604,stroke:#54b5a1,color:#e8fff9
+    classDef fit fill:#ede6fd,stroke:#8a69c9,color:#302044
+    classDef eval fill:#e9f5fe,stroke:#4284af,color:#163a50
+    class A input
+    class B,C,D fit
+    class E,F eval
+```
+
+To compare architectures, select each model's configuration for each rule and prediction target on the tuning families. Score all six on the same held-out families. Report the average relative error reduction with equal weight per measured rule and show how many rules have known outcomes. A simulator can stop at an early condition, leaving later conditions unobserved.
+
+A later capture can evaluate the frozen models on additional candidates after excluding related families from the earlier corpus. A paired interval can group contributions by family so correlated candidates do not count as independent evidence. These comparisons measure prediction error on historical rule evaluations.
 
 ## Read the measurements
 

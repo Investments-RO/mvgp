@@ -1,5 +1,7 @@
 # mvGP 1.2c · Algorithmic Trading Strategy Discovery
 
+![mvGP 1.2c evolves trading rules by generating mutations, ranking the candidates with a learned selector and evaluating the selected rules.](docs/figures/mvgp-hero.svg)
+
 | **README** | [Command Center](center/README.md) | [Worker](worker/README.md) | [mvHH (Hints Hub)](docs/mvhh/README.md) | [mvXGB](docs/mvxgb/README.md) | [mvOrchestrate](docs/mvorchestrate/README.md) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 
@@ -135,6 +137,8 @@ Equal proposal opportunities make the paired comparison informative about candid
 The learned selector uses an XGBoost-style histogram tree booster within genetic programming. Its paired comparison is with unscored selection within the same search. External LSTM models, standalone XGBoost predictors, AlphaGen and AlphaQCM would need a shared task and a common evaluation protocol for a numerical comparison with mvGP. The AlphaGen and AlphaQCM papers study cross-sectional stock signals and use correlations with forward returns. In mvGP the reported development outcomes describe executable rule evaluations, and historical profit is measured in simulated account currency. [XGBoost paper](https://doi.org/10.1145/2939672.2939785) · [AlphaGen paper](https://arxiv.org/abs/2306.12964) · [AlphaQCM paper](https://proceedings.mlr.press/v267/zhu25ag.html)
 
 A follow-up study compares six native machine learning selectors on the same trading-rule mutation menus. It measures inference time, agreement between model picks, and the first admission of distinct rules to paper trading. [Six-model comparison methodology](docs/research/model-comparison.md)
+
+[![Open the comparison study. Two selectors rank the same mutation menu, then the worker evaluates their chosen trading rules.](docs/research/model-comparison-flow.svg)](docs/research/model-comparison.md)
 
 ## Deployment topology
 
