@@ -51,9 +51,15 @@ Scoring time is the mean wall-clock time per candidate across the 789 held-out c
 
 ![All 15 models compared by Brier error reduction and mean scoring time on the same 789 candidates. Each point matches its table row by color, shape, and number. Faster models are farther left on the logarithmic scale. Greater error reductions are higher.](docs/research/fifteen-model-quality-vs-cost.png)
 
+### Inference speed across all 15 models
+
+![All 15 models ranked by mean scoring time per candidate on a logarithmic scale. Lower is faster. mvCatBoost scored a candidate in 9.85 microseconds on average, followed by mvXGBoost at 13.66 microseconds.](docs/research/fifteen-model-inference-speed.png)
+
 ### Pass probability by rule
 
 ![Brier error reduction for all 15 models by rule. Violet marks lower scores and yellow marks higher scores. Zero matches the reference. The 2025 profit rule has an unavailable probability score.](docs/research/fifteen-model-brier-by-rule.png)
+
+**Why Net profit 2025 is marked N/A.** All 539 candidates with an observed verdict fell below the profit threshold. The study fitted no pass-probability model for this criterion, so there were no probabilities to score with Brier. All 15 models predicted the distance to the threshold for those same 539 observations, which appear in the MAE chart below.
 
 ### Distance to the threshold by rule
 
@@ -61,7 +67,7 @@ Scoring time is the mean wall-clock time per candidate across the 789 held-out c
 
 **Read the scale.** Yellow marks higher scores and violet marks lower scores. **+50%** means the model cut the reference error in half. **0%** matches the reference, and **negative values** indicate higher error. Gray cells marked **N/A** have no comparable score.
 
-All 15 models had full coverage on the common set for each metric. Brier uses **5,813 pass or fail labels across 10 rules**, with the pass rate in calibration as its reference. MAE uses **6,102 exact margins across 11 rules**, with the mean training margin as its reference. The 2025 profit rule had 539 known failures and no scored pass probabilities. The eight final-stage rules had no observed labels in this cohort. Both averages give their eligible rules equal weight.
+All 15 models had full coverage on the common set for each metric. Brier uses **5,813 pass or fail labels across 10 rules**, with the pass rate in calibration as its reference. MAE uses **6,102 exact margins across 11 rules**, with the mean training margin as its reference. The eight final-stage rules had no observed labels in this cohort. Both averages give their eligible rules equal weight.
 
 The study used a single family-hash shard, one initialization per model (seed 7087), and native model defaults. The training cap was 8,192 eligible labels per target. The order reports observed offline prediction error on this cohort. [Model inputs and offline methodology](docs/research/model-comparison.md#measure-prediction-quality-offline)
 
