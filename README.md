@@ -1,10 +1,13 @@
 # mvGP 1.2c
 
+| **README** | [Command Center](center/README.md) | [Worker](worker/README.md) | [mvHH (Hints Hub)](docs/mvhh/README.md) | [mvXGB](docs/mvxgb/README.md) | [mvOrchestrate](docs/mvorchestrate/README.md) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+
 **Find more trading rules worth evaluating with a search that learns from its own simulations.**
 
-[**Install mvGP**](#install-mvgp) · [**Explore Hints Hub**](#mvhh-hints-hub) · [**Read the research**](#comparative-evidence)
+[**Install mvGP**](#install-mvgp) · [**Explore Hints Hub**](docs/mvhh/README.md) · [**Read the research**](#comparative-evidence)
 
-mvGP combines genetic programming with gradient-boosted trees. Every worker learns from historical simulations and uses what it measures to rank the next edits to an executable rule. In paired experiments, learned selection produced more candidates that cleared the development checks at the same proposal budget. [Comparative evidence](#comparative-evidence)
+mvGP combines genetic programming with **mvXGB**, its native gradient-boosted tree implementation. Every worker learns from historical simulations and uses what it measures to rank the next edits to an executable rule. In paired experiments, learned selection produced more candidates that cleared the development checks at the same proposal budget. [mvXGB guide](docs/mvxgb/README.md) · [Comparative evidence](#comparative-evidence)
 
 Run one worker or spread the search across several machines. Through the Hints Hub, each worker can build on rules explored by its peers or reuse a verified measurement. You define the market history and evaluation policy once at the command center. Workers follow the active experiment over authenticated TCP and preserve their own search state. Configuration uses files and command arguments.
 
@@ -17,7 +20,7 @@ flowchart LR
     P[Population] --> M[Eligible edits at broad, medium, and fine scales]
     M --> G[Guided or unscored selection]
     G --> D[Development simulation]
-    D -->|Measured outcomes and margins| L[Boosted-tree learning]
+    D -->|Measured outcomes and margins| L[mvXGB boosted-tree learning]
     L -->|Score future edits| G
     D -->|Eligible rules| F[Final historical evaluation]
     F -->|Approved results| A[Command center archive]
@@ -71,6 +74,8 @@ The final historical interval can return declared net-profit feedback to the ada
 ## mvHH (Hints Hub)
 
 The **HH** in **mvHH** stands for **Hints Hub**. A worker can offer a representative trading rule from a family of candidates it has explored. The offer describes the rule and its measured development evidence. The center relays offers within the applicable experiment scope. The recipient reconstructs the donor in its own rule grammar and checks that its executable identity matches the offer. It only considers a donor from a family with sufficient local evaluations, classed by the strategy structure and trade direction.
+
+The dedicated guide follows an offer from the donor through the relay and explains how a receiver chooses whether to reuse evidence, vary the donor, or continue its local search. [Hints Hub guide](docs/mvhh/README.md)
 
 ```mermaid
 flowchart TD
@@ -141,17 +146,19 @@ flowchart LR
     class MT,R,I input
 ```
 
-| Component | Source | Responsibility |
+| Component | Guide or source | Responsibility |
 | --- | --- | --- |
-| Command center | [`center/`](center/) | Distributes the experiment contract and content-addressed archives, receives authenticated worker events, stores results, and relays peer hints. |
-| Worker | [`worker/`](worker/) | Runs the C search engine, boosted-tree training, the historical simulator, and the embedded final evaluator. |
+| Command Center | [Installation and operations](center/README.md) | Publishes the active contract and market archives, tracks workers and stores qualified results. |
+| Worker | [Installation and search lifecycle](worker/README.md) | Runs the C search engine, boosted-tree training, historical simulations, and the embedded final evaluator. |
+| mvHH (Hints Hub) | [Exchange and evaluation evidence](docs/mvhh/README.md) | Relays compatible donor rules and their development observations between workers. |
+| mvXGB | [Model, scoring, and promotion](docs/mvxgb/README.md) | Learns from measured outcomes and ranks new mutations inside each worker. |
 | History export | [`tools/ExportMvGPHistory.mq5`](tools/ExportMvGPHistory.mq5) | Downloads M1 and H1 history through the logged-in MetaTrader 5 terminal. |
 | Input preparation | [`tools/prepare.py`](tools/prepare.py) | Builds binary market archives and pins their SHA-256 digests to an experiment contract. |
 | Installer | [`install/install.sh`](install/install.sh) | Builds the selected role, prepares its file-based configuration, and installs and starts its systemd unit. |
 
 ### Choose your role
 
-[Market data and policy](#1-export-market-history) · [Command center](#3-install-the-command-center) · [Worker host](#4-install-each-worker) · [Existing installation](#activate-a-new-experiment)
+[Market data and policy](#1-export-market-history) · [Command Center guide](center/README.md) · [Worker guide](worker/README.md) · [Hints Hub guide](docs/mvhh/README.md)
 
 <details>
 <summary><strong>Research operator</strong> · export history and define the evaluation</summary>
@@ -442,6 +449,10 @@ The `results` view exports the first published record for each distinct strategy
 - For a selector study, record the opportunity, both choices, whether the executable matches, and both adjudicated outcomes. For a whole-search study, record the independent run and stopping budget.
 - Use the same execution assumptions when comparing rules. Account for simulated costs, selection history, and the final check that each reported endpoint represents.
 - For performance after selection, freeze the candidate roster and the evaluation procedure before using subsequent market data. Report outcomes for that subsequent period alongside how candidates were selected. [Prospective comparison protocol](protocol.md)
+
+## Roadmap
+
+**mvOrchestrate** is a planned AI layer for coordinating strategies discovered by mvGP. It will explore when to activate, keep running, or pause strategies drawn from the evaluated pool. [mvOrchestrate roadmap](docs/mvorchestrate/README.md)
 
 ## Research paper
 
