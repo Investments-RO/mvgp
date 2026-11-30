@@ -1,10 +1,14 @@
 # mvGP 1.2c
 
-**Model-guided genetic programming for trading-rule research**
+**Find more trading rules worth evaluating with a search that learns from its own simulations.**
 
-[Installation](#install-mvgp) · [Hints Hub](#mvhh-hints-hub) · [Market history](#1-export-market-history) · [Experiment policy](#2-prepare-an-experiment) · [Operations](#operate-an-installation) · [Research paper](#research-paper)
+[**Install mvGP**](#install-mvgp) · [**Explore Hints Hub**](#mvhh-hints-hub) · [**Read the research**](#comparative-evidence)
 
-mvGP evolves populations of executable trading rules. At an eligible mutation opportunity, a gradient-boosted tree model scores edits to the current rule. The same search engine simulates the selected rules on historical data, measures their outcomes, and uses those observations to update the model. Each installation includes a command center and one or more worker processes. Operators supply their own market history and evaluation policy.
+mvGP combines genetic programming with gradient-boosted trees. Every worker learns from historical simulations and uses what it measures to rank the next edits to an executable rule. In paired experiments, learned selection produced more candidates that cleared the development checks at the same proposal budget. [Comparative evidence](#comparative-evidence)
+
+Run one worker or spread the search across several machines. Through the Hints Hub, each worker can build on rules explored by its peers or reuse a verified measurement. You define the market history and evaluation policy once at the command center. Workers follow the active experiment over authenticated TCP and preserve their own search state. Configuration uses files and command arguments.
+
+[Search and simulation](#how-it-works) · [Deployment roles](#choose-your-role) · [Experiment policy](#2-prepare-an-experiment) · [Activate new inputs](#activate-a-new-experiment) · [Operations](#operate-an-installation) · [Paper and citation](#research-paper)
 
 ## How it works
 
@@ -19,37 +23,100 @@ flowchart LR
     F -->|Approved results| A[Command center archive]
     D -->|Selection feedback| P
     F -->|Contractual feedback| P
+    classDef search fill:#eaf2ff,stroke:#3d6497,color:#183650
+    classDef evidence fill:#e4f5ed,stroke:#2e765d,color:#173f32
+    classDef decision fill:#fff2d9,stroke:#a1671b,color:#503505
+    class P,M,D,F search
+    class L,A evidence
+    class G decision
 ```
 
-1. **Variation.** A native genetic program mutates rule structure and parameters across broad, medium, and fine scales. It deduplicates equivalent candidates within the search and reuses applicable evaluations.
-2. **Model-guided selection.** The worker learns criterion-level outcomes and numerical margins. The unscored policy remains available to the search for paired comparisons. Which criteria guide a given run depends on its contract.
-3. **Development evaluation.** The simulator evaluates trading rules with the development bars, execution assumptions, and limits declared by the operator. H1 signal inputs become available on bar close. Execution uses M1 bars.
-4. **Final evaluation.** The compiled-in evaluator uses the bound policy, development windows, and final historical interval. Configured checks include yearly targets, walk-forward checks, execution stress, and Monte Carlo drawdown. The final period contributes declared feedback to the adaptive search. Use a separate untouched period for a confirmatory evaluation. [Research protocol](protocol.md)
+### Search and model feedback
+
+The genetic program works with trading rules that specify entries, exits, direction, and risk settings. Variation changes rule structure or parameters, from broad edits to fine adjustments. A proposal is one potential edit presented to the selector. A candidate is the executable rule that results from applying an edit. Independent search paths can produce the same executable and risk configuration. The worker checks candidate identity and can reuse an applicable evaluation, so proposal counts and exact simulation counts measure different work.
+
+The selector predicts criterion-level outcomes and margins. A margin expresses distance from a specific threshold, for example the amount by which net profit clears a minimum or drawdown stays below a maximum. The model trains on observations from historical replay. The learning code distinguishes a measured failure from a criterion the simulator never reached. It calibrates pass probabilities and checks numerical margins against reference predictions before using them for guidance. [Learning and promotion](worker/native/mvgp-learning.c) · [Criterion models and calibration](worker/native/mvgp-prediction.c)
+
+Where the search compares a challenger with an unscored selector, both are offered the same mutation menu. If their picks coincide, one exact result can be credited to both. The evaluator remains responsible for the actual gate decisions. A score supplies a ranking of proposed mutations and can affect what the evolving population explores next. This is why choice-level gains and independent run-level gains need separate measurements. [Search engine](worker/native/mgen2.c) · [Research protocol](protocol.md)
+
+| Item | What it identifies |
+| --- | --- |
+| Candidate identity | The executable rule and risk parameters used to distinguish strategies. |
+| Evaluation context | The applicable policy, validation executor, and specific M1 and H1 archives. An evaluation result belongs to this context. |
+| Experiment generation | One centrally activated run scope, identified by a generation and the manifest digest. It bounds the state the workers resume. |
+| Evaluation attempt | A submission of a particular strategy for evaluation. Retried submissions can refer to the same attempt. |
+
+### What the simulator measures
+
+Development simulation runs on the development split defined in the contract. It applies the configured account settings, risk, trade schedule and price precision while measuring criteria such as yearly net profit, trade count and drawdown. The strategy consumes H1 signals at bar close, while execution uses M1 bars. Hourly open timestamps identify interval boundaries and are distinct from the time at which the completed bar becomes available to a strategy.
+
+The embedded final evaluator applies the final evaluation policy inside the worker. Fresh final evaluation is needed when an eligible candidate has no matching usable verdict in its evaluation context. Final evaluation may run contractual historical checks over several scopes.
+
+| Scope | What it measures |
+| --- | --- |
+| Development history | Candidate performance on the bars used to develop the search. The contract can require per-year profitability and activity. |
+| Final historical interval | Candidate net profit, activity and risk on the contract's final period, subject to the selected rules. |
+| Walk-forward windows | Chronologically defined development windows, with distinct training and out-of-sample boundaries inside development. Configured checks can include positive-window counts and aggregate drawdown. |
+| Execution stress | Re-evaluation under configured spread and slippage changes, with associated profit and risk limits. |
+| Monte Carlo | Drawdown under randomized trade sequences or circular block resampling, when those checks are enabled. These checks act on simulated outcomes and estimate sensitivity to trade sequence. |
+
+Criteria can be enabled as blocking gates, observed for evidence, or disabled. A gate can terminate an evaluation before later checks run. For a particular attempt, a missing later outcome means the check has no recorded result. Record the number of attempts that reached each check when interpreting diagnostic frequencies. [Development and final evaluation](worker/native/mgen2-evaluate.c) · [Rule modes](#configure-validation-rules)
+
+### Execution assumptions
+
+The market archives contain bid OHLC and tick counts. The simulator applies the specified spread and commissions and reconstructs execution from the available bars. The contract controls which UTC hours permit trading, Friday closing behavior, deposit, leverage, and position risk. Fixed-lot rules without stops and risk-at-entry rules with stops have distinct sizing semantics. A strategy report is meaningful alongside those settings because the same executable can produce a different path under different prices, fills, costs, or size constraints. [Simulator](worker/native/engine.c) · [Execution implementation](worker/native/executor.c)
+
+The final historical interval can return declared net-profit feedback to the adaptive search. That makes the interval part of strategy selection even though its bars are reserved from the generator's development inputs. To estimate performance after selection, freeze the candidate-selection procedure and evaluate the chosen strategies on a separate market interval that has had no influence on the search. [Research protocol](protocol.md)
 
 ## mvHH (Hints Hub)
 
-The **HH** in **mvHH** stands for **Hints Hub**. A worker offers a representative trading rule from a family it has explored and shares the rule's measured development evidence. The hub relays that offer to compatible workers. The receiving worker decides whether to reuse the exact observation, mutate the donor rule and simulate the child, or continue its local search.
+The **HH** in **mvHH** stands for **Hints Hub**. A worker can offer a representative trading rule from a family of candidates it has explored. The offer describes the rule and its measured development evidence. The center relays offers within the applicable experiment scope. The recipient reconstructs the donor in its own rule grammar and checks that its executable identity matches the offer. It only considers a donor from a family with sufficient local evaluations, classed by the strategy structure and trade direction.
 
 ```mermaid
 flowchart TD
-    D["Donor worker selects an eligible rule from a local family"] --> H["mvHH Hints Hub relays the rule and development evidence"]
-    H --> R{"Is the offer compatible?"}
+    D["Donor worker offers a rule and development evidence"] --> H["mvHH Hints Hub relays it within the experiment scope"]
+    H --> R{"Donor verified and family explored?"}
     R -->|No| L["Continue local search"]
-    R -->|Yes| E{"Same executable and evaluation context with complete evidence?"}
-    E -->|Yes| C["Reuse the verified development observation"]
-    E -->|No| M{"Does the donor meet the receiver's variation criteria?"}
-    M -->|Yes| V["Mutate the donor and simulate the new rule"]
-    M -->|No| L
+    R -->|Yes| E{"Which transfer is eligible?"}
+    E -->|Exact reuse| C["Credit the verified development observation"]
+    E -->|Donor variation| V["Mutate the donor and replay the child locally"]
+    E -->|Neither| L
     C --> S["Apply local selection criteria"]
     V --> S
-    S -->|If eligible| F["Send the rule to final evaluation"]
+    S -->|If eligible| F["Run the embedded final evaluation"]
+    classDef search fill:#eaf2ff,stroke:#3d6497,color:#183650
+    classDef evidence fill:#e4f5ed,stroke:#2e765d,color:#173f32
+    classDef decision fill:#fff2d9,stroke:#a1671b,color:#503505
+    class D,L,V,S,F search
+    class H,C evidence
+    class R,E decision
 ```
 
-The evidence can include net profit, trade counts, and drawdown from development. Exact reuse requires the same executable, risk settings, evaluation context, and coverage. A newly mutated rule earns its own outcome through simulation. The worker retains the final evaluation gates for any rule that advances.
+### Reuse and variation
+
+**Exact reuse** is available when the donor and recipient identify the same executable under the same risk settings and evaluation context. The worker also requires a complete development observation, match to the applicable window, and a recorded trade-ledger digest. If the recipient already has an applicable local observation, the offer can instead supply material for variation. Evidence can include net profit, trade counts, and drawdown over the relevant development coverage.
+
+**Donor variation** reconstructs the rule and proposes an edit in an eligible search slot. The resulting child has its own executable identity and is evaluated in the receiving worker's simulator. Donor measurements remain measurements of the donor. When a transfer comparison completes, the peer-derived candidate and its local alternative each receive a development outcome. A rule that advances remains subject to the final evaluator and the same policy as local rules. [Worker hint construction and evidence checks](worker/native/mgen2.c)
+
+Available offers, accepted transfer opportunities, and completed comparisons describe successive parts of the exchange. A worker can have no usable offer, an incompatible donor, or no available slot and continue to evaluate locally. Joining the hub enables exchange during normal search. It does not require importing another worker's population, model, or service state. [Hints client](worker/native/mgen-hints.c) · [Relay](center/mgen-hints-core.c)
+
+When the command center activates a new experiment, its relay membership resets with the service transition. Workers rejoin under the new scope after switching their local snapshot. Generation and evaluation fingerprints bound the evidence usable in the new experiment. Stored outcomes from the previous context remain useful as research records for that context.
 
 ## Comparative evidence
 
-The working paper gave the tree-guided selector and an unscored genetic-programming baseline the same mutation choices. The guided selector passed the development checks more often in both observation intervals. A separate cohort also recorded more fresh admissions to the final evaluator under guidance. These outcomes measure how many useful candidates the search finds per proposal opportunity. [Working paper and research protocol](#research-paper)
+The working paper gave the tree-guided selector and unscored genetic-programming baseline the same mutation menus, with one choice per selector per opportunity. The guided selector passed the development checks more often in both observation intervals. A separate cohort also recorded more fresh admissions to the final evaluator under guidance. [Working paper and research protocol](#research-paper)
+
+| Research question | Unit and endpoint |
+| --- | --- |
+| Does guidance select more candidates that pass the local checks? | Paired mutation opportunities in completed rounds, counting credited local development passes. |
+| Do local passes create new final-evaluation work? | Separate paired cohort that records both local passage and fresh evaluator admissions. A local pass can already have an applicable result. |
+| Which rules first entered downstream paper trading? | Distinct strategy identities at first admission, grouped by recorded origin. Admission totals depend on how many opportunities went to each origin. |
+| How did admitted strategies perform in historical replay? | Independent simulated accounts for a selected cohort, using the same historical market path and the specified execution costs. |
+| What changes when a worker accepts a peer hint? | Completed transfer comparisons between the receiver's local candidate and the peer-guided alternative. |
+
+Equal proposal opportunities make the paired comparison informative about candidate selection at a common choice count. That design leaves wall-clock time, search-run success, and subsequent market returns as separate questions. A run-level experiment can match its initial population, seed blocks, data, rules and stopping budget. Report both the number of candidate choices and the number of exact evaluations, especially when two approaches share observations at different rates. [Prospective protocol](protocol.md)
+
+The learned selector uses an XGBoost-style histogram tree booster within genetic programming. Its paired comparison is with unscored selection within the same search. External LSTM models, standalone XGBoost predictors, AlphaGen and AlphaQCM would need a shared task and a common evaluation protocol for a numerical comparison with mvGP. The AlphaGen and AlphaQCM papers study cross-sectional stock signals and use correlations with forward returns. In mvGP the reported development outcomes describe executable rule evaluations, and historical profit is measured in simulated account currency. [XGBoost paper](https://doi.org/10.1145/2939672.2939785) · [AlphaGen paper](https://arxiv.org/abs/2306.12964) · [AlphaQCM paper](https://proceedings.mlr.press/v267/zhu25ag.html)
 
 ## Deployment topology
 
@@ -66,6 +133,12 @@ flowchart LR
     W2 <-->|Peer hints| H
     C --> S[(SQLite archive)]
     C --- H
+    classDef worker fill:#eaf2ff,stroke:#3d6497,color:#183650
+    classDef center fill:#e4f5ed,stroke:#2e765d,color:#173f32
+    classDef input fill:#fff2d9,stroke:#a1671b,color:#503505
+    class W1,W2 worker
+    class C,H,S center
+    class MT,R,I input
 ```
 
 | Component | Source | Responsibility |
@@ -76,11 +149,46 @@ flowchart LR
 | Input preparation | [`tools/prepare.py`](tools/prepare.py) | Builds binary market archives and pins their SHA-256 digests to an experiment contract. |
 | Installer | [`install/install.sh`](install/install.sh) | Builds the selected role, prepares its file-based configuration, and installs and starts its systemd unit. |
 
+### Choose your role
+
+[Market data and policy](#1-export-market-history) · [Command center](#3-install-the-command-center) · [Worker host](#4-install-each-worker) · [Existing installation](#activate-a-new-experiment)
+
+<details>
+<summary><strong>Research operator</strong> · export history and define the evaluation</summary>
+
+Use the same source for M1 execution bars and H1 signal bars. Decide the development and final interval boundaries before preparing the contract, then define the account, risk domain, session hours, costs, and acceptance criteria. The preparation command writes a complete input directory. The command-center operator needs that directory to start or update the experiment. [Market history](#1-export-market-history) · [Experiment policy](#2-prepare-an-experiment)
+
+</details>
+
+<details>
+<summary><strong>Command center</strong> · manage the active experiment and collect results</summary>
+
+Install the center on a reachable private IPv4 address, configure the worker identities and their individual tokens, and keep the SQLite state backed up. An experiment update takes one prepared input directory. The center makes the new experiment available on the installed address and workers discover it at their next poll. [Center installation](#3-install-the-command-center) · [Activate an experiment](#activate-a-new-experiment)
+
+</details>
+
+<details>
+<summary><strong>Worker host</strong> · run the search and join the Hints Hub</summary>
+
+Install the worker with its registered ID, token file, and the center's private IPv4 address. The systemd service establishes the active contract before starting the search. Routine data and policy changes come from the center. Configure CPU usage and the optional CUDA module when installing worker software. [Worker installation](#4-install-each-worker)
+
+</details>
+
+The command center handles coordination and archives. The compute-intensive work happens on worker hosts. Each worker can be sized independently. You can put both roles on the same machine and keep their services, files, and identities distinct. Workers exchange hints through the center.
+
 ## Install mvGP
 
-Build natively on each 64-bit Linux host with systemd. The commands below use Debian or Ubuntu package names. The command center can share a host with a worker. The installer sets up one worker service per host, with a dedicated service account and persistent state directory for each role.
+Build natively on each 64-bit Linux host with systemd. The commands below use Debian or Ubuntu package names. Use Python 3.11 or later on the machine that prepares input bundles. The installer sets up one worker service per host, with a dedicated service account and persistent state directory for each role. MetaTrader 5 runs on the machine used to obtain broker history. The Linux roles use the prepared data files.
 
-Allow TCP `8667` for signed worker RPC and TCP `8666` for peer hints from worker hosts to the command center. Use trusted private IPv4 addresses or a VPN for both ports. The protocol authenticates worker messages using per-worker keys. Place the network transport inside your trusted network because the payloads travel as plaintext.
+| Network requirement | Purpose |
+| --- | --- |
+| Worker to center on TCP `8667` | Authenticated RPC for contracts, market downloads, worker status, counters, and results. |
+| Worker to center on TCP `8666` | Authenticated Hints Hub sessions. Workers send offers and receive peer evidence through this listener. |
+| Synchronized system clocks | RPC authentication includes a timestamp. Synchronize the center and workers using the host's normal time service. |
+| Trusted private IPv4 or VPN | Keep both listeners reachable on a protected network. The authenticated protocol uses direct TCP and carries plaintext payloads. |
+
+> [!IMPORTANT]
+> Register and distribute a separate private token per worker. Install the center on the network path that the worker configuration will use, and open the two listener ports only to the applicable worker hosts.
 
 ### 1. Export market history
 
@@ -97,6 +205,16 @@ The script writes `<prefix>-m1.csv` and `<prefix>-h1.csv` in `MQL5/Files` and pr
 
 Existing exports are also accepted if they have the CSV header `timestamp,open,high,low,close,tick_volume`, ascending unique UTC bar-open timestamps, bid prices, and integer tick volumes. Preserve the original H1 tick counts. Input preparation checks H1 OHLC against M1 for each signal hour and preserves gaps in the observed bars.
 
+#### Prepare consistent M1 and H1 files
+
+- **Use bar-open timestamps in UTC.** The CSV accepts an ISO timestamp with an explicit UTC marker, such as a final `Z`. M1 and H1 openings must align to their minute and hour boundaries. Preserve order after exporting or combining spans. The data-preparation command rejects duplicate or descending timestamps.
+- **Use the broker's historical UTC offset.** For the MT5 script, specify the broker clock minus UTC over the selected span. If the offset changes during the full period, export each constant-offset span with its own filename prefix. Concatenate each timeframe separately in timestamp order. Keep the same symbol and precision across spans.
+- **Preserve observed bars.** Natural gaps such as market closures remain gaps. Use the broker's reported tick count for each H1 bar. The archive builder checks the matching M1 open, high, low, and close for the UTC hour. A trailing hour ending before its last minute has a distinct archive boundary and can be omitted from the H1 binary while retaining its M1 bars.
+- **Use consistent bid prices.** M1 and H1 need the same symbol, source and price convention. Price strings may use trailing decimal zeros up to the precision represented by the archive encoding. Nonzero digits beyond the declared precision are rejected.
+- **Plan for broker and terminal coverage.** The script requests history in the logged-in terminal and checks whether the terminal has synchronized the requested range. If the broker cannot supply the first dates, choose a covered interval and align the policy to it. A high terminal bar limit allows available history to be fetched but cannot extend the broker's coverage.
+
+The source CSV remains your record of the downloaded bar data. Archive hashes pin the exact inputs used for an experiment. For research reproducibility, retain the source files with their provenance, the export time boundaries, and the original broker symbol. Keep any broker-licensed data in storage that matches its redistribution terms. [MT5 export code](tools/ExportMvGPHistory.mq5) · [Native archive format writer](tools/market_archive.py)
+
 ### 2. Prepare an experiment
 
 On the command center host, clone the repository and install the compiler and runtime tools.
@@ -108,26 +226,59 @@ git clone https://github.com/Investments-RO/mvgp.git
 cd mvgp
 ```
 
-Create a local `policy.json` with the following fields. Specify thresholds and costs in the units below. Use JSON numbers and booleans for those field types.
+Create a local `policy.json` with the following fields. Specify thresholds and costs in the units below. Use JSON numbers and booleans for those field types. The checked-in application leaves the instrument, dates and financial thresholds to the operator.
 
 | JSON field | Meaning |
 | --- | --- |
 | `symbol`, `digits` | Instrument identifier and broker price precision, with `digits` between 0 and 6. |
 | `account.currency`, `account.deposit`, `account.leverage` | `USD`, positive starting account value, and integer leverage ratio. |
 | `simulation_risk.start_hour`, `end_hour`, `close_friday`, `friday_close_hour` | UTC execution hours and Friday closing rule. Start is 0–23 and end is 1–24. Use a boolean for `close_friday`. |
-| `simulation_risk.max_lot`, `max_risk_pct`, `commission_per_unit` | Maximum lot size, per-position risk limit in percent, and per-unit commission. Zero uses the evaluator's unset limit for `max_lot` and `max_risk_pct`. |
+| `simulation_risk.max_lot`, `simulation_risk.max_risk_pct`, `simulation_risk.commission_per_unit` | Maximum lot size, per-position risk limit in percent, and per-unit commission. Zero leaves the respective maximum unset for `max_lot` and `max_risk_pct`. |
 | `recent_from` | UTC date for the start of the recent development interval. |
 | `windows` | Array of 1–8 objects with `train_from`, `train_to`, and `oos_to`. The next `train_to` equals the previous `oos_to`. The final `oos_to` equals `rules.holdout_from`. |
 | `rules.holdout_from`, `rules.through` | January 1 of the final period and its last inclusive UTC date in the same calendar year. Dates use `YYYY-MM-DD`. |
 | `rules.periods` | Array of objects with `year` and optional `profit_cents` and `min_trades`. Cover each calendar year in development and the final period once. The engine accepts 1–16 development years. |
-| `rules.execution.fixed_lots_without_stop`, `rules.execution.spread_points` | Fixed trade size in hundredths of a lot as a number of lots, and optional spread in price points. |
+| `rules.execution.fixed_lots_without_stop`, `rules.execution.spread_points` | Fixed position size expressed in lots, with hundredth-lot increments, and optional spread in price points. |
 | `rules.execution.risk_domain.with_stop.min_bp`, `max_bp`, `reference_bp` | Risk as basis points of equity at entry. `min_bp` and `max_bp` are required. Optional `reference_bp` must fall inside those limits. |
 | `rules.commission_per_side`, `rules.max_daily_loss_pct`, `rules.max_drawdown_pct`, `rules.max_spread_points` | Optional commission as a fraction of executed notional per side, loss and drawdown percentages, and spread limit in points. |
 | `rules.walk_forward`, `rules.minimum_positive_windows` | Optional walk-forward object with `windows` and `training_fraction` plus an optional minimum number of positive windows. `training_fraction` is between 0 and 1. |
 | `rules.execution_stress` | Optional `spread_pct`, `slippage_points`, and `minimum_net_profit_cents`. The first two specify the stress applied by the simulator. |
 | `rules.monte_carlo` | Optional `runs`, `drawdown_percentile`, `confidence_pct`, and `block_size` as a positive integer or `sqrt_trades`. A drawdown limit activates the drawdown gate. |
 
-Use an optional `rules.rule_modes` object to assign `enabled`, `observe`, or `disabled` to individual criteria. For example, rule names include `local.annual_profit.<year>`, `local.annual_trades.<year>`, `local.max_drawdown`, `final.holdout.net_profit`, `final.holdout.trades`, `final.holdout.max_drawdown`, `final.walk_forward.positive_windows`, `final.walk_forward.aggregate.max_drawdown`, `final.walk_forward.stress.net_profit`, `final.walk_forward.stress.max_drawdown`, `final.monte_carlo.shuffle_drawdown`, and `final.monte_carlo.block_bootstrap_drawdown`. Supply the associated threshold and settings for every enabled or observed rule. Criteria omitted from an explicit `rule_modes` object are disabled.
+#### Set the historical boundaries
+
+The first UTC date present in the M1 file determines the first development year. Development ends at `rules.holdout_from`, which starts the final interval on January 1. The inclusive `rules.through` must fall in that same final year and inside the market coverage. Provide one `rules.periods` entry per year from the start of development through the final interval. If a year begins with a market closure, use the observed data around the boundary consistently across both archives.
+
+Each walk-forward window sets `train_from`, `train_to`, and `oos_to`. Its training interval ends where its out-of-sample interval begins. From the second window onward, `train_to` equals the previous window's `oos_to`, giving contiguous out-of-sample segments. The final `oos_to` equals `rules.holdout_from`. If you specify `rules.walk_forward.windows`, that count must agree with the declared window array. `recent_from` defines the start of recent development inside the overall development period.
+
+The final interval belongs to the same experiment contract. Its net-profit feedback can reach the adaptive generator according to the declared selection policy. When designing a post-selection evaluation, reserve separate future history before preparing the experiment. This preserves an interval against which you can measure a frozen procedure. [Split and contract construction](tools/prepare.py)
+
+#### Configure validation rules
+
+Use an optional `rules.rule_modes` object to assign `enabled`, `observe`, or `disabled` to individual criteria. Supply the associated threshold and settings for every enabled or observed rule. When the object is present, omitted criteria are disabled.
+
+| Mode | Effect |
+| --- | --- |
+| `enabled` | A measured failure can block the candidate at that check. |
+| `observe` | Records the criterion where the evaluator has coverage and leaves the acceptance decision to blocking rules. An observation can be inconclusive if the relevant replay data or coverage is missing. |
+| `disabled` | Excludes the criterion from the configured rules for decision or observation. |
+
+<details>
+<summary><strong>Rule names by evaluation stage</strong></summary>
+
+| Stage | Rule names |
+| --- | --- |
+| Local development | `local.annual_profit.<year>`, `local.annual_trades.<year>`, `local.max_drawdown` |
+| Final historical interval | `final.holdout.net_profit`, `final.holdout.trades`, `final.holdout.max_drawdown` |
+| Walk-forward | `final.walk_forward.positive_windows`, `final.walk_forward.aggregate.max_drawdown` |
+| Stressed execution | `final.walk_forward.stress.net_profit`, `final.walk_forward.stress.max_drawdown` |
+| Resampled trades | `final.monte_carlo.shuffle_drawdown`, `final.monte_carlo.block_bootstrap_drawdown` |
+
+</details>
+
+When selecting a threshold, check the units at the field level. Annual net-profit targets and stressed minimum net profit are integer cents. Drawdown and loss limits use percentages. `commission_per_side` is a fraction of executed notional, so each fill is charged on its own price and size. Spread and slippage use price points. A position's `min_bp`, `max_bp` and optional `reference_bp` specify basis points of equity at entry. Leverage constrains margin in the simulated account and is integral. These settings describe different quantities even when they share a numerical magnitude.
+
+When comparing two experiments, keep copies of their policies and verify that any difference in pass rate is interpreted with the applicable rule set. Changing a threshold can change which candidates advance, which labels are observed, and how the model steers later generations.
 
 The H1 signal schedule, M1 execution schedule, and native evaluator protocol are set by input preparation. Use bid OHLC and align window dates with periods that have enough market data for the strategy evaluator. Leave `rules.execution.require_mt5_parity` unset or `false` for the embedded evaluator.
 
@@ -135,11 +286,24 @@ The H1 signal schedule, M1 execution schedule, and native evaluator protocol are
 python3 tools/prepare.py /path/to/policy.json /path/to/minutes.csv /path/to/hours.csv ./inputs
 ```
 
-The output contains `contract.json` and two files named by their SHA-256 digest. An input directory represents one experiment generation. Keep it to reinstall that generation with the same archives and policy. Preparing a new input directory creates a new generation and dataset identifier.
+Use a new destination directory for each preparation. Its parent directory must already exist. The output contains `contract.json` and two files named by their SHA-256 digest. Keep these files together. The generated contract references both digests by value and binds the executor, instrument, risk settings, time boundaries, and policy. The CSV and the operator's input JSON stay outside the service release files.
+
+| Contract value | What it pins |
+| --- | --- |
+| `contract.generation` | The experiment generation assigned when the bundle was prepared. |
+| `contract.experiment_manifest.manifest_digest` | The full experiment manifest, including the data, rules, split and selection policy. |
+| `contract.experiment_manifest.evaluation_context_id` | The validation executor, policy and archive digests associated with reusable evidence. |
+| `source.file_sha256` and `source.payload_sha256` | The complete M1 archive and its binary rows, respectively. |
+| `contract.final_validation.hourly_sha256` | The complete H1 archive supplying the worker's signal bars. |
+
+Preparing a new input directory creates a new generation and dataset identifier. A bundle prepared again from the same CSV files can have different complete archive hashes because the dataset identifier is part of each archive header. If you need to resume the same experiment, keep and reuse its original prepared input directory. The prepare tool checks timestamp alignment, precision, policy dates and matching H1 OHLC before publishing the directory. The center and workers check the resulting contract and archive inputs through their own loaders. [Bundle preparation](tools/prepare.py)
+
+> [!TIP]
+> Record the project's Git revision alongside the policy JSON, source CSV files and prepared bundle. That gives you both the evaluation inputs and the application revision that processed them when comparing outputs later.
 
 ### 3. Install the command center
 
-Create an independent token for each worker ID you plan to use. The supported IDs are `1` through `4`. Keep the files outside the Git checkout and deliver each worker only its own token over a secure channel.
+Create an independent token for each worker ID you plan to use. The supported IDs are `1` through `4`. Each token file contains one 64-character lowercase hexadecimal value. Keep the files outside the Git checkout and deliver each worker only its own token over a secure channel. The worker ID is part of its authentication identity and must correspond to the token registered on the center.
 
 ```sh
 install -d -m 0700 "$HOME/mvgp-keys"
@@ -147,7 +311,9 @@ install -d -m 0700 "$HOME/mvgp-keys"
 sudo bash install/install.sh center ./inputs 'CENTER_LISTEN_IPV4' 1 "$HOME/mvgp-keys/worker-1.token"
 ```
 
-Replace `CENTER_LISTEN_IPV4` with an address on the command center that workers can reach. Add further ID and token-path pairs to register more workers. The service configures the RPC and peer-hint listeners on the same address and persists its records under `/var/lib/mvgp-center`.
+Replace `CENTER_LISTEN_IPV4` with an address on the command center that workers can reach. Add further ID and token-path pairs to the same command to register more workers. Each ID and each token value must be distinct. The first installation requires the listen address and at least one ID/token pair. Subsequent experiment activations reuse the installed listener configuration and registration. [Activate a new experiment](#activate-a-new-experiment)
+
+The installer prepares a release containing the center binary, copied contract, archives and role configuration. It sets up the dedicated `mvgp-center` system account and enables its systemd service. The listeners share the configured IPv4 address. SQLite records live in persistent storage under `/var/lib/mvgp-center`, outside the active release. The running center serves the active contract and only the market files referenced by that contract. [Command center installation](install/install.sh) · [Config and active market resolution](center/center-config.c)
 
 ### 4. Install each worker
 
@@ -161,12 +327,75 @@ cd mvgp
 sudo bash install/install.sh worker 'CENTER_IPV4' 1 /path/to/worker-1.token
 ```
 
-Replace `CENTER_IPV4` with the command center's reachable address. The installer builds the native worker, downloads the contract and both archives via authenticated RPC, and starts `mvgp-worker.service`. The worker keeps its model, caches, and outbox in a generation-specific directory under `/var/lib/mvgp-worker`. Add a percentage from `1` through `100` after the token path to limit compute usage. Append `--cuda` on hosts with a compatible NVIDIA GPU, driver, and CUDA toolkit containing `nvcc`, `cuda.h`, and `nvml.h`. The embedded evaluator continues to apply the same contract.
+Replace `CENTER_IPV4` with the command center's reachable address. The installer builds the worker and fetch utility, installs the worker supervisor, and starts `mvgp-worker.service`. The service fetches the active contract and archives before starting the first search. It keeps configuration and credentials in the installed release, verified market archives in its shared local archive cache, and each experiment's search artifacts in its own run directory. [Worker supervisor](install/run-worker.sh)
+
+<details>
+<summary><strong>Worker compute settings</strong> · CPU quota and CUDA module</summary>
+
+Add a percentage from `1` through `100` after the token path to limit worker compute usage. The installer sets a systemd CPU quota relative to all online logical processors. The value of `100` leaves the service at full capacity. Quotas apply to the worker service as a whole, including its native search and simulation threads.
+
+Append `--cuda` to the same worker install command on a host with a compatible NVIDIA GPU, installed driver, and CUDA toolkit containing `nvcc`, `cuda.h`, and `nvml.h`. This builds a loadable accelerator module for that machine. The worker builds natively on each host and applies its configured compute limit to supported GPU work as well. The embedded evaluator still uses the active contract. [Worker build](worker/Makefile) · [GPU interface](worker/native/mvgp-gpu.c)
+
+</details>
+
+The setup is complete when the service has fetched the contract and archives and started the native worker. The systemd service can already be active while the supervisor waits for the center. Check the worker journal for the message that it is starting the native process for the active experiment, then inspect the center's worker status. [Operations](#operate-an-installation)
+
+## Activate a new experiment
+
+Prepare the new market files and policy on the operator machine, then place the resulting input directory on the command center host. From the application checkout on that host, run the installer with the center role and the prepared directory.
+
+```sh
+sudo bash install/install.sh center /path/to/new-inputs
+```
+
+This stages the new center release and activates its contract. The installer reads the IPv4 address, listener ports and registered worker tokens from the current configuration. It uses the existing persistent SQLite directory. Worker software and the worker configurations stay in place when the change is limited to market data or policy. Use an absolute path if you are invoking the installer from a different working directory. [Center installation](install/install.sh)
+
+```mermaid
+sequenceDiagram
+    participant O as Operator
+    participant C as Command center
+    participant W as Worker supervisor
+    participant N as Native search
+    O->>C: Install the prepared input directory
+    C->>C: Stage the new contract and restart its listeners
+    W->>C: Poll for the signed active contract
+    C-->>W: Generation, manifest and market digests
+    W->>W: Verify any matching archive in the local cache
+    opt Archive is missing or its SHA-256 differs
+        W->>C: Request the required archive by digest
+        C-->>W: Authenticated archive response
+        W->>W: Verify SHA-256 and publish it to the local cache
+    end
+    W->>C: Confirm the same contract is still active
+    C-->>W: Signed confirmation of the active contract
+    W->>N: Request a graceful stop of the old search
+    W->>N: Start the search with its new contract and run state
+    N->>C: Start reporting and rejoin the Hints Hub
+```
+
+### How workers follow the center
+
+1. **Open authenticated RPC.** On service startup and during search, the supervisor requests the active contract from the installed center address. It verifies the response under the worker's own key. Normal checks are separated by about 30 seconds. Large archive downloads can extend the time until the next check.
+2. **Identify the experiment.** The supervisor reads its generation, manifest digest and both archive digests. When that generation and manifest are already running, search continues in the same run directory.
+3. **Stage the market inputs.** An existing local archive may be reused when its complete file still matches the expected SHA-256. The supervisor fetches missing or mismatched archives by digest. A downloaded archive must pass integrity verification before it enters the local cache.
+4. **Confirm before switching.** The supervisor asks the center for the active contract again after preparing the archives. If the center has changed experiments during the transfer, it retries on a subsequent poll. The next search only starts after the same generation, manifest and archive pair are confirmed.
+5. **Switch the local process.** The supervisor signals the old search, waits for it to exit, and starts the native worker with the verified archives and the new run directory. The new process loads and verifies the contract and market data, resumes that specific experiment's local state if present, and reconnects to the center and Hints Hub.
+
+Workers follow the same published contract independently. Their switch times depend on polling, archive downloads, and how long the old worker takes to stop. Check the generation reported by each registered worker before comparing its counters with other machines. A new center generation only accepts submissions for its active scope, so capture the final research exports you need from the current generation before switching. [Worker supervisor](install/run-worker.sh) · [Center event handling](center/center-store.c)
+
+> [!NOTE]
+> A running search can continue locally while the center is temporarily unreachable or while the new inputs are being prepared. On a cold start, the supervisor waits for the center to confirm an active experiment even if previous market archives and contracts are still on disk.
+
+### Upgrade the application code
+
+Use the installer on both roles when upgrading their application revision. Existing installations from before automatic experiment updates need a one-time software upgrade of both center and worker. On the center, install the desired prepared directory using the existing center configuration. On each worker, rerun its worker install command from the new revision with the same registered identity and desired compute settings. Later market and policy changes use the single command on the center. Keep the worker and center on compatible revisions before collecting results across the fleet.
 
 ## Operate an installation
 
 | Action | Command |
 | --- | --- |
+| Read service state on the center | `sudo systemctl status mvgp-center.service` |
+| Read service state on a worker | `sudo systemctl status mvgp-worker.service` |
 | Read command center logs | `sudo journalctl -u mvgp-center.service -f` |
 | Read worker logs | `sudo journalctl -u mvgp-worker.service -f` |
 | Inspect worker activity | `sudo -u mvgp-center /opt/mvgp/center/current/mvgp-center status /opt/mvgp/center/current/config.json` |
@@ -174,9 +403,45 @@ Replace `CENTER_IPV4` with the command center's reachable address. The installer
 | Export archived results | `sudo -u mvgp-center /opt/mvgp/center/current/mvgp-center results /opt/mvgp/center/current/config.json` |
 | Stop one role | `sudo systemctl stop mvgp-center.service` or `sudo systemctl stop mvgp-worker.service` |
 
-The active release, JSON role configuration, and private token files are stored under `/opt/mvgp/<role>/current`. Keep the center's SQLite archive and worker state directories with your operational backups. Rerun the installer with the same inputs and updated sources to upgrade. For a new experiment generation, stop workers, install the new inputs on the center, then reinstall workers to fetch the new contract and archives.
+### Installed files and state
 
-The archive contains historically evaluated rules for the operator's research workflow. Profit, drawdown, and admission thresholds describe the configured simulation. A separately scoped, untouched period is needed to assess performance after selection.
+| Location | Contents |
+| --- | --- |
+| `/opt/mvgp/center/current/` | Active center binary, contract, market files, JSON role configuration and private worker-token copies. |
+| `/opt/mvgp/worker/current/` | Worker and fetch binaries, supervisor, worker configuration, token and compute settings. |
+| `/var/lib/mvgp-center/center.sqlite3` | Persistent center database for worker reports, counters and archived strategies. |
+| `/var/lib/mvgp-worker/market/<sha256>.bin` | Worker copies of verified archives. Files are keyed by complete archive SHA-256. |
+| `/var/lib/mvgp-worker/<generation>-<manifest>/` | The selected contract and that experiment's worker-side search state, caches and outbox. |
+
+The center's records are separate from the files that serve the current experiment. Preserve the SQLite database in a consistent backup along with the experiment's original bundle and, when needed, worker checkpoints. SQLite uses write-ahead logging. Use a consistent SQLite backup or back up the state with the center stopped so database and journal contents agree. Keep private token files in restricted storage and save the operator's contract inputs with the experiment evidence.
+
+### Read status, counters and results
+
+The center CLI prints one JSON object per line for the requested view, using the center's role configuration to select the experiment. A `status` object is a report sent by a worker and represents the worker's last received status in that view. Use the logs to distinguish a worker that has started the new native search from a supervisor still waiting for the center or the archives.
+
+The `counters` view contains collected rule counters keyed by worker and rule. Read them with the experiment policy and interval. The worker reports different stages, including local development and final evaluation. A proposal, a local pass, a fresh evaluator admission and a central publication are different events. Use the corresponding eligible/observed population when interpreting stage yields.
+
+The `results` view exports the first published record for each distinct strategy in that generation. Preserve the generation, application revision and contract alongside exported records, so executable identities, results and costs can be compared on their original terms. [Center archive and CLI queries](center/center-store.c)
+
+### Troubleshoot deployment and input issues
+
+| Observation | What to inspect |
+| --- | --- |
+| Worker starts but waits for an active contract | Check center service status, the installed IPv4 address, access to TCP `8667`, clock synchronization, and the matching ID/token registration. |
+| Contract fetch succeeds and the worker keeps preparing archives | Check the worker journal, available space and the center's active input files. Archive download and validation can take longer than a poll interval. |
+| Workers report different generations during an update | Check that the center installation activated the intended inputs. Then allow each worker to finish fetching and verifying the required archives and to shut down the previous native process. |
+| Search runs but no peer offers are used | Check access to TCP `8666` and the center and worker logs. Offers also depend on eligible donor families, available receiver slots and evidence compatibility. |
+| CSV preparation rejects a signal hour | Compare the H1 bar's opening time and OHLC with M1 for the same UTC hour. Check feed, symbol, UTC offset for that date, price precision and ordering across exported spans. |
+| Preparation rejects policy dates | Compare the first and last M1 dates with `recent_from`, `rules.holdout_from`, `rules.through`, and the ordered development windows. |
+| Final result counts are sparse | Inspect which configured gates candidates reach, how many observations are available, and whether repeated candidates are served from cache. A local pass does not guarantee fresh evaluation or final approval. |
+
+### Record a reproducible experiment
+
+- Save the original M1 and H1 inputs with the broker symbol and export boundaries, plus the normalized operator policy and prepared directory.
+- Record the application revision and evaluation manifest. Save outputs by generation, worker and reporting interval when comparing search activity.
+- For a selector study, record the opportunity, both choices, whether the executable matches, and both adjudicated outcomes. For a whole-search study, record the independent run and stopping budget.
+- Use the same execution assumptions when comparing rules. Account for simulated costs, selection history, and the final check that each reported endpoint represents.
+- For performance after selection, freeze the candidate roster and the evaluation procedure before using subsequent market data. Report outcomes for that subsequent period alongside how candidates were selected. [Prospective comparison protocol](protocol.md)
 
 ## Research paper
 
@@ -189,3 +454,5 @@ The archive contains historically evaluated rules for the operator's research wo
 - [Download the paper (PDF)](https://github.com/Investments-RO/mvgp/releases/download/v2026.11.29/Model-Guided-Variation-in-Genetic-Programming.pdf)
 - [Cite the preprint on Zenodo](https://doi.org/10.5281/zenodo.24658477)
 - [Prospective comparison protocol](protocol.md)
+
+The paper develops the mutation-selection design, criterion-level tree models, paired comparisons, and peer transfer evidence. Use the protocol to design a new study and the application documentation above to configure and operate its search. The released paper remains the reference for its observations and definitions.

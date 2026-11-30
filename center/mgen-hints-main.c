@@ -149,6 +149,7 @@ static json_object *authorize_live(const Server *server, unsigned engine, const 
     if (!scope_text(scope_input, "mvhh-development/1") || !scope_text(scope_input, fields[HH_POLICY]) ||
         !scope_text(scope_input, fields[HH_MINUTES]) || !scope_text(scope_input, fields[HH_HOURLY]) ||
         !scope_text(scope_input, semantic) || !scope_value(scope_input, json_object_get(market)) ||
+        !scope_text(scope_input, config->manifest_id) ||
         !scope_text(scope_input, boundary) || !scope_text(scope_input, fields[HH_MODE]) ||
         !scope_text(scope_input, fields[HH_SELECTOR]) ||
         !scope_value(scope_input, json_object_get(generations))) goto done;

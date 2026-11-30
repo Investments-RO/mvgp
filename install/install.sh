@@ -5,6 +5,7 @@ umask 077
 usage() {
     printf '%s\n' \
         'Usage: sudo bash install/install.sh center INPUTS LISTEN_IPV4 ID TOKEN_FILE [ID TOKEN_FILE ...]' \
+        '       sudo bash install/install.sh center INPUTS' \
         '       sudo bash install/install.sh worker CENTER_IPV4 ID TOKEN_FILE [COMPUTE_LIMIT_PCT] [--cuda]' >&2
     exit 2
 }
@@ -18,7 +19,7 @@ die() {
 role=$1
 shift
 case "$role" in
-    center) (( $# >= 4 && $# <= 10 && $# % 2 == 0 )) || usage ;;
+    center) (( $# == 1 || ($# >= 4 && $# <= 10 && $# % 2 == 0) )) || usage ;;
     worker)
         targets=(all)
         if [[ ${!#} == --cuda ]]; then
@@ -68,8 +69,24 @@ digest() {
 
 if [[ $role == center ]]; then
     inputs=$(realpath -e -- "$1")
-    listen=$2
-    shift 2
+    shift
+    if (( $# == 0 )); then
+        config="$prefix/current/config.json"
+        [[ -f $config ]] || die 'Install the command center with its listen address and worker tokens first.'
+        listen=$(jq -er '.listen | strings' "$config")
+        rpc_port=$(jq -er '.rpc_port | numbers' "$config")
+        hints_port=$(jq -er '.hints_port | numbers' "$config")
+        registered=$(jq -er '.workers | keys[]' "$config")
+        for id in $registered; do
+            key=$(jq -er --arg id "$id" '.workers[$id] | strings' "$config")
+            set -- "$@" "$id" "$key"
+        done
+    else
+        listen=$1
+        shift
+        rpc_port=8667
+        hints_port=8666
+    fi
     contract="$inputs/contract.json"
     [[ $(jq -er '.contract.generator' "$contract") == mvgp ]] || die 'Expected an mvGP contract.'
     minutes=$(digest '.source.file_sha256' "$contract")
@@ -96,7 +113,8 @@ if [[ $role == center ]]; then
         shift 2
     done
     jq -n --arg listen "$listen" --arg root "$stage" --arg state "$state" --argjson workers "$workers" \
-        '{listen: $listen, rpc_port: 8667, hints_port: 8666, contract: ($root + "/contract.json"),
+        --argjson rpc_port "$rpc_port" --argjson hints_port "$hints_port" \
+        '{listen: $listen, rpc_port: $rpc_port, hints_port: $hints_port, contract: ($root + "/contract.json"),
           market_dir: ($root + "/market"), state_dir: $state, workers: $workers}' > "$stage/config.json"
     make -C "$source_root/center"
     install -m 0755 "$source_root/center/mvgp-center" "$stage/"
@@ -113,27 +131,11 @@ else
     make -C "$source_root/worker" BUILD_DIR="$stage/build" "${targets[@]}"
     install -d -m 0755 "$stage/bin"
     install -m 0755 "$stage/build/mvgp" "$stage/build/mvgp-fetch" "$stage/bin/"
+    install -m 0755 "$source_root/install/run-worker.sh" "$stage/bin/"
     if [[ ${#targets[@]} == 2 ]]; then
         install -m 0755 "$stage/build/mvgp-cuda.so" "$stage/bin/"
     fi
     rm -rf -- "$stage/build"
-    chgrp "$account" "$stage/config.json" "$stage/worker.token"
-    chmod 0640 "$stage/config.json" "$stage/worker.token"
-    fetch=(runuser -u "$account" -- "$stage/bin/mvgp-fetch" "$stage/config.json")
-    "${fetch[@]}" contract > "$stage/contract.json"
-    generation=$(jq -er '.contract.generation | strings | select(test("^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"))' "$stage/contract.json")
-    manifest=$(digest '.contract.experiment_manifest.manifest_digest' "$stage/contract.json")
-    run_state="$state/$generation-$manifest"
-    install -d -m 0700 -o "$account" -g "$account" "$run_state"
-    ln -s -- "$run_state" "$stage/state"
-    minutes=$(digest '.source.file_sha256' "$stage/contract.json")
-    signal=$(digest '.contract.final_validation.hourly_sha256' "$stage/contract.json")
-    "${fetch[@]}" market "$minutes" > "$stage/minutes.bin"
-    if [[ $signal == "$minutes" ]]; then
-        ln -- "$stage/minutes.bin" "$stage/signal.bin"
-    else
-        "${fetch[@]}" market "$signal" > "$stage/signal.bin"
-    fi
     printf '[Service]\n' > "$stage/compute.conf"
     if (( limit < 100 )); then
         processors=$(getconf _NPROCESSORS_ONLN)
