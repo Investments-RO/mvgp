@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="685" viewBox="0 0 1280 685" role="img" aria-labelledby="title desc">
+  <title id="title">How the mvHH Hints Hub shares evidence</title>
+  <desc id="desc">A donor worker offers a trading rule and its observed development evidence. The Hints Hub relays the offer within the active experiment. A receiving worker reconstructs the executable, checks its identity, and requires sufficient local exploration of the donor family. It can reuse a compatible exact observation, vary the donor and replay the child, or continue local search. Reused observations and replayed candidates go through local selection before any eligible embedded final evaluation.</desc>
+  <defs>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#14213b"/>
+      <stop offset="1" stop-color="#0b1427"/>
+    </linearGradient>
+    <pattern id="mesh" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="#8bb3f0" stroke-opacity=".076"/>
+    </pattern>
+    <clipPath id="surface">
+      <rect width="1280" height="685" rx="28"/>
+    </clipPath>
+    <marker id="blue-tip" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L10 5L0 10Z" fill="#a3bce5"/>
+    </marker>
+    <marker id="teal-tip" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L10 5L0 10Z" fill="#63e6ce"/>
+    </marker>
+    <marker id="violet-tip" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L10 5L0 10Z" fill="#b39aff"/>
+    </marker>
+  </defs>
+
+  <g clip-path="url(#surface)">
+    <rect width="1280" height="685" fill="url(#panel)"/>
+    <path d="M0 127H1280V685H0Z" fill="url(#mesh)"/>
+    <path d="M0 0H354V5H0Z" fill="#63e6ce"/>
+  </g>
+  <rect x=".5" y=".5" width="1279" height="684" rx="27.5" fill="none" stroke="#344968"/>
+  <path d="M52 126H1228" stroke="#344968"/>
+
+  <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M410 227H459" stroke="#a3bce5" marker-end="url(#blue-tip)"/>
+    <path d="M820 227H869" stroke="#a3bce5" marker-end="url(#blue-tip)"/>
+    <path d="M230 368Q230 359 239 359H1050" stroke="#a3bce5"/>
+    <path d="M230 368V387" stroke="#63e6ce" marker-end="url(#teal-tip)"/>
+    <path d="M640 359V387" stroke="#b39aff" marker-end="url(#violet-tip)"/>
+    <path d="M1050 303V387" stroke="#a3bce5" marker-end="url(#blue-tip)"/>
+    <path d="M230 521V545Q230 553 238 553H436" stroke="#63e6ce"/>
+    <path d="M640 521V545Q640 553 632 553H436" stroke="#b39aff"/>
+    <path d="M436 553V578" stroke="#a3bce5" marker-end="url(#blue-tip)"/>
+  </g>
+  <circle cx="436" cy="553" r="5" fill="#a3bce5" stroke="#0b1427" stroke-width="2"/>
+
+  <g font-family="system-ui, 'Segoe UI', Arial, sans-serif">
+    <text x="52" y="64" fill="#f4f8ff" font-size="42" font-weight="700">How the Hints Hub shares evidence</text>
+    <text x="53" y="101" fill="#bdcdea" font-size="22">A worker offers a measured rule. Its peer checks how the evidence applies.</text>
+
+    <rect x="52" y="155" width="356" height="147" rx="17" fill="#102e38" stroke="#318c83" stroke-width="1.5"/>
+    <rect x="462" y="155" width="356" height="147" rx="17" fill="#182943" stroke="#5976a0" stroke-width="1.5"/>
+    <rect x="872" y="155" width="356" height="147" rx="17" fill="#292744" stroke="#8875b7" stroke-width="1.5"/>
+    <g font-size="17" font-weight="680" letter-spacing="1.3">
+      <text x="77" y="185" fill="#79e8d4">DONOR WORKER</text>
+      <text x="487" y="185" fill="#acc8f5">HINTS HUB</text>
+      <text x="897" y="185" fill="#c9b6ff">RECEIVING WORKER</text>
+    </g>
+    <g fill="#f4f8ff" font-size="29" font-weight="700">
+      <text x="76" y="224">Offer a rule</text>
+      <text x="486" y="224">Relay the offer</text>
+      <text x="896" y="224">Verify the donor</text>
+    </g>
+    <g fill="#c7d6ef" font-size="21">
+      <text x="77" y="257">Executable rule and</text>
+      <text x="77" y="283">development evidence</text>
+      <text x="487" y="257">Forward within the</text>
+      <text x="487" y="283">active experiment</text>
+      <text x="897" y="257">Check executable identity</text>
+      <text x="897" y="283">and local family exploration</text>
+    </g>
+
+    <text x="53" y="340" fill="#aebfdf" font-size="17" font-weight="650" letter-spacing="1.2">RECEIVER CHOOSES AN ELIGIBLE PATH</text>
+
+    <rect x="52" y="390" width="356" height="131" rx="17" fill="#102e38" stroke="#47bbab" stroke-width="1.5"/>
+    <rect x="462" y="390" width="356" height="131" rx="17" fill="#292744" stroke="#9881d1" stroke-width="1.5"/>
+    <rect x="872" y="390" width="356" height="131" rx="17" fill="#182943" stroke="#5976a0" stroke-width="1.5"/>
+    <g font-size="17" font-weight="680" letter-spacing="1.3">
+      <text x="77" y="419" fill="#79e8d4">MATCHING OBSERVATION</text>
+      <text x="487" y="419" fill="#c9b6ff">ELIGIBLE DONOR EDIT</text>
+      <text x="897" y="419" fill="#acc8f5">NO ELIGIBLE TRANSFER</text>
+    </g>
+    <g fill="#f4f8ff" font-size="27" font-weight="700">
+      <text x="76" y="455">Reuse exact evidence</text>
+      <text x="486" y="455">Vary the donor</text>
+      <text x="896" y="455">Continue local search</text>
+    </g>
+    <g fill="#c7d6ef" font-size="21">
+      <text x="77" y="489">Credit the verified result</text>
+      <text x="487" y="489">Mutate and replay the child</text>
+      <text x="897" y="489">Evaluate local candidates</text>
+    </g>
+
+    <rect x="52" y="581" width="766" height="72" rx="15" fill="#192d45" stroke="#58779e" stroke-width="1.5"/>
+    <text x="76" y="611" fill="#f4f8ff" font-size="23" font-weight="700">Apply local selection criteria</text>
+    <text x="77" y="638" fill="#c7d6ef" font-size="20">Eligible candidates enter the embedded final evaluation.</text>
+  </g>
+</svg>

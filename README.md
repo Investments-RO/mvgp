@@ -7,17 +7,41 @@
 
 **Generate and backtest rule-based trading strategies with a self-hosted C engine.**
 
-[**Install mvGP**](#install-mvgp) · [**Explore Hints Hub**](docs/mvhh/README.md) · [**Read the research**](#comparative-evidence) · [**See the six-model comparison**](docs/research/model-comparison.md)
+mvGP combines **genetic programming** and **machine learning** for automated trading strategy discovery. It evolves entry, exit, and risk rules, backtests them on historical market data, and uses its native tree booster **mvXGBoost** to rank the next mutations.
 
-mvGP combines **genetic programming** and **machine learning** for automated trading strategy discovery. It evolves entry, exit, and risk rules, backtests the candidates on historical market data, and uses **mvXGBoost**, its native XGBoost-style tree booster, to rank the next mutations. In paired experiments, learned selection produced more candidates that cleared the development checks at the same proposal budget. [mvXGBoost guide](docs/mvxgboost/README.md) · [Comparative evidence](#comparative-evidence)
+| [Compare the models](#offline-model-benchmark) | [Run your first experiment](#install-mvgp) | [See the architecture](#deployment-topology) |
+| --- | --- | --- |
+| See prediction error, CPU cost, and validation on a later cohort. | Export MetaTrader 5 data and install the center and Linux workers. | Follow market data, worker reports, and shared rules through the system. |
 
-Run backtests on one Linux worker or distribute the strategy search across several machines. Through the Hints Hub, each worker builds on rules explored by its peers and can reuse verified measurements. Configure the historical data and risk criteria once at the command center. Workers follow the active experiment over authenticated TCP and preserve their own search state.
+[Search and simulation](#how-it-works) · [Hints Hub](#mvhh-hints-hub) · [Activate new inputs](#activate-a-new-experiment) · [Operations](#operate-an-installation) · [Paper and citation](#research-paper)
 
-The command center, worker, installer, synchronization supervisor, and archive builder are native C programs. Configuration uses files and command arguments. The MetaTrader 5 exporter uses MQL5, and the optional accelerator uses CUDA.
+## Offline model benchmark
 
-[Search and simulation](#how-it-works) · [Deployment roles](#choose-your-role) · [Experiment policy](#2-prepare-an-experiment) · [Activate new inputs](#activate-a-new-experiment) · [Operations](#operate-an-installation) · [Paper and citation](#research-paper)
+The offline pilot compared **mvXGBoost, mvCatBoost, mvTabM, mvMLP, mvLSTM, and mvGNN**. Of **61,260 candidates**, it reserved **7,642 from 6,126 strategy families** for evaluation. Fitting, calibration, and tuning used separate families. The charts cover the **11 local rules** with known outcomes in the held-out split.
+
+### Prediction quality across six models
+
+![Offline benchmark. mvXGBoost led the six models with a 67.76% reduction in Brier error and a 62.86% reduction in mean absolute error relative to constant references.](docs/research/pilot-predictive-quality.png)
+
+**Brier error** measures the quality of a condition's predicted pass probability. Its reference is the pass frequency in the calibration split. **Mean absolute error (MAE)** measures how far the predicted margin is from the observed margin to the threshold. Its reference is the mean margin in the training split. The benchmark gives each measured rule equal weight.
+
+### Predictive quality and CPU cost
+
+![Scatter plot of the six models. The horizontal log scale shows median CPU inference time per candidate. The vertical scale shows Brier error reduction.](docs/research/pilot-quality-vs-cost.png)
+
+Each point uses the median time to score one candidate across all available criteria in the pilot's CPU run. **mvXGBoost** had the lowest median inference time at **15.94 µs per candidate** and the largest reduction in Brier error. Training time and end-to-end simulation are separate measurements.
+
+### Validation on a later cohort
+
+![Paired validation intervals on a later cohort. Choosing the model by rule improved Brier error reduction by 2.79 percentage points and MAE reduction by 3.17 percentage points relative to historical mvXGBoost.](docs/research/pilot-temporal-validation.png)
+
+The frozen per-rule selector improved on historical mvXGBoost across **58,441 candidates from 48,093 families** after excluding overlap with the earlier cohort. The intervals are paired at the strategy-family level. These outcomes measure predictions of historical rule checks. [Offline study methodology](docs/research/model-comparison.md#measure-prediction-quality-offline)
 
 ## Quantitative trading research workflows
+
+Run backtests on one Linux worker or distribute the strategy search across several machines. Set historical data and risk criteria once at the command center. Workers follow the active experiment over authenticated TCP and preserve their own search state. Through **mvHH**, each worker can build on rules that other workers explored and reuse applicable evidence.
+
+The command center, worker, installer, synchronization supervisor, and archive builder are native C programs. Configuration uses files and command arguments. The MetaTrader 5 exporter uses MQL5, and the optional accelerator uses CUDA.
 
 | Research task | What you can do with mvGP |
 | --- | --- |
@@ -39,9 +63,9 @@ flowchart LR
     F -->|Approved results| A[Command center archive]
     D -->|Selection feedback| P
     F -->|Contractual feedback| P
-    classDef search fill:#eaf2ff,stroke:#3d6497,color:#183650
-    classDef evidence fill:#e4f5ed,stroke:#2e765d,color:#173f32
-    classDef decision fill:#fff2d9,stroke:#a1671b,color:#503505
+    classDef search fill:#202d50,stroke:#789cf7,color:#f3f7ff
+    classDef evidence fill:#10383e,stroke:#56debf,color:#e9fffa
+    classDef decision fill:#352853,stroke:#b496ff,color:#fbf5ff
     class P,M,D,F search
     class L,A evidence
     class G decision
@@ -90,25 +114,7 @@ The **HH** in **mvHH** stands for **Hints Hub**. A worker can offer a representa
 
 The dedicated guide follows an offer from the donor through the relay and explains how a receiver chooses whether to reuse evidence, vary the donor, or continue its local search. [Hints Hub guide](docs/mvhh/README.md)
 
-```mermaid
-flowchart TD
-    D["Donor worker offers a rule and development evidence"] --> H["mvHH Hints Hub relays it within the experiment scope"]
-    H --> R{"Donor verified and family explored?"}
-    R -->|No| L["Continue local search"]
-    R -->|Yes| E{"Which transfer is eligible?"}
-    E -->|Exact reuse| C["Credit the verified development observation"]
-    E -->|Donor variation| V["Mutate the donor and replay the child locally"]
-    E -->|Neither| L
-    C --> S["Apply local selection criteria"]
-    V --> S
-    S -->|If eligible| F["Run the embedded final evaluation"]
-    classDef search fill:#eaf2ff,stroke:#3d6497,color:#183650
-    classDef evidence fill:#e4f5ed,stroke:#2e765d,color:#173f32
-    classDef decision fill:#fff2d9,stroke:#a1671b,color:#503505
-    class D,L,V,S,F search
-    class H,C evidence
-    class R,E decision
-```
+[![Hints Hub flow. The center relays an offer within the active experiment. The receiving worker verifies it and chooses exact evidence reuse, donor variation with local replay, or continued local search.](docs/figures/mvgp-hints-hub.svg)](docs/mvhh/README.md)
 
 ### Reuse and variation
 
@@ -136,32 +142,13 @@ Equal proposal opportunities make the paired comparison informative about candid
 
 The learned selector uses an XGBoost-style histogram tree booster within genetic programming. Its paired comparison is with unscored selection within the same search. External LSTM models, standalone XGBoost predictors, AlphaGen and AlphaQCM would need a shared task and a common evaluation protocol for a numerical comparison with mvGP. The AlphaGen and AlphaQCM papers study cross-sectional stock signals and use correlations with forward returns. In mvGP the reported development outcomes describe executable rule evaluations, and historical profit is measured in simulated account currency. [XGBoost paper](https://doi.org/10.1145/2939672.2939785) · [AlphaGen paper](https://arxiv.org/abs/2306.12964) · [AlphaQCM paper](https://proceedings.mlr.press/v267/zhu25ag.html)
 
-A follow-up study compares six native machine learning selectors on the same trading-rule mutation menus. It measures inference time, agreement between model picks, and the first admission of distinct rules to paper trading. [Six-model comparison methodology](docs/research/model-comparison.md)
+A follow-up study compares six native machine learning selectors on the same trading-rule mutation menus. It measures inference time, agreement between model picks, and the first admission of distinct rules to paper trading. The [offline benchmark](#offline-model-benchmark) separately measures prediction error and CPU inference cost. [Six-model comparison methodology](docs/research/model-comparison.md)
 
 [![Open the comparison study. Two selectors rank the same mutation menu, then the worker evaluates their chosen trading rules.](docs/research/model-comparison-flow.svg)](docs/research/model-comparison.md)
 
 ## Deployment topology
 
-```mermaid
-flowchart LR
-    MT[MetaTrader 5] -->|M1 and H1 CSV| I[Input preparation]
-    R[Operator policy JSON] --> I
-    I -->|Pinned contract and archives| C[Command center]
-    C -->|Contract and archives| W1[Worker 1]
-    C -->|Contract and archives| W2[Worker 2]
-    W1 -->|Counters and approved results| C
-    W2 -->|Counters and approved results| C
-    W1 <-->|Peer hints| H[mvHH relay]
-    W2 <-->|Peer hints| H
-    C --> S[(SQLite archive)]
-    C --- H
-    classDef worker fill:#eaf2ff,stroke:#3d6497,color:#183650
-    classDef center fill:#e4f5ed,stroke:#2e765d,color:#173f32
-    classDef input fill:#fff2d9,stroke:#a1671b,color:#503505
-    class W1,W2 worker
-    class C,H,S center
-    class MT,R,I input
-```
+![Deployment topology. MetaTrader 5 history and the operator policy form one active experiment. The center distributes it, collects results from C workers, and relays peer offers through mvHH.](docs/figures/mvgp-deployment.svg)
 
 | Component | Guide or source | Responsibility |
 | --- | --- | --- |
@@ -202,6 +189,10 @@ Install the worker with its registered ID, token file, and the center's private 
 The command center handles coordination and archives. The compute-intensive work happens on worker hosts. Each worker can be sized independently. You can put both roles on the same machine and keep their services, files, and identities distinct. Workers exchange hints through the center.
 
 ## Install mvGP
+
+| [Export history](#1-export-market-history) | [Prepare the experiment](#2-prepare-an-experiment) | [Install the center](#3-install-the-command-center) | [Install each worker](#4-install-each-worker) |
+| --- | --- | --- | --- |
+| Download M1 and H1 bars. | Pin the market archives and evaluation policy. | Activate the contract and register worker identities. | Fetch the active inputs and start the native search. |
 
 Build natively on each 64-bit Linux host with systemd. The commands below use Debian or Ubuntu package names. The installer sets up one worker service per host, with a dedicated service account and persistent state directory for each role. MetaTrader 5 runs on the machine used to obtain broker history. The Linux roles use the prepared data files.
 
@@ -384,21 +375,27 @@ sequenceDiagram
     participant C as Command center
     participant W as Worker supervisor
     participant N as Native search
-    O->>C: Install the prepared input directory
-    C->>C: Stage the new contract and restart its listeners
-    W->>C: Poll for the signed active contract
-    C-->>W: Generation, manifest and market digests
-    W->>W: Verify any matching archive in the local cache
-    opt Archive is missing or its SHA-256 differs
-        W->>C: Request the required archive by digest
-        C-->>W: Authenticated archive response
-        W->>W: Verify SHA-256 and publish it to the local cache
+    rect rgba(63, 184, 163, 0.14)
+        O->>C: Install the prepared input directory
+        C->>C: Stage the new contract and restart its listeners
+        W->>C: Poll for the signed active contract
+        C-->>W: Generation, manifest and market digests
     end
-    W->>C: Confirm the same contract is still active
-    C-->>W: Signed confirmation of the active contract
-    W->>N: Request a graceful stop of the old search
-    W->>N: Start the search with its new contract and run state
-    N->>C: Start reporting and rejoin the Hints Hub
+    rect rgba(121, 106, 222, 0.14)
+        W->>W: Verify any matching archive in the local cache
+        opt Archive is missing or its SHA-256 differs
+            W->>C: Request the required archive by digest
+            C-->>W: Authenticated archive response
+            W->>W: Verify SHA-256 and publish it to the local cache
+        end
+        W->>C: Confirm the same contract is still active
+        C-->>W: Signed confirmation of the active contract
+    end
+    rect rgba(89, 154, 226, 0.14)
+        W->>N: Request a graceful stop of the old search
+        W->>N: Start the search with its new contract and run state
+        N->>C: Start reporting and rejoin the Hints Hub
+    end
 ```
 
 ### How workers follow the center
