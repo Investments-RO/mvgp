@@ -1,2 +1,4 @@
 *.service text eol=lf
 Makefile text eol=lf
+worker/native/*.inc linguist-language=C
+worker/native/lz4.h linguist-language=C
