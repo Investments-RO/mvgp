@@ -12,12 +12,13 @@ The released **mvGP 1.2c** code includes mvXGBoost. The extended roster belongs 
 
 ## The selectors
 
-![Fifteen mvGP research models grouped into six architecture families.](model-family-map.svg)
+![Sixteen mvGP research models grouped into six architecture families.](model-family-map.svg)
 
 | Research model | Approach | Input or prediction mechanism |
 | --- | --- | --- |
 | **mvXGBoost** | Histogram gradient boosting | Learns nonlinear interactions among proposal features with boosted trees. |
 | **mvCatBoost** | Symmetric boosted trees | Encodes categories in training order and models how they interact. |
+| **mvLightGBM** | Leaf-wise histogram gradient boosting | Expands the leaf with the best eligible split gain within the configured depth and leaf limits. |
 | **mvMLP** | Multilayer perceptron | Maps proposal features through a compact feed-forward network. |
 | **mvGNN** | Graph neural network | Passes messages between strategy components. |
 | **mvTabM** | Tabular neural ensemble | Combines predictions from networks with partially shared weights. |
@@ -34,7 +35,7 @@ The released **mvGP 1.2c** code includes mvXGBoost. The extended roster belongs 
 
 The architecture papers describe the original methods that informed the research implementations. [MMoE](https://research.google/pubs/modeling-task-relationships-in-multi-task-learning-with-multi-gate-mixture-of-experts/) · [TabR](https://proceedings.iclr.cc/paper_files/paper/2024/hash/4ef594af0d9a519db8fb292452c461fa-Abstract-Conference.html) · [FT-Transformer](https://arxiv.org/abs/2106.11959) · [NODE](https://arxiv.org/abs/1909.06312) · [DCN V2](https://arxiv.org/abs/2008.13535) · [TabICLv2](https://proceedings.mlr.press/v306/qu26a.html)
 
-The [fifteen-model benchmark](../xgboost-vs-all/README.md) scores the full roster on a single cohort with executable strategy trees. The [eight-model follow-up](earlier-benchmarks.md#eight-model-follow-up) and the [six-model pilot](earlier-benchmarks.md#offline-model-benchmark) report results for their own cohorts.
+The [sixteen-model benchmark](../xgboost-vs-all/README.md) scores the full roster on a common cohort with executable strategy trees. Its separate head-to-head analysis also compares mvLightGBM and mvXGBoost on a later cohort. The [eight-model follow-up](earlier-benchmarks.md#eight-model-follow-up) and the [six-model pilot](earlier-benchmarks.md#offline-model-benchmark) report results for their own cohorts.
 
 ### Strategy encoding and model weights
 
@@ -69,7 +70,7 @@ flowchart LR
     class E,F eval
 ```
 
-The six-model pilot selected configurations per rule and target on tuning families. The 15-model study used native defaults and one initialization per model. The same held-out families support every model in a given study. The overall reduction gives equal weight to rules with a shared reference and complete predictions from every model. A simulator can stop at an early condition, leaving later conditions unobserved.
+The six-model pilot selected configurations per rule and target on tuning families. The sixteen-model charts use the base configuration and one initialization per model. The separate budget analysis selects configurations on tuning families across two initializations and checks the selected comparisons on two held-out cohorts. The overall reduction gives equal weight to rules with a shared reference and complete predictions from every model. A simulator can stop at an early condition, leaving later conditions unobserved.
 
 A later capture can evaluate the frozen models on additional candidates after excluding related families from the earlier corpus. A paired interval can group contributions by family so correlated candidates do not count as independent evidence. These comparisons measure prediction error on historical rule evaluations.
 

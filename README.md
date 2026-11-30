@@ -2,7 +2,7 @@
 
 ![mvGP 1.2c evolves trading rules by generating mutations, ranking the candidates with a learned selector and evaluating the selected rules.](docs/figures/mvgp-hero.svg)
 
-[![mvXGBoost in the 15-model offline benchmark. Brier error reduction of 59.81% and MAE reduction of 65.31% relative to constant references. Mean scoring time of 13.66 microseconds per candidate.](docs/figures/mvxgboost-results-strip.svg)](docs/xgboost-vs-all/README.md)
+[![mvXGBoost in the 16-model offline benchmark. Brier error reduction of 59.81% and MAE reduction of 65.31% relative to constant references. Mean scoring time of 14.39 microseconds per candidate.](docs/figures/mvxgboost-results-strip.svg)](docs/xgboost-vs-all/README.md)
 
 | **README** | [Command Center](center/README.md) | [Worker](worker/README.md) | [mvHH (Hints Hub)](docs/mvhh/README.md) | [mvXGBoost](docs/mvxgboost/README.md) | [mvOrchestrate](docs/mvorchestrate/README.md) | [XGBoost vs All](docs/xgboost-vs-all/README.md) |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -11,7 +11,7 @@
 
 mvGP combines **genetic programming** and **machine learning** for automated trading strategy discovery. It evolves entry, exit, and risk rules, backtests them on historical market data, and uses its native tree booster **mvXGBoost** to rank the next mutations.
 
-| [Compare all 15 models](docs/xgboost-vs-all/README.md) | [Run your first experiment](#install-mvgp) | [See the architecture](#deployment-topology) |
+| [Compare all 16 models](docs/xgboost-vs-all/README.md) | [Run your first experiment](#install-mvgp) | [See the architecture](#deployment-topology) |
 | --- | --- | --- |
 | See how the selectors perform on one held-out cohort, overall and by rule. | Export MetaTrader 5 data and install the center and Linux workers. | Follow market data, worker reports, and shared rules through the system. |
 

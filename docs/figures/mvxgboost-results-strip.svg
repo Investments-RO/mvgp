@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="184" viewBox="0 0 960 184" role="img" aria-labelledby="title description">
-  <title id="title">mvXGBoost in the 15-model benchmark</title>
-  <desc id="description">Across 789 held-out candidates, mvXGBoost reduced Brier error by 59.81 percent and mean absolute error by 65.31 percent relative to constant references. Mean scoring time was 13.66 microseconds per candidate.</desc>
+  <title id="title">mvXGBoost in the 16-model benchmark</title>
+  <desc id="description">Across 789 held-out candidates, mvXGBoost reduced Brier error by 59.81 percent and mean absolute error by 65.31 percent relative to constant references. Mean scoring time was 14.39 microseconds per candidate.</desc>
   <rect x=".5" y=".5" width="959" height="183" rx="17.5" fill="#f4f4f4" stroke="#d0d0d0"/>
   <rect x="20" y="49" width="296" height="100" rx="10" fill="#deeee3"/>
   <rect x="332" y="49" width="296" height="100" rx="10" fill="#dfeaf4"/>
   <rect x="644" y="49" width="296" height="100" rx="10" fill="#e9e1f3"/>
   <g font-family="system-ui,'Segoe UI',Arial,sans-serif">
-    <text x="27" y="32" fill="#222222" font-size="25" font-weight="700">mvXGBoost · 15-model benchmark</text>
+    <text x="27" y="32" fill="#222222" font-size="25" font-weight="700">mvXGBoost · 16-model benchmark</text>
     <text x="932" y="32" fill="#535353" font-size="22" font-weight="530" text-anchor="end">789 held-out candidates</text>
     <g font-size="48" font-weight="750" letter-spacing="-1.6">
       <text x="34" y="105" fill="#264934">59.81%</text>
       <text x="346" y="105" fill="#27475f">65.31%</text>
-      <text x="658" y="105" fill="#49375f">13.66 µs</text>
+      <text x="658" y="105" fill="#49375f">14.39 µs</text>
     </g>
     <g font-size="22" fill="#292929" font-weight="600">
       <text x="35" y="136">Brier error reduction</text>
