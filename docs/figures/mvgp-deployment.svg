@@ -6,94 +6,89 @@
       <rect width="1280" height="535" rx="25"/>
     </clipPath>
     <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#111d37"/>
-      <stop offset=".55" stop-color="#0c162d"/>
-      <stop offset="1" stop-color="#102436"/>
+      <stop stop-color="#f7f7f7"/>
+      <stop offset=".55" stop-color="#f3f3f3"/>
+      <stop offset="1" stop-color="#ededed"/>
     </linearGradient>
     <linearGradient id="source" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#1b2c49"/>
-      <stop offset="1" stop-color="#17243f"/>
+      <stop stop-color="#edf3fa"/>
+      <stop offset="1" stop-color="#e4edf7"/>
     </linearGradient>
     <linearGradient id="bundle" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#282948"/>
-      <stop offset="1" stop-color="#202841"/>
+      <stop stop-color="#f2edf8"/>
+      <stop offset="1" stop-color="#eae2f4"/>
     </linearGradient>
     <linearGradient id="center" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#1b3449"/>
-      <stop offset="1" stop-color="#182d43"/>
+      <stop stop-color="#fbfbfb"/>
+      <stop offset="1" stop-color="#f5f5f5"/>
     </linearGradient>
-    <radialGradient id="light">
-      <stop stop-color="#6451a5" stop-opacity=".24"/>
-      <stop offset="1" stop-color="#6451a5" stop-opacity="0"/>
-    </radialGradient>
     <pattern id="grid" width="27" height="27" patternUnits="userSpaceOnUse">
-      <path d="M27 0H0V27" fill="none" stroke="#a2b6d3" stroke-opacity=".075"/>
+      <path d="M27 0H0V27" fill="none" stroke="#a7a7a7" stroke-opacity=".18"/>
     </pattern>
     <marker id="slate-head" markerWidth="11" markerHeight="11" viewBox="0 0 11 11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0 0 11 5.5 0 11Z" fill="#a1bce6"/>
+      <path d="M0 0 11 5.5 0 11Z" fill="#59738f"/>
     </marker>
     <marker id="input-head" markerWidth="11" markerHeight="11" viewBox="0 0 11 11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0 0 11 5.5 0 11Z" fill="#79f4d9"/>
+      <path d="M0 0 11 5.5 0 11Z" fill="#29816e"/>
     </marker>
     <marker id="return-head" markerWidth="11" markerHeight="11" viewBox="0 0 11 11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0 0 11 5.5 0 11Z" fill="#ffa7b2"/>
+      <path d="M0 0 11 5.5 0 11Z" fill="#ac5866"/>
     </marker>
     <marker id="hint-head" markerWidth="11" markerHeight="11" viewBox="0 0 11 11" refX="9" refY="5.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
-      <path d="M0 0 11 5.5 0 11Z" fill="#c3a8ff"/>
+      <path d="M0 0 11 5.5 0 11Z" fill="#7f62ad"/>
     </marker>
   </defs>
 
   <g clip-path="url(#frame)">
     <path d="M0 0H1280V535H0Z" fill="url(#background)"/>
-    <ellipse cx="1006" cy="84" rx="448" ry="275" fill="url(#light)"/>
     <path d="M0 99H1280V467H0Z" fill="url(#grid)"/>
-    <path d="M0 467H1280V535H0Z" fill="#121f34"/>
+    <path d="M0 467H1280V535H0Z" fill="#ebebeb"/>
   </g>
-  <rect x=".5" y=".5" width="1279" height="534" rx="24.5" fill="none" stroke="#405477"/>
-  <path d="M49 99H1231M49 467H1231" stroke="#354967"/>
+  <rect x=".5" y=".5" width="1279" height="534" rx="24.5" fill="none" stroke="#c6c6c6"/>
+  <path d="M49 99H1231M49 467H1231" stroke="#cdcdcd"/>
 
   <g fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M280 212H306Q320 212 320 226V281H349M280 352H306Q320 352 320 338V281" stroke="#a1bce6"/>
-    <path d="M320 281H350" stroke="#a1bce6" marker-end="url(#slate-head)"/>
-    <path d="M586 281H642" stroke="#a1bce6" marker-end="url(#slate-head)"/>
+    <path d="M280 212H306Q320 212 320 226V281H349M280 352H306Q320 352 320 338V281" stroke="#59738f"/>
+    <path d="M320 281H350" stroke="#59738f" marker-end="url(#slate-head)"/>
+    <path d="M586 281H642" stroke="#59738f" marker-end="url(#slate-head)"/>
 
-    <path d="M907 168H1034M907 347H1034" stroke="#79f4d9" marker-end="url(#input-head)"/>
-    <path d="M1039 202H914M1039 381H914" stroke="#ffa7b2" marker-end="url(#return-head)"/>
-    <path d="M915 236H1032M915 415H1032" stroke="#c3a8ff" stroke-dasharray="7 6" marker-start="url(#hint-head)" marker-end="url(#hint-head)"/>
+    <path d="M907 168H1034M907 347H1034" stroke="#29816e" marker-end="url(#input-head)"/>
+    <path d="M1039 202H914M1039 381H914" stroke="#ac5866" marker-end="url(#return-head)"/>
+    <path d="M915 236H1032M915 415H1032" stroke="#7f62ad" stroke-dasharray="7 6" marker-start="url(#hint-head)" marker-end="url(#hint-head)"/>
   </g>
-  <circle cx="320" cy="281" r="4" fill="#bcd1f3" stroke="#17243f" stroke-width="1.8"/>
+  <circle cx="320" cy="281" r="4" fill="#687d96" stroke="#f4f4f4" stroke-width="1.8"/>
 
-  <rect x="49" y="143" width="231" height="137" rx="17" fill="url(#source)" stroke="#577397" stroke-width="1.35"/>
-  <rect x="49" y="305" width="231" height="96" rx="17" fill="url(#source)" stroke="#577397" stroke-width="1.35"/>
-  <rect x="356" y="222" width="230" height="118" rx="17" fill="url(#bundle)" stroke="#9c86d2" stroke-width="1.45"/>
-  <rect x="649" y="119" width="258" height="326" rx="21" fill="url(#center)" stroke="#72b9c6" stroke-width="1.6"/>
+  <rect x="49" y="143" width="231" height="137" rx="17" fill="url(#source)" stroke="#a8bcd0" stroke-width="1.35"/>
+  <rect x="49" y="305" width="231" height="96" rx="17" fill="url(#source)" stroke="#a8bcd0" stroke-width="1.35"/>
+  <rect x="356" y="222" width="230" height="118" rx="17" fill="url(#bundle)" stroke="#b6a1d0" stroke-width="1.45"/>
+  <rect x="649" y="119" width="258" height="326" rx="21" fill="url(#center)" stroke="#a5bcbc" stroke-width="1.6"/>
 
-  <rect x="668" y="180" width="220" height="71" rx="12" fill="#152e43" stroke="#3f7d8f"/>
-  <rect x="668" y="265" width="220" height="61" rx="12" fill="#252c4b" stroke="#7664a2"/>
-  <rect x="668" y="340" width="220" height="85" rx="12" fill="#2b2d46" stroke="#956573"/>
+  <rect x="668" y="180" width="220" height="71" rx="12" fill="#e2f1e9" stroke="#a4cabb"/>
+  <rect x="668" y="265" width="220" height="61" rx="12" fill="#eee6f6" stroke="#c6b2dc"/>
+  <rect x="668" y="340" width="220" height="85" rx="12" fill="#f5e4e6" stroke="#d7b1b8"/>
 
-  <rect x="1040" y="145" width="191" height="114" rx="17" fill="url(#source)" stroke="#6587b5" stroke-width="1.45"/>
-  <rect x="1040" y="324" width="191" height="114" rx="17" fill="url(#source)" stroke="#6587b5" stroke-width="1.45"/>
-  <path d="M1040 168V236M1040 347V415" stroke="#59759a" stroke-width="2"/>
-  <g stroke="#14223c" stroke-width="1.7">
-    <g fill="#79f4d9">
+  <rect x="1040" y="145" width="191" height="114" rx="17" fill="url(#source)" stroke="#a8bcd0" stroke-width="1.45"/>
+  <rect x="1040" y="324" width="191" height="114" rx="17" fill="url(#source)" stroke="#a8bcd0" stroke-width="1.45"/>
+  <path d="M1040 168V236M1040 347V415" stroke="#8ea5be" stroke-width="2"/>
+  <g stroke="#f4f4f4" stroke-width="1.7">
+    <g fill="#29816e">
       <circle cx="907" cy="168" r="4.5"/><circle cx="1040" cy="168" r="4.5"/>
       <circle cx="907" cy="347" r="4.5"/><circle cx="1040" cy="347" r="4.5"/>
     </g>
-    <g fill="#ffa7b2">
+    <g fill="#ac5866">
       <circle cx="907" cy="202" r="4.5"/><circle cx="1040" cy="202" r="4.5"/>
       <circle cx="907" cy="381" r="4.5"/><circle cx="1040" cy="381" r="4.5"/>
     </g>
-    <g fill="#c3a8ff">
+    <g fill="#7f62ad">
       <circle cx="907" cy="236" r="4.5"/><circle cx="1040" cy="236" r="4.5"/>
       <circle cx="907" cy="415" r="4.5"/><circle cx="1040" cy="415" r="4.5"/>
     </g>
   </g>
 
   <g font-family="system-ui,'Segoe UI',Arial,sans-serif">
-    <text x="49" y="67" fill="#f3f7ff" font-size="41" font-weight="730" letter-spacing="-.5">One experiment, multiple workers</text>
+    <text x="49" y="67" fill="#222222" font-size="41" font-weight="730" letter-spacing="-.5">One experiment, multiple workers</text>
 
-    <g font-weight="700" font-size="26" fill="#edf5ff">
+    <g font-weight="700" font-size="26" fill="#252b32">
       <text x="67" y="179">MetaTrader 5</text>
       <text x="67" y="344">Operator policy</text>
       <text x="374" y="259">Prepared</text>
@@ -102,7 +97,7 @@
       <text x="1058" y="195">C worker A</text>
       <text x="1058" y="374">C worker B</text>
     </g>
-    <g font-size="21" fill="#becfe9">
+    <g font-size="21" fill="#4c5664">
       <text x="67" y="219">M1 execution CSV</text>
       <text x="67" y="249">H1 signal CSV</text>
       <text x="67" y="375">Evaluation rules JSON</text>
@@ -111,24 +106,24 @@
       <text x="1058" y="407">Search · backtest</text>
     </g>
     <g font-size="22" font-weight="690">
-      <text x="682" y="209" fill="#94f6e2">Active experiment</text>
-      <text x="682" y="302" fill="#d8c7ff">mvHH relay</text>
-      <text x="682" y="374" fill="#ffc0c8">SQLite records</text>
+      <text x="682" y="209" fill="#226552">Active experiment</text>
+      <text x="682" y="302" fill="#654988">mvHH relay</text>
+      <text x="682" y="374" fill="#8f4452">SQLite records</text>
     </g>
-    <g font-size="20" fill="#c1d4ec">
+    <g font-size="20" fill="#4c5664">
       <text x="682" y="236">Contract + archives</text>
       <text x="682" y="403">Counters + results</text>
     </g>
 
     <g fill="none" stroke-width="2.7" stroke-linecap="round">
-      <path d="M50 501H91" stroke="#79f4d9" marker-end="url(#input-head)"/>
-      <path d="M517 501H476" stroke="#ffa7b2" marker-end="url(#return-head)"/>
-      <path d="M958 501H999" stroke="#c3a8ff" stroke-dasharray="6 5" marker-start="url(#hint-head)" marker-end="url(#hint-head)"/>
+      <path d="M50 501H91" stroke="#29816e" marker-end="url(#input-head)"/>
+      <path d="M517 501H476" stroke="#ac5866" marker-end="url(#return-head)"/>
+      <path d="M958 501H999" stroke="#7f62ad" stroke-dasharray="6 5" marker-start="url(#hint-head)" marker-end="url(#hint-head)"/>
     </g>
     <g font-size="22" font-weight="640">
-      <text x="106" y="508" fill="#9bf4e1">Published contract and archives</text>
-      <text x="533" y="508" fill="#ffc0c8">Returned counters and results</text>
-      <text x="1016" y="508" fill="#dacbff">Relayed peer offers</text>
+      <text x="106" y="508" fill="#226552">Published contract and archives</text>
+      <text x="533" y="508" fill="#8f4452">Returned counters and results</text>
+      <text x="1016" y="508" fill="#654988">Relayed peer offers</text>
     </g>
   </g>
 </svg>

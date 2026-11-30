@@ -34,7 +34,7 @@ The released **mvGP 1.2c** code includes mvXGBoost. The extended roster belongs 
 
 The architecture papers describe the original methods that informed the research implementations. [MMoE](https://research.google/pubs/modeling-task-relationships-in-multi-task-learning-with-multi-gate-mixture-of-experts/) · [TabR](https://proceedings.iclr.cc/paper_files/paper/2024/hash/4ef594af0d9a519db8fb292452c461fa-Abstract-Conference.html) · [FT-Transformer](https://arxiv.org/abs/2106.11959) · [NODE](https://arxiv.org/abs/1909.06312) · [DCN V2](https://arxiv.org/abs/2008.13535) · [TabICLv2](https://proceedings.mlr.press/v306/qu26a.html)
 
-The [fifteen-model benchmark](../../README.md#fifteen-model-benchmark) scores the full roster on a single cohort with executable strategy trees. The [eight-model follow-up](../../README.md#eight-model-follow-up) and the [six-model pilot](../../README.md#offline-model-benchmark) report results for their own cohorts.
+The [fifteen-model benchmark](../../README.md#fifteen-model-benchmark) scores the full roster on a single cohort with executable strategy trees. The [eight-model follow-up](earlier-benchmarks.md#eight-model-follow-up) and the [six-model pilot](earlier-benchmarks.md#offline-model-benchmark) report results for their own cohorts.
 
 ### Strategy encoding and model weights
 

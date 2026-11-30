@@ -3,19 +3,19 @@
   <desc id="desc">Two selectors rank the same eligible edits to the same parent rule. When they pick the same rule, the worker evaluates it once and records any first Paper Trading Live admission as shared. For different picks, it evaluates each rule and compares their first admissions. A directional win needs one first admission and one known non-admission. Pending and unknown outcomes remain separate.</desc>
   <defs>
     <marker id="teal-tip" markerWidth="9" markerHeight="9" viewBox="0 0 9 9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0 0L9 4.5L0 9Z" fill="#36e5cf"/>
+      <path d="M0 0L9 4.5L0 9Z" fill="#167f70"/>
     </marker>
     <marker id="violet-tip" markerWidth="9" markerHeight="9" viewBox="0 0 9 9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0 0L9 4.5L0 9Z" fill="#b496ff"/>
+      <path d="M0 0L9 4.5L0 9Z" fill="#7656b5"/>
     </marker>
     <marker id="blue-tip" markerWidth="9" markerHeight="9" viewBox="0 0 9 9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0 0L9 4.5L0 9Z" fill="#91b9ff"/>
+      <path d="M0 0L9 4.5L0 9Z" fill="#497bb7"/>
     </marker>
     <marker id="amber-tip" markerWidth="9" markerHeight="9" viewBox="0 0 9 9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0 0L9 4.5L0 9Z" fill="#ffbe73"/>
+      <path d="M0 0L9 4.5L0 9Z" fill="#a46529"/>
     </marker>
     <pattern id="mesh" width="28" height="28" patternUnits="userSpaceOnUse">
-      <path d="M28 0H0V28" fill="none" stroke="#7ba4df" stroke-opacity=".075"/>
+      <path d="M28 0H0V28" fill="none" stroke="#6b83a2" stroke-opacity=".075"/>
     </pattern>
     <clipPath id="surface">
       <rect width="1280" height="626" rx="28"/>
@@ -23,67 +23,67 @@
   </defs>
 
   <g clip-path="url(#surface)">
-    <path d="M0 0H1280V626H0Z" fill="#0c1628"/>
+    <path d="M0 0H1280V626H0Z" fill="#f4f4f4"/>
     <path d="M0 129H1280V529H0Z" fill="url(#mesh)"/>
-    <path d="M0 529H1280V626H0Z" fill="#111e33"/>
+    <path d="M0 529H1280V626H0Z" fill="#ebedf0"/>
   </g>
-  <rect x=".5" y=".5" width="1279" height="625" rx="27.5" fill="none" stroke="#314462"/>
-  <path d="M52 126H1228M52 529H1228" stroke="#314462"/>
+  <rect x=".5" y=".5" width="1279" height="625" rx="27.5" fill="none" stroke="#b3bdc9"/>
+  <path d="M52 126H1228M52 529H1228" stroke="#b3bdc9"/>
 
   <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
-    <path d="M286 330H315" stroke="#91a8cc"/>
-    <path d="M315 330V246Q315 229 332 229H347" stroke="#36e5cf" marker-end="url(#teal-tip)"/>
-    <path d="M315 330V412Q315 429 332 429H347" stroke="#b496ff" marker-end="url(#violet-tip)"/>
-    <path d="M593 229H618C641 229 638 305 667 310" stroke="#36e5cf" marker-end="url(#teal-tip)"/>
-    <path d="M593 429H618C641 429 638 353 667 348" stroke="#b496ff" marker-end="url(#violet-tip)"/>
-    <path d="M844 310H862Q875 310 875 295V245Q875 229 892 229H914" stroke="#91b9ff" marker-end="url(#blue-tip)"/>
-    <path d="M844 348H862Q875 348 875 363V413Q875 429 892 429H914" stroke="#ffbe73" marker-end="url(#amber-tip)"/>
+    <path d="M286 330H315" stroke="#5f7591"/>
+    <path d="M315 330V246Q315 229 332 229H347" stroke="#167f70" marker-end="url(#teal-tip)"/>
+    <path d="M315 330V412Q315 429 332 429H347" stroke="#7656b5" marker-end="url(#violet-tip)"/>
+    <path d="M593 229H618C641 229 638 305 667 310" stroke="#167f70" marker-end="url(#teal-tip)"/>
+    <path d="M593 429H618C641 429 638 353 667 348" stroke="#7656b5" marker-end="url(#violet-tip)"/>
+    <path d="M844 310H862Q875 310 875 295V245Q875 229 892 229H914" stroke="#497bb7" marker-end="url(#blue-tip)"/>
+    <path d="M844 348H862Q875 348 875 363V413Q875 429 892 429H914" stroke="#a46529" marker-end="url(#amber-tip)"/>
   </g>
-  <circle cx="315" cy="330" r="5.5" fill="#c6d6ef" stroke="#0c1628" stroke-width="2"/>
+  <circle cx="315" cy="330" r="5.5" fill="#496480" stroke="#f4f4f4" stroke-width="2"/>
 
   <g font-family="system-ui,'Segoe UI',Arial,sans-serif">
-    <text x="52" y="64" fill="#f4f8ff" font-size="41" font-weight="700">One mutation menu, two model picks</text>
-    <text x="53" y="99" fill="#b4c6e2" font-size="21">Both selectors rank the same eligible edits to the same trading rule.</text>
+    <text x="52" y="64" fill="#1d2b42" font-size="41" font-weight="700">One mutation menu, two model picks</text>
+    <text x="53" y="99" fill="#4b5e76" font-size="21">Both selectors rank the same eligible edits to the same trading rule.</text>
 
-    <rect x="52" y="239" width="234" height="182" rx="16" fill="#17263f" stroke="#496688" stroke-width="1.5"/>
-    <path d="M76 268H95M76 277H108M76 286H101" fill="none" stroke="#94b6f4" stroke-width="3" stroke-linecap="round"/>
-    <text x="75" y="329" fill="#f4f8ff" font-size="29" font-weight="700">Mutation menu</text>
-    <text x="75" y="365" fill="#bdceea" font-size="22">One parent rule</text>
-    <text x="75" y="395" fill="#bdceea" font-size="22">Same eligible edits</text>
-    <circle cx="286" cy="330" r="4.5" fill="#bed4f5" stroke="#17263f" stroke-width="2"/>
+    <rect x="52" y="239" width="234" height="182" rx="16" fill="#e3edf8" stroke="#718cae" stroke-width="1.5"/>
+    <path d="M76 268H95M76 277H108M76 286H101" fill="none" stroke="#5179aa" stroke-width="3" stroke-linecap="round"/>
+    <text x="75" y="329" fill="#1d2b42" font-size="29" font-weight="700">Mutation menu</text>
+    <text x="75" y="365" fill="#395472" font-size="22">One parent rule</text>
+    <text x="75" y="395" fill="#395472" font-size="22">Same eligible edits</text>
+    <circle cx="286" cy="330" r="4.5" fill="#547694" stroke="#e3edf8" stroke-width="2"/>
 
-    <rect x="347" y="156" width="246" height="146" rx="16" fill="#102e3a" stroke="#2fbbae" stroke-width="1.5"/>
-    <circle cx="373" cy="185" r="5" fill="#36e5cf"/>
-    <text x="389" y="191" fill="#71f4e1" font-size="18" font-weight="700" letter-spacing="1.1">SELECTOR A</text>
-    <text x="371" y="241" fill="#f0fffc" font-size="28" font-weight="700">Rank the menu</text>
-    <text x="371" y="275" fill="#bce2df" font-size="21">Pick one rule</text>
+    <rect x="347" y="156" width="246" height="146" rx="16" fill="#dff1ed" stroke="#5e9f91" stroke-width="1.5"/>
+    <circle cx="373" cy="185" r="5" fill="#167f70"/>
+    <text x="389" y="191" fill="#0c6d5f" font-size="18" font-weight="700" letter-spacing="1.1">SELECTOR A</text>
+    <text x="371" y="241" fill="#1d3d37" font-size="28" font-weight="700">Rank the menu</text>
+    <text x="371" y="275" fill="#355e56" font-size="21">Pick one rule</text>
 
-    <rect x="347" y="356" width="246" height="146" rx="16" fill="#292747" stroke="#a383f1" stroke-width="1.5"/>
-    <circle cx="373" cy="385" r="5" fill="#b496ff"/>
-    <text x="389" y="391" fill="#d7c5ff" font-size="18" font-weight="700" letter-spacing="1.1">SELECTOR B</text>
-    <text x="371" y="441" fill="#f8f3ff" font-size="28" font-weight="700">Rank the menu</text>
-    <text x="371" y="475" fill="#d9cbee" font-size="21">Pick one rule</text>
+    <rect x="347" y="356" width="246" height="146" rx="16" fill="#ede7f8" stroke="#9c80c9" stroke-width="1.5"/>
+    <circle cx="373" cy="385" r="5" fill="#7656b5"/>
+    <text x="389" y="391" fill="#684b9f" font-size="18" font-weight="700" letter-spacing="1.1">SELECTOR B</text>
+    <text x="371" y="441" fill="#352746" font-size="28" font-weight="700">Rank the menu</text>
+    <text x="371" y="475" fill="#58466b" font-size="21">Pick one rule</text>
 
-    <rect x="667" y="263" width="177" height="132" rx="16" fill="#1a2942" stroke="#577196" stroke-width="1.5"/>
-    <circle cx="750" cy="290" r="9" fill="#36e5cf" fill-opacity=".22" stroke="#36e5cf" stroke-width="1.5"/>
-    <circle cx="761" cy="290" r="9" fill="#b496ff" fill-opacity=".22" stroke="#b496ff" stroke-width="1.5"/>
-    <text x="755.5" y="335" text-anchor="middle" fill="#f4f8ff" font-size="28" font-weight="700">Compare</text>
-    <text x="755.5" y="368" text-anchor="middle" fill="#f4f8ff" font-size="28" font-weight="700">the picks</text>
+    <rect x="667" y="263" width="177" height="132" rx="16" fill="#e8edf4" stroke="#778da9" stroke-width="1.5"/>
+    <circle cx="750" cy="290" r="9" fill="#167f70" fill-opacity=".22" stroke="#167f70" stroke-width="1.5"/>
+    <circle cx="761" cy="290" r="9" fill="#7656b5" fill-opacity=".22" stroke="#7656b5" stroke-width="1.5"/>
+    <text x="755.5" y="335" text-anchor="middle" fill="#1d2b42" font-size="28" font-weight="700">Compare</text>
+    <text x="755.5" y="368" text-anchor="middle" fill="#1d2b42" font-size="28" font-weight="700">the picks</text>
 
-    <rect x="914" y="146" width="314" height="166" rx="16" fill="#182b4c" stroke="#6a96e5" stroke-width="1.5"/>
-    <text x="938" y="182" fill="#a5c6ff" font-size="17" font-weight="700" letter-spacing="1.1">SAME RULE</text>
-    <text x="938" y="227" fill="#f4f8ff" font-size="27" font-weight="700">Evaluate once</text>
-    <text x="938" y="262" fill="#c3d4f0" font-size="20">Record any first admission</text>
-    <text x="938" y="288" fill="#c3d4f0" font-size="20">as shared</text>
+    <rect x="914" y="146" width="314" height="166" rx="16" fill="#e1ecf8" stroke="#7498c7" stroke-width="1.5"/>
+    <text x="938" y="182" fill="#2c5e93" font-size="17" font-weight="700" letter-spacing="1.1">SAME RULE</text>
+    <text x="938" y="227" fill="#1d2b42" font-size="27" font-weight="700">Evaluate once</text>
+    <text x="938" y="262" fill="#3d5775" font-size="20">Record any first admission</text>
+    <text x="938" y="288" fill="#3d5775" font-size="20">as shared</text>
 
-    <rect x="914" y="346" width="314" height="166" rx="16" fill="#322638" stroke="#bf8f74" stroke-width="1.5"/>
-    <text x="938" y="382" fill="#ffca91" font-size="17" font-weight="700" letter-spacing="1.1">DIFFERENT RULES</text>
-    <text x="938" y="427" fill="#fff8f6" font-size="27" font-weight="700">Evaluate both picks</text>
-    <text x="938" y="462" fill="#ead3d6" font-size="20">Compare first admissions</text>
-    <text x="938" y="488" fill="#ead3d6" font-size="20">to Paper Trading Live</text>
+    <rect x="914" y="346" width="314" height="166" rx="16" fill="#f6eadf" stroke="#af8669" stroke-width="1.5"/>
+    <text x="938" y="382" fill="#864b1d" font-size="17" font-weight="700" letter-spacing="1.1">DIFFERENT RULES</text>
+    <text x="938" y="427" fill="#483123" font-size="27" font-weight="700">Evaluate both picks</text>
+    <text x="938" y="462" fill="#624835" font-size="20">Compare first admissions</text>
+    <text x="938" y="488" fill="#624835" font-size="20">to Paper Trading Live</text>
 
-    <text x="53" y="570" fill="#ffca91" font-size="20" font-weight="700">Directional win</text>
-    <text x="224" y="570" fill="#e5edfc" font-size="20">One first admission and one known non-admission.</text>
-    <text x="53" y="601" fill="#b4c6e2" font-size="18">Pending and unknown outcomes are tracked separately.</text>
+    <text x="53" y="570" fill="#864b1d" font-size="20" font-weight="700">Directional win</text>
+    <text x="224" y="570" fill="#273b52" font-size="20">One first admission and one known non-admission.</text>
+    <text x="53" y="601" fill="#4b5e76" font-size="18">Pending and unknown outcomes are tracked separately.</text>
   </g>
 </svg>

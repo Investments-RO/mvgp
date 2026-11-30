@@ -15,7 +15,7 @@ mvGP combines **genetic programming** and **machine learning** for automated tra
 | --- | --- | --- |
 | See how the selectors perform on one held-out cohort, overall and by rule. | Export MetaTrader 5 data and install the center and Linux workers. | Follow market data, worker reports, and shared rules through the system. |
 
-[15-model benchmark](#fifteen-model-benchmark) · [Model roster](#model-comparison-roster) · [Eight-model results](#eight-model-follow-up) · [Six-model pilot and CPU cost](#offline-model-benchmark) · [**mvHH in action**](#mvhh-hints-hub) · [Search and simulation](#how-it-works) · [Activate new inputs](#activate-a-new-experiment) · [Operations](#operate-an-installation) · [Paper and citation](#research-paper)
+[15-model benchmark](#fifteen-model-benchmark) · [Model roster](#model-comparison-roster) · [Earlier offline studies](docs/research/earlier-benchmarks.md) · [**mvHH in action**](#mvhh-hints-hub) · [Search and simulation](#how-it-works) · [Activate new inputs](#activate-a-new-experiment) · [Operations](#operate-an-installation) · [Paper and citation](#research-paper)
 
 ## Fifteen-model benchmark
 
@@ -23,10 +23,9 @@ The **30 November 2026** offline benchmark evaluated 15 strategy selectors again
 
 **mvXGBoost led on pass probability** with **59.81% lower Brier error** than the constant reference. **mvStrategyEncoder led on the distance to the rule threshold** with **65.85% lower MAE**. **mvCatBoost** recorded the shortest mean scoring time at **9.85 µs per candidate**, followed by **mvXGBoost** at **13.66 µs**.
 
-![Horizontal bars compare all 15 models. mvXGBoost has the greatest Brier reduction at 59.81%, and mvStrategyEncoder has the greatest MAE reduction at 65.85%. Longer bars are better.](docs/research/fifteen-model-macro.png)
+### Overall prediction error
 
-<details>
-<summary>Exact scores and mean inference time for all 15 models</summary>
+![Horizontal bars compare all 15 models. mvXGBoost has the greatest Brier reduction at 59.81%, and mvStrategyEncoder has the greatest MAE reduction at 65.85%. Longer bars are better.](docs/research/fifteen-model-macro.png)
 
 | Model | Brier error reduction ↑ | MAE reduction ↑ | Mean scoring time (µs/candidate) ↓ |
 | --- | ---: | ---: | ---: |
@@ -48,7 +47,9 @@ The **30 November 2026** offline benchmark evaluated 15 strategy selectors again
 
 Scoring time is the mean wall-clock time per candidate across the 789 held-out candidates in this run. It excludes training and backtesting. mvTabICLv2 uses the official pretrained TabICLv2 weights and labeled examples as context.
 
-</details>
+### Predictive quality and inference cost
+
+![All 15 models compared by Brier error reduction and mean scoring time on the same 789 candidates. Faster models are farther left on the logarithmic scale. Greater error reductions are higher.](docs/research/fifteen-model-quality-vs-cost.png)
 
 ### Pass probability by rule
 
@@ -71,64 +72,6 @@ The research worker extends the comparison to additional tabular architectures. 
 ![Fifteen mvGP research models grouped into six architecture families, including mvStrategyEncoder for executable strategy trees.](docs/research/model-family-map.svg)
 
 [How each selector works](docs/research/model-comparison.md#the-selectors) · [Strategy encoding and model weights](docs/research/model-comparison.md#strategy-encoding-and-model-weights)
-
-## Eight-model follow-up
-
-The follow-up evaluated **8 models on 6,754 candidates from 5,735 held-out strategy families**. It adds the experimental quantile models **mvIQN** and **mvQRDQN**. Families, parents, and executable candidates already seen in the earlier corpus were excluded. Each rule score averages five initializations. The overall scores give equal weight to the 11 measured local criteria.
-
-### Overall prediction error
-
-![Brier and MAE error reduction for all eight models. mvXGBoost leads on both reported metrics with 68.03% Brier error reduction and 61.32% MAE reduction.](docs/research/eight-model-macro.png)
-
-Brier error compares predicted pass probabilities with observed outcomes. MAE measures the absolute error in the predicted margin to the rule threshold. Their constant references use the calibration pass rate and the training mean margin, respectively. The plots show relative error reductions against those references.
-
-<details>
-<summary>Exact results for all eight models</summary>
-
-| Model | Brier error reduction | MAE reduction |
-| --- | ---: | ---: |
-| **mvXGBoost** | **68.03%** | **61.32%** |
-| mvCatBoost | 62.74% | 59.05% |
-| mvTabM | 58.79% | 58.19% |
-| mvMLP | 56.76% | 55.31% |
-| mvLSTM | 53.20% | 56.61% |
-| mvIQN | 51.71% | 56.74% |
-| mvQRDQN | 51.71% | 55.67% |
-| mvGNN | 47.49% | 49.38% |
-
-</details>
-
-### Pass-probability predictions by rule
-
-![Color heatmap of Brier error reduction for all eight models on all eleven local criteria.](docs/research/eight-model-brier-by-rule.png)
-
-### Margin predictions by rule
-
-![Color heatmap of MAE reduction for all eight models on all eleven local criteria. It uses the same percent scale as the Brier heatmap.](docs/research/eight-model-mae-by-rule.png)
-
-The models covered **53,497 known pass or fail outcomes** and **51,204 exact margins** across the local rules. The eight final-stage rules had zero observed labels in this cohort, so the averages apply to local criteria. [Offline study methodology](docs/research/model-comparison.md#measure-prediction-quality-offline)
-
-## Offline model benchmark
-
-The earlier offline pilot compared **mvXGBoost, mvCatBoost, mvTabM, mvMLP, mvLSTM, and mvGNN**. Of **61,260 candidates**, it reserved **7,642 from 6,126 strategy families** for evaluation. Fitting, calibration, and tuning used separate families. The charts cover the **11 local rules** with known outcomes in the held-out split.
-
-### Prediction quality across six models
-
-![Offline benchmark. mvXGBoost led the six models with a 67.76% reduction in Brier error and a 62.86% reduction in mean absolute error relative to constant references.](docs/research/pilot-predictive-quality.png)
-
-**Brier error** measures the quality of a condition's predicted pass probability. Its reference is the pass frequency in the calibration split. **Mean absolute error (MAE)** measures how far the predicted margin is from the observed margin to the threshold. Its reference is the mean margin in the training split. The benchmark gives each measured rule equal weight.
-
-### Predictive quality and CPU cost
-
-![Scatter plot of the six models. The horizontal log scale shows median CPU inference time per candidate. The vertical scale shows Brier error reduction.](docs/research/pilot-quality-vs-cost.png)
-
-Each point uses the median time to score one candidate across all available criteria in the pilot's CPU run. **mvXGBoost** had the lowest median inference time at **15.94 µs per candidate** and the largest reduction in Brier error. Training time and end-to-end simulation are separate measurements.
-
-### Validation on a later cohort
-
-![Paired validation intervals on a later cohort. Choosing the model by rule improved Brier error reduction by 2.79 percentage points and MAE reduction by 3.17 percentage points relative to historical mvXGBoost.](docs/research/pilot-temporal-validation.png)
-
-The frozen per-rule selector improved on historical mvXGBoost across **58,441 candidates from 48,093 families** after excluding overlap with the earlier cohort. The intervals are paired at the strategy-family level. These outcomes measure predictions of historical rule checks. [Offline study methodology](docs/research/model-comparison.md#measure-prediction-quality-offline)
 
 ## mvHH (Hints Hub)
 
@@ -185,9 +128,9 @@ flowchart LR
     F -->|Approved results| A[Command center archive]
     D -->|Selection feedback| P
     F -->|Contractual feedback| P
-    classDef search fill:#202d50,stroke:#789cf7,color:#f3f7ff
-    classDef evidence fill:#10383e,stroke:#56debf,color:#e9fffa
-    classDef decision fill:#352853,stroke:#b496ff,color:#fbf5ff
+    classDef search fill:#e7eff8,stroke:#8da9c5,color:#28384b
+    classDef evidence fill:#e3f0e9,stroke:#8cb5a4,color:#244c42
+    classDef decision fill:#efe6f6,stroke:#b3a0cf,color:#49365d
     class P,M,D,F search
     class L,A evidence
     class G decision
@@ -246,7 +189,7 @@ Equal proposal opportunities make the paired comparison informative about candid
 
 The learned selector uses an XGBoost-style histogram tree booster within genetic programming. Its paired comparison is with unscored selection within the same search. External LSTM models, standalone XGBoost predictors, AlphaGen and AlphaQCM would need a shared task and a common evaluation protocol for a numerical comparison with mvGP. The AlphaGen and AlphaQCM papers study cross-sectional stock signals and use correlations with forward returns. In mvGP the reported development outcomes describe executable rule evaluations, and historical profit is measured in simulated account currency. [XGBoost paper](https://doi.org/10.1145/2939672.2939785) · [AlphaGen paper](https://arxiv.org/abs/2306.12964) · [AlphaQCM paper](https://proceedings.mlr.press/v267/zhu25ag.html)
 
-The worker comparison gives pairs of native selectors the same trading-rule mutation menus. It measures inference time, agreement between model picks, and first admission of distinct rules to paper trading. The [offline benchmark](#offline-model-benchmark) separately measures prediction error and CPU inference cost. [Model comparison methodology](docs/research/model-comparison.md)
+The worker comparison gives pairs of native selectors the same trading-rule mutation menus. It measures inference time, agreement between model picks, and first admission of distinct rules to paper trading. The [offline benchmark](#fifteen-model-benchmark) separately measures prediction error and inference time. [Model comparison methodology](docs/research/model-comparison.md)
 
 [![Open the comparison study. Two selectors rank the same mutation menu, then the worker evaluates their chosen trading rules.](docs/research/model-comparison-flow.svg)](docs/research/model-comparison.md)
 
