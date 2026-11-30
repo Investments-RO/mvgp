@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="184" viewBox="0 0 960 184" role="img" aria-labelledby="title description">
+  <title id="title">mvXGBoost offline benchmark results</title>
+  <desc id="description">On the offline pilot's 7,642 held-out candidates, mvXGBoost reduced Brier error by 67.76 percent and mean absolute error by 62.86 percent relative to their constant references. Median CPU inference took 15.94 microseconds per candidate.</desc>
+  <defs>
+    <clipPath id="surface">
+      <rect width="960" height="184" rx="18"/>
+    </clipPath>
+    <linearGradient id="night" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#13223c"/>
+      <stop offset=".55" stop-color="#101a32"/>
+      <stop offset="1" stop-color="#182543"/>
+    </linearGradient>
+    <linearGradient id="first" x1="0" x2="1">
+      <stop stop-color="#84f5d8"/>
+      <stop offset="1" stop-color="#a7f8ee"/>
+    </linearGradient>
+    <linearGradient id="second" x1="0" x2="1">
+      <stop stop-color="#a1e9fb"/>
+      <stop offset="1" stop-color="#bdedff"/>
+    </linearGradient>
+    <linearGradient id="third" x1="0" x2="1">
+      <stop stop-color="#ccb9ff"/>
+      <stop offset="1" stop-color="#e0d5ff"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#surface)">
+    <rect width="960" height="184" fill="url(#night)"/>
+    <path d="M0 49H960V151H0Z" fill="#100e2e" fill-opacity=".2"/>
+    <path d="M26 48H934M26 151H934" stroke="#435473"/>
+    <path d="M320 64V138M636 64V138" stroke="#455777" stroke-opacity=".82"/>
+  </g>
+  <rect x=".5" y=".5" width="959" height="183" rx="17.5" fill="none" stroke="#455879"/>
+  <g font-family="system-ui,'Segoe UI',Arial,sans-serif">
+    <text x="27" y="32" fill="#f2f6ff" font-size="25" font-weight="700">mvXGBoost · Offline benchmark</text>
+    <text x="932" y="32" fill="#c6d4ee" font-size="22" font-weight="530" text-anchor="end">7,642 held-out candidates</text>
+    <g font-size="48" font-weight="750" letter-spacing="-1.6">
+      <text x="26" y="105" fill="url(#first)">67.76%</text>
+      <text x="343" y="105" fill="url(#second)">62.86%</text>
+      <text x="658" y="105" fill="url(#third)">15.94 µs</text>
+    </g>
+    <g font-size="22" fill="#e0eafa" font-weight="600">
+      <text x="27" y="136">Brier error reduction</text>
+      <text x="344" y="136">MAE reduction</text>
+      <text x="659" y="136">Median CPU inference</text>
+    </g>
+    <g font-size="19.5" fill="#b9cbe5">
+      <text x="27" y="173">Error reductions vs constant references</text>
+      <text x="659" y="173">Per candidate</text>
+    </g>
+  </g>
+</svg>

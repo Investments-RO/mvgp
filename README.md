@@ -2,6 +2,8 @@
 
 ![mvGP 1.2c evolves trading rules by generating mutations, ranking the candidates with a learned selector and evaluating the selected rules.](docs/figures/mvgp-hero.svg)
 
+[![mvXGBoost offline benchmark. Brier error reduction of 67.76% and MAE reduction of 62.86% relative to constant references. Median CPU inference time of 15.94 microseconds per candidate.](docs/figures/mvxgboost-results-strip.svg)](#offline-model-benchmark)
+
 | **README** | [Command Center](center/README.md) | [Worker](worker/README.md) | [mvHH (Hints Hub)](docs/mvhh/README.md) | [mvXGBoost](docs/mvxgboost/README.md) | [mvOrchestrate](docs/mvorchestrate/README.md) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 
@@ -13,7 +15,7 @@ mvGP combines **genetic programming** and **machine learning** for automated tra
 | --- | --- | --- |
 | See prediction error, CPU cost, and validation on a later cohort. | Export MetaTrader 5 data and install the center and Linux workers. | Follow market data, worker reports, and shared rules through the system. |
 
-[Search and simulation](#how-it-works) · [Hints Hub](#mvhh-hints-hub) · [Activate new inputs](#activate-a-new-experiment) · [Operations](#operate-an-installation) · [Paper and citation](#research-paper)
+[**mvHH in action**](#mvhh-hints-hub) · [Search and simulation](#how-it-works) · [Activate new inputs](#activate-a-new-experiment) · [Operations](#operate-an-installation) · [Paper and citation](#research-paper)
 
 ## Offline model benchmark
 
@@ -36,6 +38,35 @@ Each point uses the median time to score one candidate across all available crit
 ![Paired validation intervals on a later cohort. Choosing the model by rule improved Brier error reduction by 2.79 percentage points and MAE reduction by 3.17 percentage points relative to historical mvXGBoost.](docs/research/pilot-temporal-validation.png)
 
 The frozen per-rule selector improved on historical mvXGBoost across **58,441 candidates from 48,093 families** after excluding overlap with the earlier cohort. The intervals are paired at the strategy-family level. These outcomes measure predictions of historical rule checks. [Offline study methodology](docs/research/model-comparison.md#measure-prediction-quality-offline)
+
+## mvHH (Hints Hub)
+
+The **HH** in **mvHH** stands for **Hints Hub**. It lets workers build on rules their peers have explored. Each offer carries a representative rule and measured development evidence. The command center relays it within the active experiment while each worker keeps its own population, learned models, and run state. [Full mvHH guide](docs/mvhh/README.md)
+
+### What workers share
+
+![The donor sends a representative rule and measured development evidence through the scoped Hints Hub relay. Both workers keep their own population, model and checkpoint.](docs/figures/mvgp-hints-evidence.svg)
+
+### How a worker uses an offer
+
+The receiver reconstructs the donor in its own rule grammar and checks that the executable matches the offer. It considers donors from families with sufficient local evaluations, grouped by strategy structure and trade direction.
+
+![The Hints Hub relays an offer within the active experiment. The receiving worker verifies it and chooses exact evidence reuse, donor variation with local replay, or continued local search.](docs/figures/mvgp-hints-hub.svg)
+
+### Reuse and variation
+
+**Exact reuse** is available when the donor and recipient identify the same executable under the same risk settings and evaluation context. The worker also requires a complete development observation, a match to the applicable window, and a recorded trade-ledger digest. If the recipient already has an applicable local observation, the offer can supply material for variation. Evidence can include net profit, trade counts, and drawdown over the relevant development coverage.
+
+**Donor variation** reconstructs the rule and proposes an edit in an eligible search slot. The resulting child has its own executable identity and runs in the receiving worker's simulator. When a transfer comparison completes, the peer-derived candidate and its local alternative each receive a development outcome. A rule that advances remains subject to the final evaluator and the same policy as local rules. [Worker hint construction and evidence checks](worker/native/mgen2.c)
+
+**Local search** continues when a worker has no usable offer, the donor is incompatible, or no eligible slot is available.
+
+<details>
+<summary>How offers are counted and scoped</summary>
+
+Available offers, accepted transfer opportunities, and completed comparisons count successive stages of the exchange. When the command center activates a new experiment, workers rejoin the relay under the new scope after switching snapshots. The generation and evaluation fingerprints identify the evidence each worker can use. Previous observations remain research records for their original context. [Hints client](worker/native/mgen-hints.c) · [Relay](center/mgen-hints-core.c)
+
+</details>
 
 ## Quantitative trading research workflows
 
@@ -107,24 +138,6 @@ Criteria can be enabled as blocking gates, observed for evidence, or disabled. A
 The market archives contain bid OHLC and tick counts. The simulator applies the specified spread and commissions and reconstructs execution from the available bars. The contract controls which UTC hours permit trading, Friday closing behavior, deposit, leverage, and position risk. Fixed-lot rules without stops and risk-at-entry rules with stops have distinct sizing semantics. A strategy report is meaningful alongside those settings because the same executable can produce a different path under different prices, fills, costs, or size constraints. [Simulator](worker/native/engine.c) · [Execution implementation](worker/native/executor.c)
 
 The final historical interval can return declared net-profit feedback to the adaptive search. That makes the interval part of strategy selection even though its bars are reserved from the generator's development inputs. To estimate performance after selection, freeze the candidate-selection procedure and evaluate the chosen strategies on a separate market interval that has had no influence on the search. [Research protocol](protocol.md)
-
-## mvHH (Hints Hub)
-
-The **HH** in **mvHH** stands for **Hints Hub**. A worker can offer a representative trading rule from a family of candidates it has explored. The offer describes the rule and its measured development evidence. The center relays offers within the applicable experiment scope. The recipient reconstructs the donor in its own rule grammar and checks that its executable identity matches the offer. It only considers a donor from a family with sufficient local evaluations, classed by the strategy structure and trade direction.
-
-The dedicated guide follows an offer from the donor through the relay and explains how a receiver chooses whether to reuse evidence, vary the donor, or continue its local search. [Hints Hub guide](docs/mvhh/README.md)
-
-[![Hints Hub flow. The center relays an offer within the active experiment. The receiving worker verifies it and chooses exact evidence reuse, donor variation with local replay, or continued local search.](docs/figures/mvgp-hints-hub.svg)](docs/mvhh/README.md)
-
-### Reuse and variation
-
-**Exact reuse** is available when the donor and recipient identify the same executable under the same risk settings and evaluation context. The worker also requires a complete development observation, match to the applicable window, and a recorded trade-ledger digest. If the recipient already has an applicable local observation, the offer can instead supply material for variation. Evidence can include net profit, trade counts, and drawdown over the relevant development coverage.
-
-**Donor variation** reconstructs the rule and proposes an edit in an eligible search slot. The resulting child has its own executable identity and is evaluated in the receiving worker's simulator. Donor measurements remain measurements of the donor. When a transfer comparison completes, the peer-derived candidate and its local alternative each receive a development outcome. A rule that advances remains subject to the final evaluator and the same policy as local rules. [Worker hint construction and evidence checks](worker/native/mgen2.c)
-
-Available offers, accepted transfer opportunities, and completed comparisons describe successive parts of the exchange. A worker can have no usable offer, an incompatible donor, or no available slot and continue to evaluate locally. Joining the hub enables exchange during normal search. It does not require importing another worker's population, model, or service state. [Hints client](worker/native/mgen-hints.c) · [Relay](center/mgen-hints-core.c)
-
-When the command center activates a new experiment, its relay membership resets with the service transition. Workers rejoin under the new scope after switching their local snapshot. Generation and evaluation fingerprints bound the evidence usable in the new experiment. Stored outcomes from the previous context remain useful as research records for that context.
 
 ## Comparative evidence
 

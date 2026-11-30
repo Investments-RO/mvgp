@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="title desc">
+  <title id="title">Independent mvGP searches share evidence through mvHH</title>
+  <desc id="desc">The donor worker keeps its population, learned model, and checkpoints. A representative executable trading rule and its measured development evidence pass as an offer through the mvHH relay for the active generation. The receiving worker uses its own population, learned model, and checkpoints.</desc>
+  <defs>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#15233e"/>
+      <stop offset="1" stop-color="#0c1628"/>
+    </linearGradient>
+    <pattern id="mesh" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="#8bb3f0" stroke-opacity=".075"/>
+    </pattern>
+    <clipPath id="surface">
+      <rect width="1280" height="360" rx="28"/>
+    </clipPath>
+    <marker id="route-tip" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L12 6L0 12Z" fill="#64e5cd"/>
+    </marker>
+    <g id="local-state">
+      <rect width="250" height="137" rx="13" fill="#211f39" stroke="#7965a8"/>
+      <text x="19" y="30" fill="#cbb7ff" font-size="17" font-weight="700" letter-spacing="1.1">LOCAL STATE</text>
+      <g fill="#bda6ff">
+        <circle cx="21" cy="56" r="3.5"/>
+        <circle cx="21" cy="86" r="3.5"/>
+        <circle cx="21" cy="116" r="3.5"/>
+      </g>
+      <g font-size="21" fill="#e8e1fa">
+        <text x="36" y="63">Population</text>
+        <text x="36" y="93">Learned model</text>
+        <text x="36" y="123">Checkpoints</text>
+      </g>
+    </g>
+  </defs>
+
+  <g clip-path="url(#surface)">
+    <rect width="1280" height="360" fill="url(#panel)"/>
+    <path d="M0 85H1280V360H0Z" fill="url(#mesh)"/>
+    <path d="M0 0H340V5H0Z" fill="#64e5cd"/>
+  </g>
+  <rect x=".5" y=".5" width="1279" height="359" rx="27.5" fill="none" stroke="#344968"/>
+  <path d="M52 84H1228" stroke="#344968"/>
+
+  <g stroke="#64e5cd" stroke-width="3.3" fill="none" stroke-linecap="round" marker-end="url(#route-tip)">
+    <path d="M349 144H414"/>
+    <path d="M866 144H928"/>
+  </g>
+
+  <g font-family="system-ui, 'Segoe UI', Arial, sans-serif">
+    <text x="52" y="58" fill="#f4f8ff" font-size="39" font-weight="700">Independent searches share rule evidence</text>
+
+    <rect x="52" y="110" width="298" height="218" rx="17" fill="#17253d" stroke="#526789" stroke-width="1.5"/>
+    <rect x="930" y="110" width="298" height="218" rx="17" fill="#17253d" stroke="#526789" stroke-width="1.5"/>
+    <text x="76" y="149" fill="#f4f8ff" font-size="27" font-weight="700">Donor worker</text>
+    <text x="954" y="149" fill="#f4f8ff" font-size="27" font-weight="700">Receiving worker</text>
+    <use href="#local-state" x="76" y="171"/>
+    <use href="#local-state" x="954" y="171"/>
+
+    <rect x="416" y="110" width="448" height="218" rx="17" fill="#13313d" stroke="#4cb7a6" stroke-width="1.7"/>
+    <text x="442" y="149" fill="#edfffc" font-size="27" font-weight="700">mvHH relay</text>
+    <text x="838" y="147" fill="#8debd8" font-size="17" text-anchor="end" font-weight="700" letter-spacing="1">ACTIVE GENERATION</text>
+    <path d="M442 165H838" stroke="#396575"/>
+    <text x="442" y="193" fill="#8debd8" font-size="17" font-weight="700" letter-spacing="1.1">FORWARDED OFFER</text>
+
+    <rect x="442" y="206" width="396" height="42" rx="9" fill="#183d49"/>
+    <rect x="442" y="258" width="396" height="42" rx="9" fill="#183d49"/>
+    <g fill="none" stroke="#83ead7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M464 221L459 227L464 233M472 221L477 227L472 233"/>
+      <path d="M459 285H477M461 280V276M468 280V272M475 280V267"/>
+    </g>
+    <g font-size="21" font-weight="600" fill="#e8fffc">
+      <text x="491" y="234">Representative executable rule</text>
+      <text x="491" y="286">Measured development evidence</text>
+    </g>
+  </g>
+</svg>
