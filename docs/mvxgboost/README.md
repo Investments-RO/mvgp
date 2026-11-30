@@ -1,7 +1,7 @@
 # mvXGBoost
 
-| [README](../../README.md) | [Command Center](../../center/README.md) | [Worker](../../worker/README.md) | [mvHH (Hints Hub)](../mvhh/README.md) | **mvXGBoost** | [mvOrchestrate](../mvorchestrate/README.md) |
-| :---: | :---: | :---: | :---: | :---: | :---: |
+| [README](../../README.md) | [Command Center](../../center/README.md) | [Worker](../../worker/README.md) | [mvHH (Hints Hub)](../mvhh/README.md) | **mvXGBoost** | [mvOrchestrate](../mvorchestrate/README.md) | [XGBoost vs All](../xgboost-vs-all/README.md) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 
 **Histogram gradient boosting for trading strategy optimization.** The native C implementation learns from historical backtests and ranks proposed edits to executable trading rules, directing simulation effort toward promising candidates. Genetic programming generates the edits, and the exact backtester applies the experiment's acceptance rules.
 

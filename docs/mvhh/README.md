@@ -1,7 +1,7 @@
 # mvHH (Hints Hub)
 
-| [README](../../README.md) | [Command Center](../../center/README.md) | [Worker](../../worker/README.md) | **mvHH (Hints Hub)** | [mvXGBoost](../mvxgboost/README.md) | [mvOrchestrate](../mvorchestrate/README.md) |
-| :---: | :---: | :---: | :---: | :---: | :---: |
+| [README](../../README.md) | [Command Center](../../center/README.md) | [Worker](../../worker/README.md) | **mvHH (Hints Hub)** | [mvXGBoost](../mvxgboost/README.md) | [mvOrchestrate](../mvorchestrate/README.md) | [XGBoost vs All](../xgboost-vs-all/README.md) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 
 **Collaborative strategy search across a distributed backtesting fleet.** Each mvGP worker backtests its own population and can share an executable trading rule with its measured development results. Peers can mutate that rule and backtest the new candidate. They can also reuse the original observation when the executable, risk settings and historical inputs match and the evidence covers the required evaluation window. Each worker decides which offers to use.
 

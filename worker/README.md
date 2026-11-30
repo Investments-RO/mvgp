@@ -1,7 +1,7 @@
 # mvGP Worker
 
-| [README](../README.md) | [Command Center](../center/README.md) | **Worker** | [mvHH (Hints Hub)](../docs/mvhh/README.md) | [mvXGBoost](../docs/mvxgboost/README.md) | [mvOrchestrate](../docs/mvorchestrate/README.md) |
-| :---: | :---: | :---: | :---: | :---: | :---: |
+| [README](../README.md) | [Command Center](../center/README.md) | **Worker** | [mvHH (Hints Hub)](../docs/mvhh/README.md) | [mvXGBoost](../docs/mvxgboost/README.md) | [mvOrchestrate](../docs/mvorchestrate/README.md) | [XGBoost vs All](../docs/xgboost-vs-all/README.md) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 
 Run automated trading strategy generation and historical backtesting on Linux. The mvGP worker uses genetic programming to evolve executable entry and exit rules, learns which edits are promising from development simulations, and evaluates eligible strategies against a final policy. The command center supplies the experiment contract and prepared market history, which can come from MetaTrader 5 (MT5) exports. Each worker keeps its own population, learning checkpoints, caches, and pending results.
 

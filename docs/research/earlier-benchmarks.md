@@ -1,6 +1,6 @@
 # Earlier offline benchmarks
 
-[All 15 models on a common cohort](../../README.md#overall-prediction-error) · [Study methodology](model-comparison.md#measure-prediction-quality-offline)
+[All 15 models on a common cohort](../xgboost-vs-all/README.md#overall-prediction-error) · [Study methodology](model-comparison.md#measure-prediction-quality-offline)
 
 ## Eight-model follow-up
 
