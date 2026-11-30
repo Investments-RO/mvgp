@@ -9,7 +9,9 @@
 
 mvGP combines genetic programming with **mvXGB**, its native gradient-boosted tree implementation. Every worker learns from historical simulations and uses what it measures to rank the next edits to an executable rule. In paired experiments, learned selection produced more candidates that cleared the development checks at the same proposal budget. [mvXGB guide](docs/mvxgb/README.md) · [Comparative evidence](#comparative-evidence)
 
-Run one worker or spread the search across several machines. Through the Hints Hub, each worker can build on rules explored by its peers or reuse a verified measurement. You define the market history and evaluation policy once at the command center. Workers follow the active experiment over authenticated TCP and preserve their own search state. Configuration uses files and command arguments.
+Run one worker or spread the search across several machines. Through the Hints Hub, each worker can build on rules explored by its peers or reuse a verified measurement. You define the market history and evaluation policy once at the command center. Workers follow the active experiment over authenticated TCP and preserve their own search state.
+
+The command center, worker, installer, synchronization supervisor, and archive builder are native C programs. Configuration uses files and command arguments. The MetaTrader 5 exporter uses MQL5, and the optional accelerator uses CUDA.
 
 [Search and simulation](#how-it-works) · [Deployment roles](#choose-your-role) · [Experiment policy](#2-prepare-an-experiment) · [Activate new inputs](#activate-a-new-experiment) · [Operations](#operate-an-installation) · [Paper and citation](#research-paper)
 
@@ -153,8 +155,9 @@ flowchart LR
 | mvHH (Hints Hub) | [Exchange and evaluation evidence](docs/mvhh/README.md) | Relays compatible donor rules and their development observations between workers. |
 | mvXGB | [Model, scoring, and promotion](docs/mvxgb/README.md) | Learns from measured outcomes and ranks new mutations inside each worker. |
 | History export | [`tools/ExportMvGPHistory.mq5`](tools/ExportMvGPHistory.mq5) | Downloads M1 and H1 history through the logged-in MetaTrader 5 terminal. |
-| Input preparation | [`tools/prepare.py`](tools/prepare.py) | Builds binary market archives and pins their SHA-256 digests to an experiment contract. |
-| Installer | [`install/install.sh`](install/install.sh) | Builds the selected role, prepares its file-based configuration, and installs and starts its systemd unit. |
+| Input preparation | [`tools/mvgp-prepare.c`](tools/mvgp-prepare.c) | Builds binary market archives and pins their SHA-256 digests to an experiment contract. |
+| Installer | [`install/mvgp-install.c`](install/mvgp-install.c) | Builds the selected role, prepares its file-based configuration, and installs and starts its systemd unit. |
+| Worker supervisor | [`worker/native/mvgp-supervisor.c`](worker/native/mvgp-supervisor.c) | Tracks the active experiment, verifies its archives, and switches the native search to the confirmed inputs. |
 
 ### Choose your role
 
@@ -185,7 +188,7 @@ The command center handles coordination and archives. The compute-intensive work
 
 ## Install mvGP
 
-Build natively on each 64-bit Linux host with systemd. The commands below use Debian or Ubuntu package names. Use Python 3.11 or later on the machine that prepares input bundles. The installer sets up one worker service per host, with a dedicated service account and persistent state directory for each role. MetaTrader 5 runs on the machine used to obtain broker history. The Linux roles use the prepared data files.
+Build natively on each 64-bit Linux host with systemd. The commands below use Debian or Ubuntu package names. The installer sets up one worker service per host, with a dedicated service account and persistent state directory for each role. MetaTrader 5 runs on the machine used to obtain broker history. The Linux roles use the prepared data files.
 
 | Network requirement | Purpose |
 | --- | --- |
@@ -220,7 +223,7 @@ Existing exports are also accepted if they have the CSV header `timestamp,open,h
 - **Use consistent bid prices.** M1 and H1 need the same symbol, source and price convention. Price strings may use trailing decimal zeros up to the precision represented by the archive encoding. Nonzero digits beyond the declared precision are rejected.
 - **Plan for broker and terminal coverage.** The script requests history in the logged-in terminal and checks whether the terminal has synchronized the requested range. If the broker cannot supply the first dates, choose a covered interval and align the policy to it. A high terminal bar limit allows available history to be fetched but cannot extend the broker's coverage.
 
-The source CSV remains your record of the downloaded bar data. Archive hashes pin the exact inputs used for an experiment. For research reproducibility, retain the source files with their provenance, the export time boundaries, and the original broker symbol. Keep any broker-licensed data in storage that matches its redistribution terms. [MT5 export code](tools/ExportMvGPHistory.mq5) · [Native archive format writer](tools/market_archive.py)
+The source CSV remains your record of the downloaded bar data. Archive hashes pin the exact inputs used for an experiment. For research reproducibility, retain the source files with their provenance, the export time boundaries, and the original broker symbol. Keep any broker-licensed data in storage that matches its redistribution terms. [MT5 export code](tools/ExportMvGPHistory.mq5) · [Native archive format writer](tools/market-archive.c)
 
 ### 2. Prepare an experiment
 
@@ -228,7 +231,7 @@ On the command center host, clone the repository and install the compiler and ru
 
 ```sh
 sudo apt-get update
-sudo apt-get install build-essential git jq openssl pkg-config python3 libevent-dev libjson-c-dev libssl-dev libsqlite3-dev zlib1g-dev
+sudo apt-get install build-essential git openssl pkg-config libevent-dev libjson-c-dev libssl-dev libsqlite3-dev zlib1g-dev
 git clone https://github.com/Investments-RO/mvgp.git
 cd mvgp
 ```
@@ -258,7 +261,7 @@ The first UTC date present in the M1 file determines the first development year.
 
 Each walk-forward window sets `train_from`, `train_to`, and `oos_to`. Its training interval ends where its out-of-sample interval begins. From the second window onward, `train_to` equals the previous window's `oos_to`, giving contiguous out-of-sample segments. The final `oos_to` equals `rules.holdout_from`. If you specify `rules.walk_forward.windows`, that count must agree with the declared window array. `recent_from` defines the start of recent development inside the overall development period.
 
-The final interval belongs to the same experiment contract. Its net-profit feedback can reach the adaptive generator according to the declared selection policy. When designing a post-selection evaluation, reserve separate future history before preparing the experiment. This preserves an interval against which you can measure a frozen procedure. [Split and contract construction](tools/prepare.py)
+The final interval belongs to the same experiment contract. Its net-profit feedback can reach the adaptive generator according to the declared selection policy. When designing a post-selection evaluation, reserve separate future history before preparing the experiment. This preserves an interval against which you can measure a frozen procedure. [Split and contract construction](tools/mvgp-prepare.c)
 
 #### Configure validation rules
 
@@ -290,7 +293,8 @@ When comparing two experiments, keep copies of their policies and verify that an
 The H1 signal schedule, M1 execution schedule, and native evaluator protocol are set by input preparation. Use bid OHLC and align window dates with periods that have enough market data for the strategy evaluator. Leave `rules.execution.require_mt5_parity` unset or `false` for the embedded evaluator.
 
 ```sh
-python3 tools/prepare.py /path/to/policy.json /path/to/minutes.csv /path/to/hours.csv ./inputs
+make -C tools
+./tools/mvgp-prepare /path/to/policy.json /path/to/minutes.csv /path/to/hours.csv ./inputs
 ```
 
 Use a new destination directory for each preparation. Its parent directory must already exist. The output contains `contract.json` and two files named by their SHA-256 digest. Keep these files together. The generated contract references both digests by value and binds the executor, instrument, risk settings, time boundaries, and policy. The CSV and the operator's input JSON stay outside the service release files.
@@ -303,7 +307,7 @@ Use a new destination directory for each preparation. Its parent directory must 
 | `source.file_sha256` and `source.payload_sha256` | The complete M1 archive and its binary rows, respectively. |
 | `contract.final_validation.hourly_sha256` | The complete H1 archive supplying the worker's signal bars. |
 
-Preparing a new input directory creates a new generation and dataset identifier. A bundle prepared again from the same CSV files can have different complete archive hashes because the dataset identifier is part of each archive header. If you need to resume the same experiment, keep and reuse its original prepared input directory. The prepare tool checks timestamp alignment, precision, policy dates and matching H1 OHLC before publishing the directory. The center and workers check the resulting contract and archive inputs through their own loaders. [Bundle preparation](tools/prepare.py)
+Preparing a new input directory creates a new generation and dataset identifier. A bundle prepared again from the same CSV files can have different complete archive hashes because the dataset identifier is part of each archive header. If you need to resume the same experiment, keep and reuse its original prepared input directory. The prepare tool checks timestamp alignment, precision, policy dates and matching H1 OHLC before publishing the directory. The center and workers check the resulting contract and archive inputs through their own loaders. [Bundle preparation](tools/mvgp-prepare.c)
 
 > [!TIP]
 > Record the project's Git revision alongside the policy JSON, source CSV files and prepared bundle. That gives you both the evaluation inputs and the application revision that processed them when comparing outputs later.
@@ -313,14 +317,15 @@ Preparing a new input directory creates a new generation and dataset identifier.
 Create an independent token for each worker ID you plan to use. The supported IDs are `1` through `4`. Each token file contains one 64-character lowercase hexadecimal value. Keep the files outside the Git checkout and deliver each worker only its own token over a secure channel. The worker ID is part of its authentication identity and must correspond to the token registered on the center.
 
 ```sh
+make -C install
 install -d -m 0700 "$HOME/mvgp-keys"
 (umask 077 && openssl rand -hex 32 > "$HOME/mvgp-keys/worker-1.token")
-sudo bash install/install.sh center ./inputs 'CENTER_LISTEN_IPV4' 1 "$HOME/mvgp-keys/worker-1.token"
+sudo ./install/mvgp-install center ./inputs 'CENTER_LISTEN_IPV4' 1 "$HOME/mvgp-keys/worker-1.token"
 ```
 
 Replace `CENTER_LISTEN_IPV4` with an address on the command center that workers can reach. Add further ID and token-path pairs to the same command to register more workers. Each ID and each token value must be distinct. The first installation requires the listen address and at least one ID/token pair. Subsequent experiment activations reuse the installed listener configuration and registration. [Activate a new experiment](#activate-a-new-experiment)
 
-The installer prepares a release containing the center binary, copied contract, archives and role configuration. It sets up the dedicated `mvgp-center` system account and enables its systemd service. The listeners share the configured IPv4 address. SQLite records live in persistent storage under `/var/lib/mvgp-center`, outside the active release. The running center serves the active contract and only the market files referenced by that contract. [Command center installation](install/install.sh) · [Config and active market resolution](center/center-config.c)
+The installer prepares a release containing the center binary, copied contract, archives and role configuration. It sets up the dedicated `mvgp-center` system account and enables its systemd service. The listeners share the configured IPv4 address. SQLite records live in persistent storage under `/var/lib/mvgp-center`, outside the active release. The running center serves the active contract and only the market files referenced by that contract. [Command center installation](install/mvgp-install.c) · [Config and active market resolution](center/center-config.c)
 
 ### 4. Install each worker
 
@@ -328,13 +333,14 @@ On each worker host, fetch the same repository revision as the command center. T
 
 ```sh
 sudo apt-get update
-sudo apt-get install build-essential git jq libjson-c-dev libssl-dev zlib1g-dev
+sudo apt-get install build-essential git libjson-c-dev libssl-dev zlib1g-dev
 git clone https://github.com/Investments-RO/mvgp.git
 cd mvgp
-sudo bash install/install.sh worker 'CENTER_IPV4' 1 /path/to/worker-1.token
+make -C install
+sudo ./install/mvgp-install worker 'CENTER_IPV4' 1 /path/to/worker-1.token
 ```
 
-Replace `CENTER_IPV4` with the command center's reachable address. The installer builds the worker and fetch utility, installs the worker supervisor, and starts `mvgp-worker.service`. The service fetches the active contract and archives before starting the first search. It keeps configuration and credentials in the installed release, verified market archives in its shared local archive cache, and each experiment's search artifacts in its own run directory. [Worker supervisor](install/run-worker.sh)
+Replace `CENTER_IPV4` with the command center's reachable address. The installer builds the worker and fetch utility, installs the worker supervisor, and starts `mvgp-worker.service`. The service fetches the active contract and archives before starting the first search. It keeps configuration and credentials in the installed release, verified market archives in its shared local archive cache, and each experiment's search artifacts in its own run directory. [Worker supervisor](worker/native/mvgp-supervisor.c)
 
 <details>
 <summary><strong>Worker compute settings</strong> · CPU quota and CUDA module</summary>
@@ -352,10 +358,10 @@ The setup is complete when the service has fetched the contract and archives and
 Prepare the new market files and policy on the operator machine, then place the resulting input directory on the command center host. From the application checkout on that host, run the installer with the center role and the prepared directory.
 
 ```sh
-sudo bash install/install.sh center /path/to/new-inputs
+sudo ./install/mvgp-install center /path/to/new-inputs
 ```
 
-This stages the new center release and activates its contract. The installer reads the IPv4 address, listener ports and registered worker tokens from the current configuration. It uses the existing persistent SQLite directory. Worker software and the worker configurations stay in place when the change is limited to market data or policy. Use an absolute path if you are invoking the installer from a different working directory. [Center installation](install/install.sh)
+This stages the new center release and activates its contract. The installer reads the IPv4 address, listener ports and registered worker tokens from the current configuration. It uses the existing persistent SQLite directory. Worker software and the worker configurations stay in place when the change is limited to market data or policy. Use an absolute path if you are invoking the installer from a different working directory. [Center installation](install/mvgp-install.c)
 
 ```mermaid
 sequenceDiagram
@@ -388,14 +394,14 @@ sequenceDiagram
 4. **Confirm before switching.** The supervisor asks the center for the active contract again after preparing the archives. If the center has changed experiments during the transfer, it retries on a subsequent poll. The next search only starts after the same generation, manifest and archive pair are confirmed.
 5. **Switch the local process.** The supervisor signals the old search, waits for it to exit, and starts the native worker with the verified archives and the new run directory. The new process loads and verifies the contract and market data, resumes that specific experiment's local state if present, and reconnects to the center and Hints Hub.
 
-Workers follow the same published contract independently. Their switch times depend on polling, archive downloads, and how long the old worker takes to stop. Check the generation reported by each registered worker before comparing its counters with other machines. A new center generation only accepts submissions for its active scope, so capture the final research exports you need from the current generation before switching. [Worker supervisor](install/run-worker.sh) · [Center event handling](center/center-store.c)
+Workers follow the same published contract independently. Their switch times depend on polling, archive downloads, and how long the old worker takes to stop. Check the generation reported by each registered worker before comparing its counters with other machines. A new center generation only accepts submissions for its active scope, so capture the final research exports you need from the current generation before switching. [Worker supervisor](worker/native/mvgp-supervisor.c) · [Center event handling](center/center-store.c)
 
 > [!NOTE]
 > A running search can continue locally while the center is temporarily unreachable or while the new inputs are being prepared. On a cold start, the supervisor waits for the center to confirm an active experiment even if previous market archives and contracts are still on disk.
 
 ### Upgrade the application code
 
-Use the installer on both roles when upgrading their application revision. Existing installations from before automatic experiment updates need a one-time software upgrade of both center and worker. On the center, install the desired prepared directory using the existing center configuration. On each worker, rerun its worker install command from the new revision with the same registered identity and desired compute settings. Later market and policy changes use the single command on the center. Keep the worker and center on compatible revisions before collecting results across the fleet.
+Build the installer with `make -C install` from the new application revision on both roles. On the center, install the desired prepared directory using the existing center configuration. On each worker, rerun its worker install command with the same registered identity and desired compute settings. This installs the native supervisor and its systemd unit on existing workers. Later market and policy changes use the single command on the center. Keep the worker and center on compatible revisions before collecting results across the fleet.
 
 ## Operate an installation
 

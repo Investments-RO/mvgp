@@ -45,14 +45,15 @@ On Debian or Ubuntu, install the build and installation dependencies. Run the re
 
 ```sh
 sudo apt-get update
-sudo apt-get install build-essential git jq openssl pkg-config libevent-dev libjson-c-dev libssl-dev libsqlite3-dev zlib1g-dev
+sudo apt-get install build-essential git openssl pkg-config libevent-dev libjson-c-dev libssl-dev libsqlite3-dev zlib1g-dev
 git clone https://github.com/Investments-RO/mvgp.git
 cd mvgp
+make -C install
 ```
 
 ### 1. Place the prepared input bundle on the host
 
-Prepare the experiment using the operator's policy JSON and M1 execution and H1 signal CSV files. The preparation tool writes `contract.json` and content-addressed binary archives. Place the entire output directory on the command center. Its `contract.json` must reference the archive files in that directory by their complete SHA-256 digests. [Prepare market data and policy](../README.md#1-export-market-history) · [Input preparation tool](../tools/prepare.py)
+Prepare the experiment using the operator's policy JSON and M1 execution and H1 signal CSV files. The preparation tool writes `contract.json` and content-addressed binary archives. Place the entire output directory on the command center. Its `contract.json` must reference the archive files in that directory by their complete SHA-256 digests. [Prepare market data and policy](../README.md#1-export-market-history) · [Input preparation tool](../tools/mvgp-prepare.c)
 
 The binary archive pinned by `.source.file_sha256` supplies M1 execution bars. The archive pinned by `.contract.final_validation.hourly_sha256` supplies the signal data. The center installation uses the contract's digest names and validates the archive contents before activation. Keep the original prepared directory so you can reproduce or reactivate the experiment.
 
@@ -70,12 +71,12 @@ install -d -m 0700 "$HOME/mvgp-keys"
 Replace `CENTER_LISTEN_IPV4` with an IPv4 address assigned to the center host and reachable from the workers. Add an ID and token-file pair for each additional worker in the same command.
 
 ```sh
-sudo bash install/install.sh center /path/to/inputs 'CENTER_LISTEN_IPV4' 1 "$HOME/mvgp-keys/worker-1.token"
+sudo ./install/mvgp-install center /path/to/inputs 'CENTER_LISTEN_IPV4' 1 "$HOME/mvgp-keys/worker-1.token"
 sudo systemctl status mvgp-center.service
 sudo journalctl -u mvgp-center.service -n 30 --no-pager
 ```
 
-The installer builds the native service and stages the binary, contract, market files, configuration, and private token copies under `/opt/mvgp/center/`. It uses the dedicated `mvgp-center` system account and verifies the market archives and initializes the SQLite stores with `mvgp-center prepare`. It selects the staged release through `/opt/mvgp/center/current` and enables the systemd service. Look for the journal message reporting both RPC and mvHH listeners ready before installing workers. [Installer](../install/install.sh) · [Center startup](center.c)
+The installer builds the native service and stages the binary, contract, market files, configuration, and private token copies under `/opt/mvgp/center/`. It uses the dedicated `mvgp-center` system account and verifies the market archives and initializes the SQLite stores with `mvgp-center prepare`. It selects the staged release through `/opt/mvgp/center/current` and enables the systemd service. Look for the journal message reporting both RPC and mvHH listeners ready before installing workers. [Installer](../install/mvgp-install.c) · [Center startup](center.c)
 
 Give each worker operator the center IPv4 address, the registered numeric ID, and that ID's own token. A worker supervisor fetches the active contract before starting its native search. [Install and run a worker](../worker/README.md)
 
@@ -84,12 +85,12 @@ Give each worker operator the center IPv4 address, the registered numeric ID, an
 Build a fresh input bundle when changing market data, evaluation boundaries, or policy. Keep completed research exports for the outgoing experiment before changing the active contract. Put the new prepared directory on the center host and run the short installer form from the checkout.
 
 ```sh
-sudo bash install/install.sh center /path/to/new-inputs
+sudo ./install/mvgp-install center /path/to/new-inputs
 ```
 
-This command reads the IPv4 address, listener ports, and worker registrations from the installed configuration, copies the registered tokens into the staged release, and reuses the persistent SQLite directory. It prepares and verifies the new bundle before stopping the current service. The service reads the new configuration at startup. If systemd reports that activation failed, the installer restores the previous release link when a previous installation exists. Use the journal to confirm the new process opened both listeners. [Release staging and activation](../install/install.sh)
+This command reads the IPv4 address, listener ports, and worker registrations from the installed configuration, copies the registered tokens into the staged release, and reuses the persistent SQLite directory. It prepares and verifies the new bundle before stopping the current service. The service reads the new configuration at startup. If systemd reports that activation failed, the installer restores the previous release link when a previous installation exists. Use the journal to confirm the new process opened both listeners. [Release staging and activation](../install/mvgp-install.c)
 
-Workers keep their installed software, IDs, tokens, and compute settings. During normal search, each supervisor checks for the active contract at intervals of about 30 seconds. It uses the received generation and manifest digest to identify the run, stages the archives, and confirms the active contract again after transfer. Only then does it gracefully stop the earlier search and start the new run. If the center changes while an archive is being fetched, the worker retries from the new active contract. Transfer and shutdown time can extend the switch beyond a single poll. [Worker supervisor](../install/run-worker.sh)
+Workers keep their installed software, IDs, tokens, and compute settings. During normal search, each supervisor checks for the active contract at intervals of about 30 seconds. It uses the received generation and manifest digest to identify the run, stages the archives, and confirms the active contract again after transfer. Only then does it gracefully stop the earlier search and start the new run. If the center changes while an archive is being fetched, the worker retries from the new active contract. Transfer and shutdown time can extend the switch beyond a single poll. [Worker supervisor](../worker/native/mvgp-supervisor.c)
 
 An activation restarts the mvHH listener and re-establishes worker sessions against the new routing scope. A previously stored offer stays in its original scope. Use `status` to confirm each worker has started sending fresh reports for the activated generation before comparing its activity with peers. [Relay scope authorization](mgen-hints-main.c) · [Worker reports](#read-the-reports)
 
@@ -99,7 +100,7 @@ To reactivate a previous experiment, run the short installer form with its saved
 
 Use the full center installation form with the complete intended ID/token roster when changing the listen address, adding or removing a registration, or rotating a token. The full form sets the standard ports. Install the corresponding identity and new token on every worker whose credentials changed. Coordinate a center address change with all worker operators.
 
-For a software upgrade, use a checkout at the intended revision on the center and the worker hosts. Install the center from that revision using the desired prepared bundle. Then rerun each worker's installer from the same revision with its existing registration and desired compute settings. A later data or policy update can again use the short center command. [Installer arguments and behavior](../install/install.sh) · [Worker installation](../worker/README.md)
+For a software upgrade, build the installer with `make -C install` from the intended revision on the center and worker hosts. Install the center using the desired prepared bundle. Then run each worker's installer with its existing registration and desired compute settings. A later data or policy update can again use the short center command. [Installer arguments and behavior](../install/mvgp-install.c) · [Worker installation](../worker/README.md)
 
 ## Configuration reference
 
@@ -132,7 +133,7 @@ The server keeps the active bundle in memory for the lifetime of the process. Th
 
 ## Protocol and recording
 
-The RPC listener receives binary frames over TCP. It authenticates requests with HMAC-SHA-256 under the worker's key, checks that timestamps are within 60 seconds of the center clock, and rejects replayed nonces. The response is authenticated and binds to the request nonce. Archive requests address a digest and an offset. Workers check the SHA-256 of the complete downloaded file before it enters their local cache. [RPC frame format](../worker/native/mgen-archive-wire.h) · [Client verification](../worker/native/mgen-rpc-client.h) · [Market fetch](../worker/native/mgen-rpc-fetch.c)
+The RPC listener receives binary frames over TCP. It authenticates requests with HMAC-SHA-256 under the worker's key, checks that timestamps are within 60 seconds of the center clock, and rejects replayed nonces. The response is authenticated and binds to the request nonce. Archive requests address a digest and an offset. Workers check the SHA-256 of the complete downloaded file before it enters their local cache. [RPC frame format](../worker/native/mgen-archive-wire.h) · [Client verification](../worker/native/mgen-rpc-client.h) · [Market fetch](../worker/native/mvgp-fetch.c)
 
 | RPC operation | Role in an experiment |
 | --- | --- |
@@ -159,16 +160,10 @@ sudo systemctl status mvgp-center.service
 sudo journalctl -u mvgp-center.service -f
 ```
 
-Inspect the installed experiment identity by reading the active contract.
+The active contract contains identifiers for the generation, manifest, evaluation context, and both archives.
 
 ```sh
-sudo jq '{
-  generation: .contract.generation,
-  manifest: .contract.experiment_manifest.manifest_digest,
-  evaluation_context: .contract.experiment_manifest.evaluation_context_id,
-  minutes: .source.file_sha256,
-  signal: .contract.final_validation.hourly_sha256
-}' /opt/mvgp/center/current/contract.json
+sudo cat /opt/mvgp/center/current/contract.json
 ```
 
 ### Read the reports
@@ -236,5 +231,5 @@ Account for retained release directories as well as database files when planning
 - [SQLite schema, counter receipts, and publication checks](center-store.c)
 - [mvHH transport and scope binding](mgen-hints-main.c)
 - [mvHH session and delivery logic](mgen-hints-core.c)
-- [Installation and activation](../install/install.sh)
-- [Worker supervision and experiment transitions](../install/run-worker.sh)
+- [Installation and activation](../install/mvgp-install.c)
+- [Worker supervision and experiment transitions](../worker/native/mvgp-supervisor.c)

@@ -1,3 +1,2 @@
-*.sh text eol=lf
 *.service text eol=lf
 Makefile text eol=lf

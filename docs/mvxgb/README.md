@@ -135,7 +135,7 @@ The standard worker installer builds and starts the application. A CPU installat
 | Local metrics | `metrics.json` in the run directory. |
 | Reported status | The command center's `status` view includes proposal training state, confidence, model comparison, and condition-head fields when the worker reports them. |
 
-Checkpoint restoration checks the generation and evaluation context, along with the serialized model structure. When backing up a running experiment, preserve the worker's run directory with its contract and matched archives. Previous runs remain separate when the supervisor starts a new generation or manifest. The checkpoint stores native worker state and has its own format. [Checkpoint reader and writer](../../worker/native/mvgp-learning-checkpoint.inc) · [Worker supervisor](../../install/run-worker.sh) · [Read command center reports](../../center/README.md#read-the-reports)
+Checkpoint restoration checks the generation and evaluation context, along with the serialized model structure. When backing up a running experiment, preserve the worker's run directory with its contract and matched archives. Previous runs remain separate when the supervisor starts a new generation or manifest. The checkpoint stores native worker state and has its own format. [Checkpoint reader and writer](../../worker/native/mvgp-learning-checkpoint.inc) · [Worker supervisor](../../worker/native/mvgp-supervisor.c) · [Read command center reports](../../center/README.md#read-the-reports)
 
 ## XGBoost C compatibility subset
 

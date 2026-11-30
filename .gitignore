@@ -1,5 +1,6 @@
 /build/
-__pycache__/
 /center/mvgp-center
+/install/mvgp-install
+/tools/mvgp-prepare
 /worker/build/
 *.ex5

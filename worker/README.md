@@ -13,15 +13,18 @@ The installer runs on a 64-bit little-endian Linux host with systemd. Install th
 
 1. Obtain the center's reachable private IPv4 address, the registered worker ID from `1` through `4`, and the token assigned to that ID. Transfer the token in a private file. The file contains one 64-character lowercase hexadecimal value.
 2. Allow outbound TCP from the worker to the center's RPC and Hints Hub listeners. The standard installer uses `8667` for contracts, archives, counters, and results, and `8666` for peer hints. Keep both hosts' system clocks synchronized because the RPC checks request timestamps. Use a trusted private network or VPN for the authenticated TCP traffic.
-3. Install the native toolchain and libraries. On Debian or Ubuntu, run the following commands from a checkout of this repository. Substitute the real center address, worker ID, and securely transferred token path.
+3. Install the native toolchain and libraries and build the installer. Substitute the real center address, worker ID, and securely transferred token path.
 
 ```sh
 sudo apt-get update
-sudo apt-get install build-essential git jq libjson-c-dev libssl-dev zlib1g-dev
-sudo bash install/install.sh worker 'CENTER_IPV4' 1 /path/to/worker-1.token
+sudo apt-get install build-essential git libjson-c-dev libssl-dev zlib1g-dev
+git clone https://github.com/Investments-RO/mvgp.git
+cd mvgp
+make -C install
+sudo ./install/mvgp-install worker 'CENTER_IPV4' 1 /path/to/worker-1.token
 ```
 
-The installer builds native executables for the host, creates the dedicated `mvgp-worker` account, stages a release, and starts `mvgp-worker.service`. The supervisor in that service connects to the center and prepares the experiment. Look for `Starting the native worker for ...` in the journal and then the native generation line with CPU and market row counts. The command center's status view can confirm that reports are arriving for the expected ID and generation. [Installer](../install/install.sh) · [Worker service](../install/mvgp-worker.service)
+The installer builds native executables for the host, creates the dedicated `mvgp-worker` account, stages a release, and starts `mvgp-worker.service`. The supervisor in that service connects to the center and prepares the experiment. Look for `Starting the native worker for ...` in the journal and then the native generation line with CPU and market row counts. The command center's status view can confirm that reports are arriving for the expected ID and generation. [Installer](../install/mvgp-install.c) · [Worker service](../install/mvgp-worker.service)
 
 ```sh
 sudo systemctl status mvgp-worker.service
@@ -33,7 +36,7 @@ sudo journalctl -u mvgp-worker.service -f
 Add a compute percentage from `1` to `100` after the token path. The default is `100`. Below `100`, the installer calculates the systemd quota as the host's online logical processor count multiplied by the supplied percentage. Systemd expresses its quota relative to one logical CPU. A setting of `100` leaves the unit without this installer-set quota. The quota covers the service's native search and simulation threads together.
 
 ```sh
-sudo bash install/install.sh worker 'CENTER_IPV4' 1 /path/to/worker-1.token 60
+sudo ./install/mvgp-install worker 'CENTER_IPV4' 1 /path/to/worker-1.token 60
 ```
 
 The native scheduler observes CPU affinity and cgroup limits and sizes work within the capacity it sees. Host limits, shared machine load, and the mix of simulation, learning, and persistence work affect realized throughput. [CPU scheduler](native/mgen2-cpu.c) · [Resource and indicator cache](native/market-cache.c)
@@ -43,14 +46,14 @@ The native scheduler observes CPU affinity and cgroup limits and sizes work with
 On Linux hosts with a compatible NVIDIA GPU, install the NVIDIA driver and a CUDA toolkit containing `nvcc`, `cuda.h`, and `nvml.h`. Append `--cuda` as the final argument of the worker installation command. The CPU percentage remains optional.
 
 ```sh
-sudo bash install/install.sh worker 'CENTER_IPV4' 1 /path/to/worker-1.token 60 --cuda
+sudo ./install/mvgp-install worker 'CENTER_IPV4' 1 /path/to/worker-1.token 60 --cuda
 ```
 
 The installer places `mvgp-cuda.so` beside the worker executable. The worker attempts to load the module and exposes available accelerator devices and work counters in its metrics. Supported operations include indicator averaging, tree gradient and histogram work, model prediction, and Monte Carlo drawdown calculations. GPU scheduling applies the configured compute percentage to supported accelerator work. The native CPU paths implement the search and evaluation, and the accelerator handles eligible operations when it is available. The installed module and a positive device count are separate observations. [Build targets](Makefile) · [GPU interface](native/mvgp-gpu.c) · [CUDA implementation](native/mvgp-cuda-driver.c)
 
 ## Follow the active experiment
 
-The worker installer configures the machine once. An operator activates market or policy changes on the command center using a prepared input bundle. The installed worker discovers the active experiment and follows it. Reinstall the worker to change its software revision, identity, token, or installer-managed compute settings. [Activate an experiment](../center/README.md) · [Worker supervisor](../install/run-worker.sh)
+The worker installer configures the machine once. An operator activates market or policy changes on the command center using a prepared input bundle. The installed worker discovers the active experiment and follows it. Reinstall the worker to change its software revision, identity, token, or installer-managed compute settings. [Activate an experiment](../center/README.md) · [Worker supervisor](../worker/native/mvgp-supervisor.c)
 
 ```mermaid
 sequenceDiagram
@@ -88,7 +91,7 @@ sequenceDiagram
 2. **Read and authenticate the active contract.** The fetch utility authenticates the RPC using the registered token. The supervisor reads the generation, manifest digest, M1 digest, and H1 digest. The generation must agree with the experiment ID in the manifest. The native worker subsequently checks the full contract, rule payload, market identities, and required time windows.
 3. **Stage the archives.** The supervisor checks an existing archive's complete SHA-256 before sharing it with a new run. A cache miss or mismatch triggers an authenticated download to a staging file. The fetch utility validates the complete archive before the supervisor moves it into the content-addressed cache.
 4. **Reconfirm the intended inputs.** After preparing both market inputs, the supervisor fetches the active contract again. The generation, manifest, and both archive digests must still match. It places the confirmed contract in the generation's run directory before stopping an existing native worker.
-5. **Open the native evaluation context.** The new worker takes a run-specific lock, initializes compute resources, loads the contract, and opens the verified market data. It opens the counter stream and initializes its embedded final evaluator. It restores compatible local state, resumes pending reviews, and starts producing new candidates. The hint client joins the exchange for the contract's scope. [Fetcher](native/mgen-rpc-fetch.c) · [Contract and market loader](native/mgen2-market.c) · [Native main and search loop](native/mgen2.c)
+5. **Open the native evaluation context.** The new worker takes a run-specific lock, initializes compute resources, loads the contract, and opens the verified market data. It opens the counter stream and initializes its embedded final evaluator. It restores compatible local state, resumes pending reviews, and starts producing new candidates. The hint client joins the exchange for the contract's scope. [Fetcher](native/mvgp-fetch.c) · [Contract and market loader](native/mgen2-market.c) · [Native main and search loop](native/mgen2.c)
 
 ### Rollover, interruptions, and restarts
 
@@ -98,7 +101,7 @@ An unreachable center or an incomplete transfer leaves a running native worker i
 
 On a confirmed switch, the supervisor sends `TERM` to the existing worker, waits for its checkpoint and exit, and starts the confirmed generation in a different state directory. The new generation gets its own state. If the center later activates the exact same generation and manifest, the worker can resume that scope's compatible checkpoints. The archive cache is shared across scopes when the expected byte digest is identical.
 
-Systemd sends the stop signal to the supervisor, which forwards it to the native worker and any active fetch or other background task. The unit allows the worker's graceful shutdown to finish. If the native child exits unexpectedly, the supervisor reports its exit status and exits with failure so systemd can restart it. An operator can stop the service or restart it with the usual systemd commands. [Supervisor lifecycle](../install/run-worker.sh) · [Checkpoint and shutdown logic](native/mgen2.c)
+Systemd sends the stop signal to the supervisor. It cancels its fetch and asks the native worker to stop. The unit allows the worker's graceful shutdown to finish. If the native child exits unexpectedly, the supervisor reports the failure so systemd can restart it. An operator can stop the service or restart it with the usual systemd commands. [Supervisor lifecycle](native/mvgp-supervisor.c) · [Checkpoint and shutdown logic](native/mgen2.c)
 
 ```sh
 sudo systemctl stop mvgp-worker.service
@@ -130,7 +133,7 @@ The active software release and the writable search state have separate lifecycl
 | --- | --- |
 | `/opt/mvgp/worker/current/bin/mvgp` | Native search, tree learning, replay, and final evaluation executable. |
 | `/opt/mvgp/worker/current/bin/mvgp-fetch` | Authenticated active contract and market archive fetch utility. |
-| `/opt/mvgp/worker/current/bin/run-worker.sh` | Supervisor launched by systemd. |
+| `/opt/mvgp/worker/current/bin/mvgp-supervisor` | Supervisor launched by systemd. |
 | `/opt/mvgp/worker/current/bin/mvgp-cuda.so` | Optional accelerator built by the CUDA install target. |
 | `/opt/mvgp/worker/current/config.json` | Center address, ports, worker ID, token path, and compute setting. |
 | `/opt/mvgp/worker/current/worker.token` | The installer-managed private copy of the worker's token. |

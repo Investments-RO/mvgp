@@ -144,10 +144,10 @@ sequenceDiagram
 The command center is the point of change for market data and evaluation policy. After preparing a new input bundle, the operator activates it on the center.
 
 ```sh
-sudo bash install/install.sh center /path/to/new-inputs
+sudo ./install/mvgp-install center /path/to/new-inputs
 ```
 
-The installer reuses the center's address and registered credentials. On rollout, the center restarts and the previous relay memberships expire with that service instance. Workers independently poll the signed active contract, prepare or reuse SHA-256-verified market archives and confirm that the same experiment is still active. The worker supervisor then stops the old search gracefully and starts the new one under its own generation and manifest directory. The new workers rejoin the hub automatically. An experiment update does not require re-entering worker credentials or running the installer on each worker again. [Activation and worker rollover](../../README.md#activate-a-new-experiment) · [Worker supervisor](../../install/run-worker.sh)
+The installer reuses the center's address and registered credentials. On rollout, the center restarts and the previous relay memberships expire with that service instance. Workers independently poll the signed active contract, prepare or reuse SHA-256-verified market archives and confirm that the same experiment is still active. The worker supervisor then stops the old search gracefully and starts the new one under its own generation and manifest directory. The new workers rejoin the hub automatically. An experiment update does not require re-entering worker credentials or running the installer on each worker again. [Activation and worker rollover](../../README.md#activate-a-new-experiment) · [Worker supervisor](../../worker/native/mvgp-supervisor.c)
 
 Changing policy, market history or manifest changes which scope accepts offers and uses observations. A reconnect under a different scope clears the worker's in-memory donor and pending offer state for the old scope. Old evidence can remain useful when studying its original experiment but cannot enter the new exchange merely because a rule name or family matches. [Worker scope handling](../../worker/native/mgen-hints.c)
 
@@ -233,7 +233,7 @@ Save the contract, application revision, reporting window and counter epoch with
 
 | Topic | Source |
 | --- | --- |
-| Shared contract and active experiment | [Center configuration](../../center/center-config.c) · [Worker supervisor](../../install/run-worker.sh) |
+| Shared contract and active experiment | [Center configuration](../../center/center-config.c) · [Worker supervisor](../../worker/native/mvgp-supervisor.c) |
 | Authenticated peer sessions and routing scope | [Hints Hub listener](../../center/mgen-hints-main.c) · [Relay core](../../center/mgen-hints-core.c) · [Native wire format](../../worker/native/mgen-hints-wire.h) |
 | Offer retention, qualification and delivery | [Hints archive](../../center/mgen-hints-archive.c) |
 | Worker offer construction, action selection and counters | [Hints client](../../worker/native/mgen-hints.c) |

@@ -23,10 +23,12 @@ WORKER_SOURCES := mgen2.c mgen2-cpu.c mgen2-discovery.c mgen2-evaluate.c mgen2-g
     market-cache.c lab-monte-carlo.c mgen-cache-stream.c lz4.c xxhash.c \
     mvgp-boost.c xgboost-c-api.c mvgp-worker-config.c
 WORKER_OBJECTS := $(addprefix $(BUILD_DIR)/,$(WORKER_SOURCES:.c=.o))
-FETCH_OBJECTS := $(addprefix $(BUILD_DIR)/,mgen-rpc-fetch.o mvgp-worker-config.o)
+SYNC_OBJECTS := $(addprefix $(BUILD_DIR)/,mvgp-fetch.o mvgp-worker-config.o)
+FETCH_OBJECTS := $(BUILD_DIR)/mgen-rpc-fetch.o $(SYNC_OBJECTS)
+SUPERVISOR_OBJECTS := $(BUILD_DIR)/mvgp-supervisor.o $(SYNC_OBJECTS)
 
 .PHONY: all cuda
-all: $(BUILD_DIR)/mvgp $(BUILD_DIR)/mvgp-fetch
+all: $(BUILD_DIR)/mvgp $(BUILD_DIR)/mvgp-fetch $(BUILD_DIR)/mvgp-supervisor
 
 $(BUILD_DIR):
 	mkdir -p "$@"
@@ -40,17 +42,21 @@ $(BUILD_DIR)/mvgp: $(WORKER_OBJECTS)
 $(BUILD_DIR)/mvgp-fetch: $(FETCH_OBJECTS)
 	$(CC) $(COMPILE_FLAGS) $^ -ljson-c -lcrypto -o "$@"
 
+$(BUILD_DIR)/mvgp-supervisor: $(SUPERVISOR_OBJECTS)
+	$(CC) $(COMPILE_FLAGS) $^ -ljson-c -lcrypto -o "$@"
+
 cuda: $(BUILD_DIR)/mvgp-cuda.so
 
 $(BUILD_DIR)/average.ptx: $(NATIVE)/mvgp-cuda.cu $(NATIVE)/mvgp-mc.cu | $(BUILD_DIR)
 	$(NVCC) -O3 -arch=compute_75 --fmad=false --ftz=false --prec-div=true --ptx "$<" -o "$@"
 
-$(BUILD_DIR)/average.c: $(BUILD_DIR)/average.ptx
-	{ printf 'const unsigned char mvgp_average_ptx[] = {\n'; \
-	  od -An -v -tu1 "$<" | awk '{for(i=1;i<=NF;i++) printf "%s,", $$i; print ""}'; \
-	  printf '0};\n'; } > "$@"
+$(BUILD_DIR)/ptx-embed: $(NATIVE)/mvgp-ptx-embed.c | $(BUILD_DIR)
+	$(CC) -std=c11 -O2 "$<" -o "$@"
+
+$(BUILD_DIR)/average.c: $(BUILD_DIR)/average.ptx $(BUILD_DIR)/ptx-embed
+	"$(BUILD_DIR)/ptx-embed" "$<" "$@"
 
 $(BUILD_DIR)/mvgp-cuda.so: $(NATIVE)/mvgp-cuda-driver.c $(BUILD_DIR)/average.c
 	$(CC) -std=c11 -O3 -fPIC -shared -pthread -I"$(CUDA_INCLUDE)" $^ -ldl -o "$@"
 
--include $(sort $(WORKER_OBJECTS:.o=.d) $(FETCH_OBJECTS:.o=.d))
+-include $(sort $(WORKER_OBJECTS:.o=.d) $(FETCH_OBJECTS:.o=.d) $(SUPERVISOR_OBJECTS:.o=.d))
