@@ -1,8 +1,8 @@
-# mvGP
+# mvGP 1.2c
 
 **Model-guided genetic programming for trading-rule research**
 
-[Installation](#install-mvgp) · [Market history](#1-export-market-history) · [Experiment policy](#2-prepare-an-experiment) · [Operations](#operate-an-installation) · [Research paper](#research-paper)
+[Installation](#install-mvgp) · [Hints Hub](#mvhh-hints-hub) · [Market history](#1-export-market-history) · [Experiment policy](#2-prepare-an-experiment) · [Operations](#operate-an-installation) · [Research paper](#research-paper)
 
 mvGP evolves populations of executable trading rules. At an eligible mutation opportunity, a gradient-boosted tree model scores edits to the current rule. The same search engine simulates the selected rules on historical data, measures their outcomes, and uses those observations to update the model. Each installation includes a command center and one or more worker processes. Operators supply their own market history and evaluation policy.
 
@@ -25,7 +25,31 @@ flowchart LR
 2. **Model-guided selection.** The worker learns criterion-level outcomes and numerical margins. The unscored policy remains available to the search for paired comparisons. Which criteria guide a given run depends on its contract.
 3. **Development evaluation.** The simulator evaluates trading rules with the development bars, execution assumptions, and limits declared by the operator. H1 signal inputs become available on bar close. Execution uses M1 bars.
 4. **Final evaluation.** The compiled-in evaluator uses the bound policy, development windows, and final historical interval. Configured checks include yearly targets, walk-forward checks, execution stress, and Monte Carlo drawdown. The final period contributes declared feedback to the adaptive search. Use a separate untouched period for a confirmatory evaluation. [Research protocol](protocol.md)
-5. **Peer exchange.** The mvHH relay lets compatible workers exchange candidate families and development evidence tied to the same evaluation context. Workers evaluate the hint or reuse compatible evidence according to the search protocol.
+
+## mvHH (Hints Hub)
+
+The **HH** in **mvHH** stands for **Hints Hub**. A worker offers a representative trading rule from a family it has explored and shares the rule's measured development evidence. The hub relays that offer to compatible workers. The receiving worker decides whether to reuse the exact observation, mutate the donor rule and simulate the child, or continue its local search.
+
+```mermaid
+flowchart TD
+    D["Donor worker selects an eligible rule from a local family"] --> H["mvHH Hints Hub relays the rule and development evidence"]
+    H --> R{"Is the offer compatible?"}
+    R -->|No| L["Continue local search"]
+    R -->|Yes| E{"Same executable and evaluation context with complete evidence?"}
+    E -->|Yes| C["Reuse the verified development observation"]
+    E -->|No| M{"Does the donor meet the receiver's variation criteria?"}
+    M -->|Yes| V["Mutate the donor and simulate the new rule"]
+    M -->|No| L
+    C --> S["Apply local selection criteria"]
+    V --> S
+    S -->|If eligible| F["Send the rule to final evaluation"]
+```
+
+The evidence can include net profit, trade counts, and drawdown from development. Exact reuse requires the same executable, risk settings, evaluation context, and coverage. A newly mutated rule earns its own outcome through simulation. The worker retains the final evaluation gates for any rule that advances.
+
+## Comparative evidence
+
+The working paper gave the tree-guided selector and an unscored genetic-programming baseline the same mutation choices. The guided selector passed the development checks more often in both observation intervals. A separate cohort also recorded more fresh admissions to the final evaluator under guidance. These outcomes measure how many useful candidates the search finds per proposal opportunity. [Working paper and research protocol](#research-paper)
 
 ## Deployment topology
 
@@ -160,7 +184,7 @@ The archive contains historically evaluated rules for the operator's research wo
 
 *Selecting Trading-Rule Mutations with Gradient-Boosted Trees*
 
-Marian Vasile · Working paper, version 1.2c
+[Marian Vasile](https://marianvasile.com) · Working paper, version 1.2c
 
 - [Download the paper (PDF)](https://github.com/Investments-RO/mvgp/releases/download/v2026.11.29/Model-Guided-Variation-in-Genetic-Programming.pdf)
 - [Cite the preprint on Zenodo](https://doi.org/10.5281/zenodo.24658477)
