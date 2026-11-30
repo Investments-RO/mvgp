@@ -11,34 +11,7 @@
 
 mvGP and mvHH act at different points in the search. The mvXGBoost tree models help a worker choose among potential edits. The Hints Hub gives it access to a starting rule found by another population or to a verified observation for that same rule. A local population can explore its own rule families and benefit from peer discoveries without synchronizing its parents, mutation proposals, model or checkpoints. [mvGP search overview](../../README.md#how-it-works) · [mvXGBoost tree booster](../mvxgboost/README.md)
 
-```mermaid
-flowchart TD
-    Donor["Donor evaluates a local rule"] --> Qualify{"Eligible development evidence and enough family observations?"}
-    Qualify -->|Yes| Offer["Send a bounded family representative"]
-    Qualify -->|Keep searching| Donor
-    Offer --> Relay["Center authenticates and routes the offer within its scope"]
-    Relay --> Check{"Receiver can reconstruct the donor and has explored its family?"}
-    Check -->|No| Local["Continue local search"]
-    Check -->|Yes| Slot{"Available local comparator and peer slot?"}
-    Slot -->|No| Local
-    Slot -->|Yes| Mode{"Which action qualifies?"}
-    Mode -->|Exact evidence matches| Reuse["Reuse the donor's development observation"]
-    Mode -->|Donor improves the family baseline| Vary["Construct a child and replay it locally"]
-    Mode -->|Neither| Local
-    Reuse --> Pair["Record the peer and local eligibility outcomes together"]
-    Vary --> Pair
-    Pair --> Final["Apply normal selection and final evaluation rules"]
-    classDef donor fill:#e0ecff,stroke:#285b9a,color:#162c4d;
-    classDef relay fill:#f0e6ff,stroke:#7145a4,color:#3e275b;
-    classDef decide fill:#fff2d7,stroke:#9b660f,color:#4a3211;
-    classDef adopt fill:#d8f4ed,stroke:#217361,color:#163e35;
-    classDef local fill:#eceff3,stroke:#526276,color:#253348;
-    class Donor,Offer donor;
-    class Relay relay;
-    class Qualify,Check,Slot,Mode decide;
-    class Reuse,Vary,Pair,Final adopt;
-    class Local local;
-```
+![mvHH offer flow. The donor qualifies and shares evidence through the center. The receiver checks the offer and available slots, then reuses evidence, tests a variant or continues local search.](../figures/mvgp-hints-exchange.svg)
 
 | Participant | Responsibility |
 | --- | --- |
@@ -117,29 +90,7 @@ The live mvGP path limits transfer to exact reuse and donor variation. It consid
 
 The relay authorizes a worker using its registered identity and the active experiment. The session declares the generation, policy and market signatures and the evaluation context. The routing scope also binds the active manifest, market semantics and development boundary. The scope answers which peers and offers belong together. The evaluation key answers whether one exact result applies to a particular executable in that scope. [Center authorization](../../center/mgen-hints-main.c)
 
-```mermaid
-sequenceDiagram
-    participant D as Donor worker
-    participant C as Command center and Hints Hub
-    participant R as Receiving worker
-    rect rgba(65,120,205,0.16)
-        Note over D,R: Both workers load the current experiment
-        D->>C: Authenticate and join the current routing scope
-        R->>C: Authenticate with its own registered token
-        C-->>R: Assign the authorized scope and session
-    end
-    rect rgba(125,75,176,0.16)
-        D->>C: Submit an eligible family representative
-        C-->>R: Deliver a scoped offer and applicable reuse metadata
-        R->>C: Request a lease for the selected action
-        C-->>R: Confirm the attempt when available
-    end
-    rect rgba(37,132,99,0.16)
-        R->>R: Check identity and use exact evidence or replay a child
-        R->>R: Compare development outcomes with the local candidate
-        R->>C: Submit the corresponding attempt outcome
-    end
-```
+![mvHH session sequence. Workers join the active experiment, exchange an authorized offer through the center, and report a completed exact reuse or local replay.](../figures/mvgp-hints-session.svg)
 
 The command center is the point of change for market data and evaluation policy. After preparing a new input bundle, the operator activates it on the center.
 

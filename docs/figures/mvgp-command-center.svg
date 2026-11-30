@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="632" viewBox="0 0 1280 632" role="img" aria-labelledby="title description">
+  <title id="title">What runs on the mvGP Command Center</title>
+  <desc id="description">An operator prepares a contract and market archives. The installer activates a release and the center serves the active contract and pinned archives through authenticated RPC on TCP 8667. Registered workers receive the signed contract and market chunks and return telemetry, counters, and results. The RPC listener records worker reports, counters, and the strategy archive. The workers exchange offers, acknowledgements, and feedback through the mvHH relay on TCP 8666, which records hints, receipts, and development evidence.</desc>
+  <defs>
+    <marker id="release-arrow" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 12 6 0 12Z" fill="#946625"/>
+    </marker>
+    <marker id="rpc-arrow" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 12 6 0 12Z" fill="#3d6497"/>
+    </marker>
+    <marker id="store-arrow" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 12 6 0 12Z" fill="#2e765d"/>
+    </marker>
+    <marker id="hints-arrow" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M0 0 12 6 0 12Z" fill="#2e765d"/>
+    </marker>
+    <g id="store-icon" fill="none" stroke="#487764" stroke-width="1.7">
+      <ellipse cx="11" cy="4.5" rx="10" ry="3.5"/>
+      <path d="M1 4.5V18C1 23 21 23 21 18V4.5M1 11C1 16 21 16 21 11"/>
+    </g>
+  </defs>
+
+  <rect width="1280" height="632" fill="#f4f4f4"/>
+  <rect x=".5" y=".5" width="1279" height="631" rx="25" fill="none" stroke="#cfcfcf"/>
+  <rect x="398" y="31" width="610" height="578" rx="19" fill="#f9f9f9" stroke="#bfcbd0" stroke-width="1.5"/>
+
+  <g fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M300 138H423" stroke="#946625" marker-end="url(#release-arrow)"/>
+    <path d="M565 171V224" stroke="#946625" marker-end="url(#release-arrow)"/>
+    <path d="M738 244H1036" stroke="#3d6497" marker-end="url(#rpc-arrow)"/>
+    <path d="M1039 278H742" stroke="#3d6497" marker-end="url(#rpc-arrow)"/>
+    <path d="M582 294V328" stroke="#2e765d" marker-end="url(#store-arrow)"/>
+    <path d="M582 496V524" stroke="#2e765d" marker-end="url(#store-arrow)"/>
+    <path d="M743 463H951Q972 463 972 441V438Q972 417 993 417H1033"
+          stroke="#2e765d" marker-start="url(#hints-arrow)" marker-end="url(#hints-arrow)"/>
+  </g>
+
+  <g stroke-width="1.45">
+    <rect x="37" y="91" width="263" height="112" rx="14" fill="#fff2d9" stroke="#a1671b"/>
+    <rect x="426" y="101" width="312" height="70" rx="14" fill="#fff2d9" stroke="#a1671b"/>
+
+    <rect x="426" y="227" width="312" height="67" rx="14" fill="#e4f5ed" stroke="#2e765d"/>
+    <rect x="426" y="331" width="312" height="67" rx="14" fill="#e4f5ed" stroke="#2e765d"/>
+    <rect x="426" y="429" width="312" height="67" rx="14" fill="#e4f5ed" stroke="#2e765d"/>
+    <rect x="426" y="527" width="312" height="65" rx="14" fill="#e4f5ed" stroke="#2e765d"/>
+
+    <rect x="1039" y="220" width="204" height="229" rx="14" fill="#eaf2ff" stroke="#3d6497"/>
+  </g>
+  <use href="#store-icon" x="445" y="352"/>
+  <use href="#store-icon" x="445" y="548"/>
+
+  <g font-family="system-ui,'Segoe UI',Arial,sans-serif">
+    <text x="426" y="74" fill="#243744" font-size="31" font-weight="730">Command Center</text>
+
+    <g font-size="22" font-weight="650" fill="#503505">
+      <text x="57" y="126">Operator prepares a</text>
+      <text x="57" y="154">contract and market</text>
+      <text x="57" y="182">archives</text>
+      <text x="444" y="131">Active release and</text>
+      <text x="444" y="156">market files</text>
+    </g>
+
+    <g font-size="23" font-weight="690" fill="#173f32">
+      <text x="444" y="267" font-size="19">Authenticated RPC · TCP 8667</text>
+      <text x="444" y="471">mvHH relay · TCP 8666</text>
+    </g>
+    <g font-size="21" font-weight="610" fill="#173f32">
+      <text x="479" y="357">Worker reports, counters,</text>
+      <text x="479" y="383">and strategy archive</text>
+      <text x="479" y="552">Hints, receipts, and</text>
+      <text x="479" y="578">development evidence</text>
+    </g>
+
+    <g font-size="27" font-weight="720" fill="#183650" text-anchor="middle">
+      <text x="1141" y="326">Registered</text>
+      <text x="1141" y="362">workers</text>
+    </g>
+
+    <g font-size="19" font-weight="600">
+      <g fill="#654715">
+        <text x="349" y="168" text-anchor="middle">Installer</text>
+        <text x="349" y="191" text-anchor="middle">activates</text>
+        <text x="349" y="214" text-anchor="middle">the release</text>
+        <text x="585" y="193">Active contract and</text>
+        <text x="585" y="215">pinned archives</text>
+      </g>
+      <g fill="#2f527f" text-anchor="middle">
+        <text x="870" y="199">Signed contract and</text>
+        <text x="870" y="222">market chunks</text>
+        <text x="870" y="312">Telemetry, counters,</text>
+        <text x="870" y="335">and results</text>
+      </g>
+      <g fill="#2b5b4b" text-anchor="middle">
+        <text x="862" y="493">Offers, acknowledgements,</text>
+        <text x="862" y="516">and feedback</text>
+      </g>
+    </g>
+  </g>
+</svg>

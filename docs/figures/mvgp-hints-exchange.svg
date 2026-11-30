@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="1130" viewBox="0 0 1060 1130" role="img" aria-labelledby="title description">
+  <title id="title">How mvHH handles a peer offer</title>
+  <desc id="description">The donor qualifies the evidence and sends a representative to the scoped center relay. The receiving worker checks the donor, family and available slots. It either reuses matching evidence, replays a child, or continues local search. Both peer actions record the peer and local eligibility outcomes before normal selection and final evaluation.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0L10 5 0 10Z" fill="#596672"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, 'Segoe UI', sans-serif }
+    .node { fill: #252c35; font-size: 22px; font-weight: 650; text-anchor: middle }
+    .route { fill: #4a5561; font-size: 18px; font-weight: 600; paint-order: stroke; stroke: #f4f4f4; stroke-width: 7; stroke-linejoin: round }
+    .link { fill: none; stroke: #596672; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow) }
+    .fork { fill: none; stroke: #596672; stroke-width: 2; stroke-linecap: round }
+    .donor { fill: #e4eefb; stroke: #9db4cf }
+    .relay { fill: #eee5f7; stroke: #b6a0cf }
+    .decision { fill: #fbefd5; stroke: #cfb47d }
+    .adopt { fill: #e1f1e9; stroke: #a2c6b7 }
+    .local { fill: #e8ebee; stroke: #b0bbc4 }
+  </style>
+  <rect width="1060" height="1130" fill="#f4f4f4"/>
+  <rect x=".5" y=".5" width="1059" height="1129" rx="24" fill="none" stroke="#cfcfcf"/>
+  <text x="45" y="63" fill="#222222" font-size="36" font-weight="730">How mvHH handles a peer offer</text>
+
+  <g class="link">
+    <path d="M530 151V184"/><path d="M530 260V291"/><path d="M530 352V385"/>
+    <path d="M530 459V492"/><path d="M530 571V602"/><path d="M530 673V709"/>
+    <path d="M320 223H153Q140 223 140 210V135Q140 122 153 122H347"/>
+    <path d="M740 530H895Q908 530 908 543V602"/>
+    <path d="M740 639H807"/>
+    <path d="M740 740H895Q908 740 908 727V676"/>
+    <path d="M530 799H267Q254 799 254 811V823"/>
+    <path d="M530 799H793Q806 799 806 811V823"/>
+    <path d="M254 899V905Q254 917 266 917H427Q439 917 439 929V933"/>
+    <path d="M806 899V905Q806 917 794 917H633Q621 917 621 929V933"/>
+    <path d="M530 1005V1039"/>
+  </g>
+  <path class="fork" d="M530 769V799"/>
+  <circle cx="530" cy="799" r="3" fill="#596672"/>
+
+  <g stroke-width="1.3">
+    <rect class="donor" x="350" y="93" width="360" height="58" rx="13"/>
+    <rect class="decision" x="320" y="187" width="420" height="73" rx="13"/>
+    <rect class="donor" x="310" y="294" width="440" height="58" rx="13"/>
+    <rect class="relay" x="320" y="388" width="420" height="71" rx="13"/>
+    <rect class="decision" x="320" y="495" width="420" height="76" rx="13"/>
+    <rect class="decision" x="320" y="605" width="420" height="68" rx="13"/>
+    <rect class="decision" x="320" y="712" width="420" height="57" rx="13"/>
+    <rect class="local" x="810" y="605" width="196" height="68" rx="13"/>
+    <rect class="adopt" x="54" y="826" width="400" height="73" rx="13"/>
+    <rect class="adopt" x="606" y="826" width="400" height="73" rx="13"/>
+    <rect class="adopt" x="320" y="936" width="420" height="69" rx="13"/>
+    <rect class="adopt" x="320" y="1042" width="420" height="64" rx="13"/>
+  </g>
+
+  <g class="node">
+    <text x="530" y="129">Donor evaluates a local rule</text>
+    <text x="530" y="217">Eligible development evidence<tspan x="530" dy="27">and enough family observations?</tspan></text>
+    <text x="530" y="330">Send a bounded family representative</text>
+    <text x="530" y="418">Center authenticates and routes<tspan x="530" dy="27">the offer within its scope</tspan></text>
+    <text x="530" y="525">Receiver can reconstruct the donor<tspan x="530" dy="27">and has explored its family?</tspan></text>
+    <text x="530" y="633">Available local comparator<tspan x="530" dy="27">and peer slot?</tspan></text>
+    <text x="530" y="748">Which action qualifies?</text>
+    <text x="908" y="633">Continue<tspan x="908" dy="27">local search</tspan></text>
+    <text x="254" y="856">Reuse the donor's<tspan x="254" dy="27">development observation</tspan></text>
+    <text x="806" y="856">Construct a child<tspan x="806" dy="27">and replay it locally</tspan></text>
+    <text x="530" y="964">Record the peer and local<tspan x="530" dy="27">eligibility outcomes together</tspan></text>
+    <text x="530" y="1069">Apply normal selection<tspan x="530" dy="26">and final evaluation rules</tspan></text>
+  </g>
+
+  <g class="route">
+    <text x="548" y="284">Yes</text>
+    <text x="171" y="212">Keep searching</text>
+    <text x="548" y="594">Yes</text>
+    <text x="763" y="520">No</text>
+    <text x="548" y="701">Yes</text>
+    <text x="759" y="630">No</text>
+    <text x="769" y="729">Neither</text>
+    <text x="294" y="789" text-anchor="middle">Exact evidence matches</text>
+    <text x="755" y="789" text-anchor="middle">Donor improves the family baseline</text>
+  </g>
+</svg>

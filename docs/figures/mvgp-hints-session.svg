@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="824" viewBox="0 0 1040 824" role="img" aria-labelledby="title desc">
+  <title id="title">Routing a peer hint through mvHH</title>
+  <desc id="desc">The donor and receiving workers load the current experiment and authenticate with the command center and Hints Hub. The center assigns the receiver's authorized scope and session. The donor submits an eligible family representative. The center delivers a scoped offer and applicable reuse metadata. The receiver requests a lease and the center confirms the attempt when available. The receiver checks identity and uses exact evidence or replays a child, then compares development outcomes with a local candidate. It submits the attempt outcome to the center.</desc>
+  <defs>
+    <marker id="tip" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L10 5 0 10Z" fill="#414a58"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #24292f }
+    .role { font-size: 17px; font-weight: 700; text-anchor: middle }
+    .phase { font-size: 17px; font-weight: 720 }
+    .message { font-size: 16px; font-weight: 500; text-anchor: middle }
+    .note { font-size: 16px; font-weight: 650; text-anchor: middle }
+    .arrow { fill: none; stroke: #414a58; stroke-width: 1.8; marker-end: url(#tip) }
+    .reply { stroke-dasharray: 6 4 }
+  </style>
+
+  <rect width="1040" height="824" fill="#f4f4f4"/>
+  <rect x=".5" y=".5" width="1039" height="823" rx="17" fill="none" stroke="#cfcfcf"/>
+  <text x="37" y="52" font-size="32" font-weight="740">Routing a peer hint through mvHH</text>
+
+  <rect x="37" y="145" width="966" height="183" rx="11" fill="#dbe7f8" stroke="#a9bfdf"/>
+  <rect x="37" y="344" width="966" height="207" rx="11" fill="#e9def5" stroke="#c2acd9"/>
+  <rect x="37" y="569" width="966" height="223" rx="11" fill="#dcece3" stroke="#adccbb"/>
+  <path d="M174 122V791M510 122V791M824 122V791" fill="none" stroke="#778598" stroke-width="1.15" stroke-dasharray="5 5"/>
+
+  <rect x="78" y="76" width="192" height="46" rx="9" fill="#e3edfc" stroke="#97b0d7"/>
+  <rect x="366" y="76" width="288" height="46" rx="9" fill="#f8eed8" stroke="#d1ba86"/>
+  <rect x="716" y="76" width="216" height="46" rx="9" fill="#e0efe7" stroke="#9dbfac"/>
+  <text class="role" x="174" y="105">Donor worker</text>
+  <text class="role" x="510" y="105">Command center and Hints Hub</text>
+  <text class="role" x="824" y="105">Receiving worker</text>
+
+  <text class="phase" x="55" y="173">Join the experiment</text>
+  <rect x="248" y="182" width="524" height="27" rx="6" fill="#eef4fc" stroke="#a9bfdf"/>
+  <text class="note" x="510" y="201">Both workers load the current experiment</text>
+  <text class="message" x="342" y="223">Authenticate and join</text>
+  <text class="message" x="342" y="241">the current routing scope</text>
+  <path class="arrow" d="M174 249H510"/>
+  <text class="message" x="667" y="273">Authenticate with its own registered token</text>
+  <path class="arrow" d="M824 282H510"/>
+  <text class="message" x="667" y="305">Assign the authorized scope and session</text>
+  <path class="arrow reply" d="M510 314H824"/>
+
+  <text class="phase" x="55" y="371">Offer and lease</text>
+  <text class="message" x="342" y="392">Submit an eligible family representative</text>
+  <path class="arrow" d="M174 401H510"/>
+  <text class="message" x="667" y="422">Deliver a scoped offer</text>
+  <text class="message" x="667" y="440">and applicable reuse metadata</text>
+  <path class="arrow reply" d="M510 448H824"/>
+  <text class="message" x="667" y="480">Request a lease for the selected action</text>
+  <path class="arrow" d="M824 490H510"/>
+  <text class="message" x="667" y="521">Confirm the attempt when available</text>
+  <path class="arrow reply" d="M510 530H824"/>
+
+  <text class="phase" x="55" y="596">Evaluate and report</text>
+  <text x="801" y="627" font-size="16" font-weight="500" text-anchor="end">Check identity and use exact evidence</text>
+  <text x="801" y="647" font-size="16" font-weight="500" text-anchor="end">or replay a child</text>
+  <path class="arrow" d="M824 616H884Q892 616 892 624V644Q892 652 884 652H824"/>
+  <text x="801" y="682" font-size="16" font-weight="500" text-anchor="end">Compare development outcomes</text>
+  <text x="801" y="702" font-size="16" font-weight="500" text-anchor="end">with the local candidate</text>
+  <path class="arrow" d="M824 671H884Q892 671 892 679V699Q892 707 884 707H824"/>
+  <text class="message" x="667" y="749">Submit the corresponding attempt outcome</text>
+  <path class="arrow" d="M824 759H510"/>
+</svg>

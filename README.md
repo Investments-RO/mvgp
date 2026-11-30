@@ -49,7 +49,7 @@ Scoring time is the mean wall-clock time per candidate across the 789 held-out c
 
 ### Predictive quality and inference cost
 
-![All 15 models compared by Brier error reduction and mean scoring time on the same 789 candidates. Faster models are farther left on the logarithmic scale. Greater error reductions are higher.](docs/research/fifteen-model-quality-vs-cost.png)
+![All 15 models compared by Brier error reduction and mean scoring time on the same 789 candidates. Each point matches its table row by color, shape, and number. Faster models are farther left on the logarithmic scale. Greater error reductions are higher.](docs/research/fifteen-model-quality-vs-cost.png)
 
 ### Pass probability by rule
 

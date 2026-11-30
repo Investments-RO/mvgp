@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="940" viewBox="0 0 1280 940" role="img" aria-labelledby="title desc">
+  <title id="title">How the worker follows the active experiment</title>
+  <desc id="desc">The worker supervisor requests the authenticated contract from the command center. The center returns the generation, manifest and archive digests. If the generation and manifest match the running worker, the supervisor leaves it running. Otherwise, it validates cached archives by SHA-256. For an absent or corrupt required archive, it downloads authenticated chunks by digest and stores the archive after verification. The supervisor requests and checks the active contract again. If confirmation matches, it installs the contract in its run directory, sends TERM and waits if the old worker is running, and starts the native worker with confirmed inputs. The native worker registers counters and reconnects to peer exchange. If inputs changed or could not be prepared, the supervisor leaves the current process running if present.</desc>
+  <defs>
+    <marker id="tip" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 10 5 0 10Z" fill="#466382"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="940" fill="#f4f4f4"/>
+  <rect x=".5" y=".5" width="1279" height="939" rx="25" fill="none" stroke="#cfcfcf"/>
+  <path d="M48 77H1232" stroke="#c4ccd6"/>
+
+  <g fill="none" stroke-width="1.5">
+    <path d="M190 151V919M490 151V919M790 151V919M1090 151V919" stroke="#9babbd" stroke-dasharray="5 5"/>
+    <rect x="48" y="247" width="1184" height="74" rx="13" stroke="#a5bfb3"/>
+    <rect x="48" y="331" width="1184" height="588" rx="13" stroke="#abb7cc"/>
+    <rect x="69" y="407" width="1142" height="149" rx="12" stroke="#b6acd0"/>
+    <rect x="69" y="641" width="1142" height="191" rx="12" stroke="#a5bfb3"/>
+    <rect x="69" y="841" width="1142" height="69" rx="12" stroke="#cfb69f"/>
+  </g>
+
+  <g fill="none" stroke="#466382" stroke-width="2.5" stroke-linecap="round" marker-end="url(#tip)">
+    <path d="M190 188H488"/>
+    <path d="M490 228H192" stroke-dasharray="7 5"/>
+    <path d="M190 307H1088"/>
+    <path d="M190 391H788"/>
+    <path d="M190 469H488"/>
+    <path d="M490 506H192" stroke-dasharray="7 5"/>
+    <path d="M190 543H788"/>
+    <path d="M190 582H488"/>
+    <path d="M490 622H192" stroke-dasharray="7 5"/>
+    <path d="M190 705H788"/>
+    <path d="M190 743H1088"/>
+    <path d="M190 781H1088"/>
+    <path d="M1090 819H492"/>
+    <path d="M190 898H1088"/>
+  </g>
+
+  <g stroke-width="1.5">
+    <rect x="64" y="95" width="252" height="56" rx="13" fill="#e3edf8" stroke="#8ba3c1"/>
+    <rect x="364" y="95" width="252" height="56" rx="13" fill="#dff1ed" stroke="#71a99c"/>
+    <rect x="664" y="95" width="252" height="56" rx="13" fill="#eee7f8" stroke="#a591bf"/>
+    <rect x="964" y="95" width="252" height="56" rx="13" fill="#f6eadf" stroke="#bb9678"/>
+  </g>
+  <path d="M61 257H370Q378 257 378 265V281H61Z" fill="#dff1ed"/>
+  <path d="M61 341H406Q414 341 414 349V365H61Z" fill="#e3edf8"/>
+  <path d="M82 417H444Q452 417 452 425V441H82Z" fill="#eee7f8"/>
+  <path d="M82 651H294Q302 651 302 659V675H82Z" fill="#dff1ed"/>
+  <path d="M82 851H474Q482 851 482 859V875H82Z" fill="#f6eadf"/>
+
+  <g font-family="system-ui, 'Segoe UI', Arial, sans-serif">
+    <text x="48" y="55" fill="#1d2b42" font-size="38" font-weight="700">How the worker follows the active experiment</text>
+    <g fill="#1d2b42" text-anchor="middle" font-size="22" font-weight="670">
+      <text x="190" y="131">Worker supervisor</text>
+      <text x="490" y="131">Command center</text>
+      <text x="790" y="131" font-size="19">Local archive and run state</text>
+      <text x="1090" y="131">Native worker</text>
+    </g>
+    <g font-size="19" font-weight="650">
+      <text x="72" y="276" fill="#285d51">Same generation and manifest</text>
+      <text x="72" y="360" fill="#304f74">Different generation or manifest</text>
+      <text x="93" y="436" fill="#5d4780">Required archive is absent or corrupt</text>
+      <text x="93" y="670" fill="#285d51">Confirmation matches</text>
+      <text x="93" y="870" fill="#754b2d">Inputs changed or could not be prepared</text>
+    </g>
+    <g text-anchor="middle" fill="#283d57" font-size="21" font-weight="520" paint-order="stroke" stroke="#f4f4f4" stroke-width="7" stroke-linejoin="round">
+      <text x="340" y="180">Request authenticated active contract</text>
+      <text x="340" y="220">Generation, manifest, and archive digests</text>
+      <text x="640" y="299">Leave current process running</text>
+      <text x="490" y="383">Validate any cached archive by SHA-256</text>
+      <text x="340" y="461">Download archive by digest</text>
+      <text x="340" y="498">Authenticated archive chunks</text>
+      <text x="490" y="535">Store the archive after SHA-256 verification</text>
+      <text x="340" y="574">Request active contract again</text>
+      <text x="340" y="614">Current generation, manifest, and archive digests</text>
+      <text x="490" y="697">Install confirmed contract in its run directory</text>
+      <text x="640" y="735">Send TERM and wait for exit if running</text>
+      <text x="640" y="773">Start native worker with the confirmed inputs</text>
+      <text x="790" y="811">Register counters and reconnect to peer exchange</text>
+      <text x="640" y="890">Leave current process running if present</text>
+    </g>
+  </g>
+</svg>

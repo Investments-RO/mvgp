@@ -9,31 +9,7 @@ The mvGP Command Center is a self-hosted coordinator for algorithmic trading res
 
 ## What runs on the center
 
-```mermaid
-flowchart LR
-    O["Operator prepares a contract and market archives"]
-    W["Registered workers"]
-    subgraph C["Command Center"]
-        A["Active release and market files"]
-        P["Authenticated RPC · TCP 8667"]
-        H["mvHH relay · TCP 8666"]
-        S[("Worker reports, counters, and strategy archive")]
-        D[("Hints, receipts, and development evidence")]
-    end
-    O -->|Installer activates the release| A
-    A -->|Active contract and pinned archives| P
-    P -->|Signed contract and market chunks| W
-    W -->|Telemetry, counters, and results| P
-    P --> S
-    W <-->|Offers, acknowledgements, and feedback| H
-    H --> D
-    classDef release fill:#fff2d9,stroke:#a1671b,color:#503505
-    classDef center fill:#e4f5ed,stroke:#2e765d,color:#173f32
-    classDef worker fill:#eaf2ff,stroke:#3d6497,color:#183650
-    class O,A release
-    class P,H,S,D center
-    class W worker
-```
+![Command Center flow from experiment preparation and release activation to signed market inputs, worker reports, and mvHH evidence exchange.](../docs/figures/mvgp-command-center.svg)
 
 The `mvgp-center` process serves both listeners on the configured IPv4 address. One deployment can register up to four workers. Workers initiate both TCP connections, so the center needs no inbound connection to any worker. Both roles can run on the same host under their separate service accounts and state directories. [Center process](center.c) · [Center systemd unit](../install/mvgp-center.service) · [Worker setup](../worker/README.md)
 

@@ -55,35 +55,7 @@ The installer places `mvgp-cuda.so` beside the worker executable. The worker att
 
 The worker installer configures the machine once. An operator activates market or policy changes on the command center using a prepared input bundle. The installed worker discovers the active experiment and follows it. Reinstall the worker to change its software revision, identity, token, or installer-managed compute settings. [Activate an experiment](../center/README.md) · [Worker supervisor](../worker/native/mvgp-supervisor.c)
 
-```mermaid
-sequenceDiagram
-    participant S as Worker supervisor
-    participant C as Command center
-    participant D as Local archive and run state
-    participant N as Native worker
-    S->>C: Request authenticated active contract
-    C-->>S: Generation, manifest, and archive digests
-    alt Same generation and manifest
-        S->>N: Leave current process running
-    else Different generation or manifest
-        S->>D: Validate any cached archive by SHA-256
-        opt Required archive is absent or corrupt
-            S->>C: Download archive by digest
-            C-->>S: Authenticated archive chunks
-            S->>D: Store the archive after SHA-256 verification
-        end
-        S->>C: Request active contract again
-        C-->>S: Current generation, manifest, and archive digests
-        alt Confirmation matches
-            S->>D: Install confirmed contract in its run directory
-            S->>N: Send TERM and wait for exit if running
-            S->>N: Start native worker with the confirmed inputs
-            N->>C: Register counters and reconnect to peer exchange
-        else Inputs changed or could not be prepared
-            S->>N: Leave current process running if present
-        end
-    end
-```
+![Worker rollover sequence for authenticating the active contract, staging archives, confirming inputs, and starting or retaining the native worker](../docs/figures/mvgp-worker-rollover.svg)
 
 ### What happens from startup to the first evaluation
 
